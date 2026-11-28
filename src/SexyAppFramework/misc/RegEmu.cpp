@@ -26,6 +26,7 @@
 
 #include "RegEmu.h"
 #include "Common.h"
+#include "FileSystem.h"
 
 #include <map>
 #include <cstdio>
@@ -60,6 +61,7 @@ static void SaveToFile()
 		return;
 	}
 
+	Sexy::InvalidateFileCache();
 	f.write("REGEMU", 6);
 
 	uint16_t aVersion = REGEMU_VERSION;

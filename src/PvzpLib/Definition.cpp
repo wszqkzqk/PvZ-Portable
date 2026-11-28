@@ -33,6 +33,7 @@
 #include "PvzpDebug.h"
 #include "Definition.h"
 #include "zlib.h"
+#include "FileSystem.h"
 #include "paklib/PakInterface.h"
 #include "misc/PerfTimer.h"
 #include "misc/XMLParser.h"
@@ -1261,16 +1262,7 @@ bool DefinitionWriteCompiledFile(const std::string& theCompiledFilePath, const D
 		static_cast<uint8_t*>(DefinitionCompressCompiledBuffer(aDefBasePtr.data(), aDefSize, &aCompressedSize)));
 
 	std::string aFullCompiledPath = DefinitionGetCompiledCacheFullPath(theCompiledFilePath);
-	std::string aFilePath = GetFileDir(aFullCompiledPath);
-	MkDir(aFilePath);
-
-	std::ofstream aFileStream(Sexy::PathFromU8(aFullCompiledPath), std::ios::binary);
-	if (aFileStream) {
-		aFileStream.write(reinterpret_cast<const char*>(aCompressedDef.get()), (std::streamsize)aCompressedSize);
-		return aFileStream.good();
-	}
-
-	return false;
+	return Sexy::WriteDiskFile(Sexy::PathFromU8(aFullCompiledPath), aCompressedDef.get(), aCompressedSize);
 }
 
 bool DefinitionCompileFile(const std::string& theXMLFilePath, const std::string& theCompiledFilePath, const DefMap* theDefMap, void* theDefinition)
