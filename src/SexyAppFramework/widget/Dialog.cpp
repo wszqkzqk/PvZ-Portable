@@ -22,6 +22,7 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <memory>
 #include "Common.h"
 #include "Dialog.h"
 #include "DialogButton.h"
