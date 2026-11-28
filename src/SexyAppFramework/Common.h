@@ -53,7 +53,6 @@
 #endif
 
 typedef std::map<std::string, std::string> DefinesMap;
-typedef std::vector<char> CharVector;
 
 namespace Sexy
 {
@@ -90,28 +89,10 @@ std::string			Lower(std::string_view theData);
 std::string			Trim(std::string_view theString);
 bool				StringToInt(const std::string& theString, int* theIntVal);
 bool				StringToDouble(const std::string& theString, double* theDoubleVal);
-int					StrFindNoCase(const char *theStr, const char *theFind);
-bool				StrPrefixNoCase(const char *theStr, const char *thePrefix, int maxLength = 10000000);
 std::string			CommaSeperate(int theValue);
 std::string			Evaluate(std::string_view theString, const DefinesMap& theDefinesMap);
 std::string			XMLDecodeString(std::string_view theString);
 std::string			XMLEncodeString(std::string_view theString);
-
-inline void			inlineLTrim(std::string &theData, std::string_view theChars = " \t\r\n")
-{
-	theData.erase(0, theData.find_first_not_of(theChars));
-}
-
-inline void			inlineRTrim(std::string &theData, std::string_view theChars = " \t\r\n")
-{
-	theData.resize(theData.find_last_not_of(theChars) + 1);
-}
-
-inline void			inlineTrim(std::string &theData, std::string_view theChars = " \t\r\n")
-{
-	inlineRTrim(theData, theChars);
-	inlineLTrim(theData, theChars);
-}
 
 // Decode next UTF-8 codepoint, advancing theOffset. Returns false on end/error.
 inline bool UTF8DecodeNext(std::string_view theString, size_t& theOffset, char32_t& theOutChar)
