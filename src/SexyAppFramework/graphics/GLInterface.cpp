@@ -290,7 +290,7 @@ V2F float v_additive;
 #endif
 )DELIMITER";
 
-static GLuint shaderCompile(const char *src, uint32_t srcLen, GLenum type)
+static GLuint shaderCompile(const char *src, size_t srcLen, GLenum type)
 {
 	// GLSL ES 1.00 for native ES contexts; GLSL 1.20 for desktop GL fallback.
 	const char *versionLine = gDesktopGLFallback
@@ -301,7 +301,7 @@ static GLuint shaderCompile(const char *src, uint32_t srcLen, GLenum type)
 		: GLSL_FRAG_MACROS "#define FRAGMENT\n";
 
 	const GLchar *strings[3]  = { versionLine, macros, src };
-	GLint         lengths[3]  = { (GLint)strlen(versionLine), (GLint)strlen(macros), (GLint)srcLen };
+	GLint         lengths[3]  = { static_cast<GLint>(strlen(versionLine)), static_cast<GLint>(strlen(macros)), static_cast<GLint>(srcLen) };
 
 	GLuint shader = glCreateShader(type);
 	glShaderSource(shader, 3, strings, lengths);

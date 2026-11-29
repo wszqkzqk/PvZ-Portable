@@ -1261,14 +1261,14 @@ int	Graphics::WriteWordWrapped(const Rect& theRect, std::string_view theLine, in
 
 		if (aIsSpace)
 		{
-			aBreakDrawLen = aCharStart - aLineStartPos;
+			aBreakDrawLen = static_cast<int>(aCharStart - aLineStartPos);
 			aBreakResumePos = aCharEnd;
 			aBreakSkipSpaces = true;
 		}
 		else if (aIsNewline)
 		{
 			aCurWidth = theRect.mWidth+1; // force word wrap
-			aBreakDrawLen = aCharStart - aLineStartPos;
+			aBreakDrawLen = static_cast<int>(aCharStart - aLineStartPos);
 			aBreakResumePos = aCharEnd;
 			aBreakSkipSpaces = false;
 		}
@@ -1280,7 +1280,7 @@ int	Graphics::WriteWordWrapped(const Rect& theRect, std::string_view theLine, in
 			aCharStart > aLineStartPos &&
 			!Sexy::IsOpeningPunctuation(aPrevChar))
 		{
-			aBreakDrawLen = aCharStart - aLineStartPos;
+			aBreakDrawLen = static_cast<int>(aCharStart - aLineStartPos);
 			aBreakResumePos = aCharStart;
 			aBreakSkipSpaces = false;
 		}
@@ -1295,7 +1295,7 @@ int	Graphics::WriteWordWrapped(const Rect& theRect, std::string_view theLine, in
 				if ((aPhysPos >= mClipRect.mY) && (aPhysPos < mClipRect.mY + mClipRect.mHeight + theLineSpacing))
 				{
 					WriteWordWrappedHelper(this, theLine, theRect.mX + anIndentX, theRect.mY + aYOffset, theRect.mWidth,
-						theJustification, true, aLineStartPos, aBreakDrawLen, anOrigColorInt, theMaxChars);
+						theJustification, true, static_cast<int>(aLineStartPos), aBreakDrawLen, anOrigColorInt, theMaxChars);
 				}
 
 				aWrittenWidth = aCurWidth + anIndentX;
@@ -1318,7 +1318,7 @@ int	Graphics::WriteWordWrapped(const Rect& theRect, std::string_view theLine, in
 					aDrawEnd = aCharEnd; // at least one char per line
 
 				aWrittenWidth = WriteWordWrappedHelper(this, theLine, theRect.mX + anIndentX, theRect.mY + aYOffset, theRect.mWidth,
-					theJustification, true, aLineStartPos, aDrawEnd-aLineStartPos, anOrigColorInt, theMaxChars);
+					theJustification, true, static_cast<int>(aLineStartPos), static_cast<int>(aDrawEnd - aLineStartPos), anOrigColorInt, theMaxChars);
 
 				if (aWrittenWidth<0)
 					break;
@@ -1345,7 +1345,7 @@ int	Graphics::WriteWordWrapped(const Rect& theRect, std::string_view theLine, in
 	if(aLineStartPos<theLine.length()) // write the last piece
 	{
 		int aWrittenWidth = WriteWordWrappedHelper(this, theLine, theRect.mX + anIndentX, theRect.mY + aYOffset, theRect.mWidth,
-			theJustification, true, aLineStartPos, theLine.length()-aLineStartPos, anOrigColorInt, theMaxChars);
+			theJustification, true, static_cast<int>(aLineStartPos), static_cast<int>(theLine.length() - aLineStartPos), anOrigColorInt, theMaxChars);
 
 		if (aWrittenWidth>=0)
 		{

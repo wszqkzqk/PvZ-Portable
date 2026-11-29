@@ -77,7 +77,7 @@ static void png_pak_read_data(png_structp png_ptr, png_bytep data, png_size_t le
 	/* fread() returns 0 on error, so it is OK to store this in a png_size_t
 	* instead of an int, which is what fread() actually returns.
 	*/
-	check = (png_size_t)p_fread(data, (png_size_t)1, length,
+	check = (png_size_t)p_fread(data, 1, static_cast<int>(length),
 		(PFILE*)png_get_io_ptr(png_ptr));
 
 	if (check != length)

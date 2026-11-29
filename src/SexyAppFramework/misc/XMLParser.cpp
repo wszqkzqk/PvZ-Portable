@@ -404,7 +404,7 @@ bool XMLParser::NextElement(XMLElement* theElement)
 
 					*aStrPtr += c;
 
-					int aLen = aStrPtr->length();
+					size_t aLen = aStrPtr->length();
 
 					if ((c == '>') && (aLen >= 3) && ((*aStrPtr)[aLen - 2] == '-') && ((*aStrPtr)[aLen - 3] == '-'))
 					{
@@ -423,7 +423,7 @@ bool XMLParser::NextElement(XMLElement* theElement)
 
 					*aStrPtr += c;
 
-					int aLen = aStrPtr->length();
+					size_t aLen = aStrPtr->length();
 
 					if ((c == '>') && (aLen >= 2) && ((*aStrPtr)[aLen - 2] == '?'))
 					{
@@ -499,7 +499,7 @@ bool XMLParser::NextElement(XMLElement* theElement)
 									{
 										std::string aVal = theElement->mAttributes[aLastAttributeKey];
 
-										int aLen = aVal.length();
+										size_t aLen = aVal.length();
 
 										if ((aLen > 0) && (aVal[aLen-1] == '/'))
 										{
@@ -513,7 +513,7 @@ bool XMLParser::NextElement(XMLElement* theElement)
 									}
 									else
 									{
-										int aLen = theElement->mValue.length();
+										size_t aLen = theElement->mValue.length();
 
 										if ((aLen > 0) && (theElement->mValue[aLen-1] == '/'))
 										{
@@ -529,12 +529,12 @@ bool XMLParser::NextElement(XMLElement* theElement)
 								{
 									std::string anAddString = "</" + theElement->mValue + ">";
 
-									int anOldSize = mBufferedText.size();
-									int anAddLength = anAddString.length();
+									size_t anOldSize = mBufferedText.size();
+									size_t anAddLength = anAddString.length();
 
 									mBufferedText.resize(anOldSize + anAddLength);
 
-									for (int i = 0; i < anAddLength; i++)
+									for (size_t i = 0; i < anAddLength; i++)
 										mBufferedText[anOldSize + i] = (char)(anAddString[anAddLength - i - 1]);
 
 									// clear out aAttributeKey, since it contains "/" as its value and will insert
@@ -553,8 +553,8 @@ bool XMLParser::NextElement(XMLElement* theElement)
 							}
 							else if (theElement->mType == XMLElement::TYPE_END)
 							{
-								int aLastSlash = mSection.rfind('/');
-								if ((aLastSlash == -1) && (mSection.length() == 0))
+								size_t aLastSlash = mSection.rfind('/');
+								if ((aLastSlash == std::string::npos) && (mSection.length() == 0))
 								{
 									Fail("Unexpected End");
 									return false;
@@ -568,7 +568,7 @@ bool XMLParser::NextElement(XMLElement* theElement)
 									return false;
 								}
 
-								if (aLastSlash == -1)
+								if (aLastSlash == std::string::npos)
 									mSection.erase(mSection.begin(), mSection.end());
 								else
 									mSection.erase(mSection.begin() + aLastSlash, mSection.end());

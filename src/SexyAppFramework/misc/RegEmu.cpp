@@ -67,21 +67,21 @@ static void SaveToFile()
 	uint16_t aVersion = REGEMU_VERSION;
 	f.write(reinterpret_cast<const char*>(&aVersion), sizeof(uint16_t));
 
-	uint32_t aNumKeys = registry.size();
+	uint32_t aNumKeys = static_cast<uint32_t>(registry.size());
 	f.write(reinterpret_cast<const char*>(&aNumKeys), sizeof(uint32_t));
 
 	for (auto& keyPair : registry)
 	{
-		uint32_t aKeyNameLen = keyPair.first.size()+1;
+		uint32_t aKeyNameLen = static_cast<uint32_t>(keyPair.first.size()+1);
 		f.write(reinterpret_cast<const char*>(&aKeyNameLen), sizeof(uint32_t));
 		f.write(keyPair.first.c_str(), aKeyNameLen);
 
-		uint32_t aNumValues = keyPair.second.size();
+		uint32_t aNumValues = static_cast<uint32_t>(keyPair.second.size());
 		f.write(reinterpret_cast<const char*>(&aNumValues), sizeof(uint32_t));
 
 		for (auto& valuePair : registry[keyPair.first])
 		{
-			uint32_t aValueNameLen = valuePair.first.size()+1;
+			uint32_t aValueNameLen = static_cast<uint32_t>(valuePair.first.size()+1);
 			f.write(reinterpret_cast<const char*>(&aValueNameLen), sizeof(uint32_t));
 			f.write(valuePair.first.c_str(), aValueNameLen);
 

@@ -70,7 +70,7 @@ static bool ReadMusicFile(const std::string& theFileName, std::vector<uint8_t>& 
 	const size_t aSize = p_ftell(aFile.get());
 	p_fseek(aFile.get(), 0, SEEK_SET);
 	theData.resize(aSize);
-	return p_fread(theData.data(), 1, aSize, aFile.get()) == aSize;
+	return p_fread(theData.data(), 1, static_cast<int>(aSize), aFile.get()) == aSize;
 }
 
 SDLMusicInterface::SDLMusicInterface(SDLSoundManager* theSoundManager)
