@@ -82,7 +82,7 @@
 			alpha = 0xff - alpha;
 			unsigned int	prb = (((p&0xff00ff) * alpha) >> 8) & 0xff00ff;
 			unsigned int	pg  = (((p&0x00ff00) * alpha) >> 8) & 0x00ff00;
-			*pix = 0xFF000000 | (_rb|_g)+(prb|pg);
+			*pix = 0xFF000000 | ((_rb | _g) + (prb | pg));
 		}
 	}
 	#endif

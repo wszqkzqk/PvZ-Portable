@@ -158,7 +158,7 @@ public:
 	int mTexMemSize;
 	float mMaxTotalU, mMaxTotalV;
 	PixelFormat mPixelFormat;
-	int mImageFlags;
+	uint32_t mImageFlags;
 
 	TextureData();
 	~TextureData();

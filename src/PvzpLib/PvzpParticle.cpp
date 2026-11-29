@@ -374,7 +374,7 @@ PvzpParticle* PvzpParticleEmitter::SpawnParticle(int theIndex, int theSpawnCount
 	else
 		aLaunchAngle = DEG_TO_RAD(FloatTrackEvaluate(mEmitterDef->mLaunchAngle, mSystemTimeValue, aLaunchAngleInterp));
 
-	float aPosX, aPosY;
+	float aPosX = 0.0f, aPosY = 0.0f;
 	switch (mEmitterDef->mEmitterType)
 	{
 	case EmitterType::EMITTER_CIRCLE:

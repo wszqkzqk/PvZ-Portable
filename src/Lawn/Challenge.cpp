@@ -1609,7 +1609,10 @@ void Challenge::UpdateConveyorBelt()
 		aSeedPickArray[5].mItem = SEED_ICESHROOM;
 		aSeedPickArray[5].mWeight = 10;
 	}
-	else PVZP_ASSERT(false);
+	else
+	{
+		PVZP_ASSERT(false);
+	}
 
 	for (int i = 0; i < aSeedPickCount; i++)
 	{

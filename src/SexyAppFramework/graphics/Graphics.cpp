@@ -375,6 +375,9 @@ void Graphics::PolyFill(const Point *theVertexList, int theNumVertices, bool con
 
 void Graphics::PolyFillAA(const Point *theVertexList, int theNumVertices, bool convex)
 {
+	if (theNumVertices < 3)
+		return;
+
 	if (convex && mDestImage->PolyFill3D(theVertexList,theNumVertices,&mClipRect,mColor,mDrawMode,mTransX,mTransY))
 		return;
 
@@ -385,7 +388,7 @@ void Graphics::PolyFillAA(const Point *theVertexList, int theNumVertices, bool c
 
 	static uint8_t aCoverageBuffer[256*256];
 	int aCoverWidth = 256, aCoverHeight = 256;
-	int aCoverLeft, aCoverRight, aCoverTop, aCoverBottom;
+	int aCoverLeft = 0, aCoverRight = 0, aCoverTop = 0, aCoverBottom = 0;
 
 	for (i = 0; i < theNumVertices; ++i)
 	{
