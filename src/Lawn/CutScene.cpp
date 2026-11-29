@@ -1730,8 +1730,8 @@ int CutScene::ParseDelayTimeFromMessage()
 int CutScene::ParseTalkTimeFromMessage()
 {
 	std::string aCrazyDaveText = mApp->GetCrazyDaveText(mCrazyDaveLastTalkIndex);
-	int anIndex = aCrazyDaveText.find("{TIME_");
-	if (anIndex != -1)
+	size_t anIndex = aCrazyDaveText.find("{TIME_");
+	if (anIndex != std::string::npos)
 	{
 		std::string aTalkTimeStr = aCrazyDaveText.substr(anIndex + 6, aCrazyDaveText.find("}") - anIndex - 6);
 		mCrazyDaveCountDown = atoi(aTalkTimeStr.c_str());

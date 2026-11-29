@@ -91,7 +91,7 @@ void EditWidget::AddWidthCheckFont(_Font *theFont, int theMaxPixels)
 void EditWidget::SetText(const std::string& theText, bool leftPosToZero)
 {
 	mString = theText;
-	mCursorPos = mString.length();
+	mCursorPos = static_cast<int>(mString.length());
 	mHilitePos = 0;
 	if (leftPosToZero)
 		mLeftPos = 0;
@@ -383,7 +383,7 @@ void EditWidget::ProcessKey(KeyCode theKey, char theChar)
 				size_t aPrev = UTF8PrevBoundary(mString, mCursorPos);
 				if (IsPartOfWord(UTF8CodePointAt(mString, aPrev)))
 					break;
-				mCursorPos = aPrev;
+				mCursorPos = static_cast<int>(aPrev);
 			}
 
 			// Go beyond the word
@@ -392,11 +392,11 @@ void EditWidget::ProcessKey(KeyCode theKey, char theChar)
 				size_t aPrev = UTF8PrevBoundary(mString, mCursorPos);
 				if (!IsPartOfWord(UTF8CodePointAt(mString, aPrev)))
 					break;
-				mCursorPos = aPrev;
+				mCursorPos = static_cast<int>(aPrev);
 			}
 		}
 		else if (shiftDown || (mHilitePos == -1))
-			mCursorPos = UTF8PrevBoundary(mString, mCursorPos);
+			mCursorPos = static_cast<int>(UTF8PrevBoundary(mString, mCursorPos));
 		else
 			mCursorPos = std::min(mCursorPos, mHilitePos);
 	}
@@ -409,7 +409,7 @@ void EditWidget::ProcessKey(KeyCode theKey, char theChar)
 			{
 				if (!IsPartOfWord(UTF8CodePointAt(mString, mCursorPos)))
 					break;
-				mCursorPos = UTF8NextBoundary(mString, mCursorPos);
+				mCursorPos = static_cast<int>(UTF8NextBoundary(mString, mCursorPos));
 			}
 
 			// Go beyond the whitespace
@@ -417,11 +417,11 @@ void EditWidget::ProcessKey(KeyCode theKey, char theChar)
 			{
 				if (IsPartOfWord(UTF8CodePointAt(mString, mCursorPos)))
 					break;
-				mCursorPos = UTF8NextBoundary(mString, mCursorPos);
+				mCursorPos = static_cast<int>(UTF8NextBoundary(mString, mCursorPos));
 			}
 		}
 		else if (shiftDown || (mHilitePos == -1))
-			mCursorPos = UTF8NextBoundary(mString, mCursorPos);
+			mCursorPos = static_cast<int>(UTF8NextBoundary(mString, mCursorPos));
 		else
 			mCursorPos = std::max(mCursorPos, mHilitePos);
 	}
@@ -447,7 +447,7 @@ void EditWidget::ProcessKey(KeyCode theKey, char theChar)
 					if (mCursorPos != mLastModifyIdx)
 						bigChange = true;
 					mString = mString.substr(0, aPrev) + mString.substr(mCursorPos);
-					mCursorPos = aPrev;
+					mCursorPos = static_cast<int>(aPrev);
 					mLastModifyIdx = mCursorPos;
 				}
 				mHilitePos = -1;
@@ -487,7 +487,7 @@ void EditWidget::ProcessKey(KeyCode theKey, char theChar)
 	}
 	else if (theKey == KEYCODE_END)
 	{
-		mCursorPos = mString.length();
+		mCursorPos = static_cast<int>(mString.length());
 	}
 	else if (theKey == KEYCODE_RETURN)
 	{
@@ -572,7 +572,7 @@ void EditWidget::InsertTextAtCursor(std::string_view theText)
 		mString = mString.substr(0, mCursorPos) + aInsert + mString.substr(mCursorPos);
 	}
 
-	mCursorPos += aInsert.size();
+	mCursorPos += static_cast<int>(aInsert.size());
 	mHilitePos = -1;
 }
 
@@ -640,16 +640,16 @@ int EditWidget::GetCharAt(int x, [[maybe_unused]] int y)
 
 	std::string_view aString = mString;
 
-	for (int i = mLeftPos; i < (int)aString.length(); )
+	for (size_t i = mLeftPos; i < aString.length(); )
 	{
-		int aNext = UTF8NextBoundary(aString, i);
+		size_t aNext = UTF8NextBoundary(aString, i);
 		std::string_view aLoSubStr = aString.substr(mLeftPos, i - mLeftPos);
 		std::string_view aHiSubStr = aString.substr(mLeftPos, aNext - mLeftPos);
 
 		int aLoLen = mFont->StringWidth(aLoSubStr);
 		int aHiLen = mFont->StringWidth(aHiSubStr);
 		if (x >= (aLoLen+aHiLen)/2 + 5)
-			aPos = aNext;
+			aPos = static_cast<int>(aNext);
 		i = aNext;
 	}
 
@@ -663,10 +663,10 @@ void EditWidget::FocusCursor(bool bigJump)
 		if (bigJump)
 		{
 			for (int i = 0; i < 10 && mLeftPos > 0; i++)
-				mLeftPos = UTF8PrevBoundary(mString, mLeftPos);
+				mLeftPos = static_cast<int>(UTF8PrevBoundary(mString, mLeftPos));
 		}
 		else
-			mLeftPos = UTF8PrevBoundary(mString, mLeftPos);
+			mLeftPos = static_cast<int>(UTF8PrevBoundary(mString, mLeftPos));
 		MarkDirty();
 	}
 
@@ -678,10 +678,10 @@ void EditWidget::FocusCursor(bool bigJump)
 			if (bigJump)
 			{
 				for (int i = 0; i < 10 && mLeftPos < (int)mString.length(); i++)
-					mLeftPos = UTF8NextBoundary(mString, mLeftPos);
+					mLeftPos = static_cast<int>(UTF8NextBoundary(mString, mLeftPos));
 			}
 			else
-				mLeftPos = UTF8NextBoundary(mString, mLeftPos);
+				mLeftPos = static_cast<int>(UTF8NextBoundary(mString, mLeftPos));
 
 			MarkDirty();
 		}
@@ -747,7 +747,7 @@ void EditWidget::HiliteWord()
 			size_t aPrev = UTF8PrevBoundary(aString, mHilitePos);
 			if (!IsPartOfWord(UTF8CodePointAt(aString, aPrev)))
 				break;
-			mHilitePos = aPrev;
+			mHilitePos = static_cast<int>(aPrev);
 		}
 
 		// Find first space after word
@@ -755,7 +755,7 @@ void EditWidget::HiliteWord()
 		{
 			if (!IsPartOfWord(UTF8CodePointAt(aString, mCursorPos)))
 				break;
-			mCursorPos = UTF8NextBoundary(aString, mCursorPos);
+			mCursorPos = static_cast<int>(UTF8NextBoundary(aString, mCursorPos));
 		}
 	}
 }

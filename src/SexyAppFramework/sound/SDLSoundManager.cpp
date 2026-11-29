@@ -90,7 +90,7 @@ bool SDLSoundManager::DecodeSound(intptr_t theSfxID, const std::string& theFilen
 		const size_t aFileSize = p_ftell(aFile.get());
 		p_fseek(aFile.get(), 0, SEEK_SET);
 		std::vector<uint8_t> aData(aFileSize);
-		const size_t aReadSize = p_fread(aData.data(), 1, aFileSize, aFile.get());
+		const size_t aReadSize = p_fread(aData.data(), 1, static_cast<int>(aFileSize), aFile.get());
 		if (aReadSize != aFileSize)
 			continue;
 

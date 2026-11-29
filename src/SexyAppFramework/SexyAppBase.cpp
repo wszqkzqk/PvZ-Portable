@@ -197,7 +197,7 @@ SexyAppBase::SexyAppBase()
 
 	mNoDefer = false;
 	mFullScreenPageFlip = true; // should we page flip in fullscreen?
-	mTimeLoaded = SDL_GetTicks();
+	mTimeLoaded = static_cast<uint32_t>(SDL_GetTicks());
 	mSEHOccured = false;
 	mProdName = "Product";
 	mTitle = "SexyApp";
@@ -256,8 +256,8 @@ SexyAppBase::SexyAppBase()
 	mCursorThreadRunning = false;
 	mNumLoadingThreadTasks = 0;
 	mCompletedLoadingThreadTasks = 0;
-	mLastDrawTick = SDL_GetTicks();
-	mNextDrawTick = SDL_GetTicks();
+	mLastDrawTick = static_cast<uint32_t>(SDL_GetTicks());
+	mNextDrawTick = static_cast<uint32_t>(SDL_GetTicks());
 	mSysCursor = true;
 #if defined(__IPHONEOS__) || (defined(__ANDROID__) && !defined(__TERMUX__)) || defined(__SWITCH__)
 	mForceFullscreen = true;
@@ -423,7 +423,7 @@ SexyAppBase::~SexyAppBase()
 
 void SexyAppBase::ClearUpdateBacklog(bool relaxForASecond)
 {
-	mLastTimeCheck = SDL_GetTicks();
+	mLastTimeCheck = static_cast<uint32_t>(SDL_GetTicks());
 	mUpdateFTimeAcc = 0.0;
 
 	if (relaxForASecond)
@@ -857,7 +857,7 @@ bool SexyAppBase::KillDialog(Dialog* theDialog)
 
 int SexyAppBase::GetDialogCount()
 {
-	return mDialogMap.size();
+	return static_cast<int>(mDialogMap.size());
 }
 
 void SexyAppBase::AddDialog(int theDialogId, Dialog* theDialog)
@@ -939,7 +939,7 @@ bool SexyAppBase::OpenURL(const std::string& theURL, bool shutdownOnOpen)
 		mShutdownOnURLOpen = shutdownOnOpen;
 		mIsOpeningURL = true;
 		mOpeningURL = theURL;
-		mOpeningURLTime = SDL_GetTicks();
+		mOpeningURLTime = static_cast<uint32_t>(SDL_GetTicks());
 	}
 
 	return true;
@@ -1039,7 +1039,7 @@ bool SexyAppBase::RegistryWrite(const std::string& theValueName, uint32_t theTyp
 
 bool SexyAppBase::RegistryWriteString(const std::string& theValueName, const std::string& theString)
 {
-	return RegistryWrite(theValueName, regemu::REGEMU_SZ, reinterpret_cast<const uint8_t*>(theString.c_str()), theString.length());
+	return RegistryWrite(theValueName, regemu::REGEMU_SZ, reinterpret_cast<const uint8_t*>(theString.c_str()), static_cast<uint32_t>(theString.length()));
 }
 
 bool SexyAppBase::RegistryWriteInteger(const std::string& theValueName, int theValue)
@@ -1743,7 +1743,7 @@ bool SexyAppBase::DrawDirtyStuff()
 			CalculateDemoTimeLeft();
 	}
 
-	uint32_t aStartTime = SDL_GetTicks();
+	uint32_t aStartTime = static_cast<uint32_t>(SDL_GetTicks());
 
 	// Update user input and screen saver info
 	static uint32_t aPeriodicTick = 0;
@@ -1771,7 +1771,7 @@ bool SexyAppBase::DrawDirtyStuff()
 
 		mDrawCount++;
 
-		uint32_t aMidTime = SDL_GetTicks();
+		uint32_t aMidTime = static_cast<uint32_t>(SDL_GetTicks());
 
 		mDrawTime += aMidTime - aStartTime;
 
@@ -1784,7 +1784,7 @@ bool SexyAppBase::DrawDirtyStuff()
 				g.DrawImage(gDemoTimeLeftImage,mWidth-gDemoTimeLeftImage->GetWidth()-10,mHeight-gFPSImage->GetHeight()-gDemoTimeLeftImage->GetHeight()-15);
 		}
 
-		uint32_t aPreScreenBltTime = SDL_GetTicks();
+		uint32_t aPreScreenBltTime = static_cast<uint32_t>(SDL_GetTicks());
 		mLastDrawTick = aPreScreenBltTime;
 
 		if (drewScreen)
@@ -1793,7 +1793,7 @@ bool SexyAppBase::DrawDirtyStuff()
 		// This is our one UpdateFTimeAcc if we are vsynched
 		UpdateFTimeAcc();
 
-		uint32_t aEndTime = SDL_GetTicks();
+		uint32_t aEndTime = static_cast<uint32_t>(SDL_GetTicks());
 
 		mScreenBltTime = aEndTime - aPreScreenBltTime;
 
@@ -2329,7 +2329,7 @@ void SexyAppBase::SwitchScreenMode(bool wantWindowed, bool is3d, bool force)
 	{
 	}
 
-	mLastTime = SDL_GetTicks();
+	mLastTime = static_cast<uint32_t>(SDL_GetTicks());
 }
 
 void SexyAppBase::SwitchScreenMode(bool wantWindowed)
@@ -2438,11 +2438,11 @@ void SexyAppBase::ProcessSafeDeleteList()
 
 void SexyAppBase::UpdateFTimeAcc()
 {
-	uint32_t aCurTime = SDL_GetTicks();
+	uint32_t aCurTime = static_cast<uint32_t>(SDL_GetTicks());
 
 	if (mLastTimeCheck != 0)
 	{
-		int aDeltaTime = aCurTime - mLastTimeCheck;
+		int aDeltaTime = static_cast<int>(aCurTime - mLastTimeCheck);
 
 		mUpdateFTimeAcc = std::min(mUpdateFTimeAcc + aDeltaTime, 200.0);
 
@@ -2485,7 +2485,7 @@ bool SexyAppBase::Process(bool allowSleep)
 				Mute(true);
 			}
 
-			static uint32_t aTick = SDL_GetTicks();
+			static uint32_t aTick = static_cast<uint32_t>(SDL_GetTicks());
 			while (mUpdateCount < mFastForwardToUpdateNum || mFastForwardToMarker)
 			{
 				ClearUpdateBacklog();
@@ -2526,11 +2526,11 @@ bool SexyAppBase::Process(bool allowSleep)
 				if (aLastUpdateCount == mUpdateCount)
 					return true;
 
-				uint32_t aNewTick = SDL_GetTicks();
+				uint32_t aNewTick = static_cast<uint32_t>(SDL_GetTicks());
 				if (aNewTick - aTick >= 1000 || mFastForwardStep) // let the app draw some
 				{
 					mFastForwardStep = false;
-					aTick = SDL_GetTicks();
+					aTick = static_cast<uint32_t>(SDL_GetTicks());
 					DrawDirtyStuff();
 					return true;
 				}
@@ -2548,7 +2548,7 @@ bool SexyAppBase::Process(bool allowSleep)
 	// Make sure we're not paused
 	if ((!mPaused) && (mUpdateMultiplier > 0))
 	{
-		uint32_t aStartTime = SDL_GetTicks();
+		uint32_t aStartTime = static_cast<uint32_t>(SDL_GetTicks());
 
 		int aCumSleepTime = 0;
 
@@ -2694,7 +2694,7 @@ bool SexyAppBase::Process(bool allowSleep)
 			// This is to make sure that the title screen doesn't take up any more than
 			// 1/3 of the processor time
 
-			uint32_t anEndTime = SDL_GetTicks();
+			uint32_t anEndTime = static_cast<uint32_t>(SDL_GetTicks());
 			int anElapsedTime = (anEndTime - aStartTime) - aCumSleepTime;
 			int aLoadingYieldSleepTime = std::min(250, (anElapsedTime * 2) - aCumSleepTime);
 
@@ -2887,7 +2887,7 @@ void SexyAppBase::Start()
 	if (mAutoStartLoadingThread)
 		StartLoadingThread();
 
-	uint32_t aStartTime = SDL_GetTicks();
+	uint32_t aStartTime = static_cast<uint32_t>(SDL_GetTicks());
 
 	mRunning = true;
 	mStartTick = aStartTime;
@@ -3374,7 +3374,7 @@ void SexyAppBase::Init()
 
 	if (!mPlayingDemoBuffer) // demo playback restores mRandSeed from the demo file
 	{
-		mRandSeed = SDL_GetTicks();
+		mRandSeed = static_cast<uint32_t>(SDL_GetTicks());
 		SRand(mRandSeed);
 
 		if (mRecordingDemoBuffer)
@@ -3386,7 +3386,7 @@ void SexyAppBase::Init()
 		}
 	}
 
-	srand(SDL_GetTicks());
+	srand(static_cast<unsigned int>(SDL_GetTicks()));
 
 	mIsWideWindow = sizeof(char) > 1;
 

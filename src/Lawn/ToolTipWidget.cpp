@@ -52,9 +52,6 @@ void ToolTipWidget::GetLines(std::vector<std::string_view>& theLines)
 	char32_t aPrevChar = 0;
 	std::string_view aLabelView(mLabel);
 
-	int aBreakDrawLen = -1;
-	size_t aBreakResumePos = 0;
-
 	while (aCurPos < mLabel.size())
 	{
 		size_t aCharStart = aCurPos;
@@ -73,7 +70,6 @@ void ToolTipWidget::GetLines(std::vector<std::string_view>& theLines)
 			theLines.push_back(aLabelView.substr(aLineStart, aCharStart - aLineStart));
 			aLineWidth = 0;
 			aLineStart = aCharEnd;
-			aBreakDrawLen = -1;
 			aPrevChar = 0;
 			continue;
 		}
@@ -82,17 +78,14 @@ void ToolTipWidget::GetLines(std::vector<std::string_view>& theLines)
 
 		if (aChar == U' ')
 		{
-			aBreakDrawLen = aCharStart - aLineStart;
-			aBreakResumePos = aCharEnd;
 			if (aLineWidth >= mGetsLinesWidth)
 			{
-				theLines.push_back(aLabelView.substr(aLineStart, aBreakDrawLen));
-				aCurPos = aBreakResumePos;
+				theLines.push_back(aLabelView.substr(aLineStart, aCharStart - aLineStart));
+				aCurPos = aCharEnd;
 				while (aCurPos < mLabel.size() && mLabel[aCurPos] == ' ')
 					aCurPos++;
 				aLineStart = aCurPos;
 				aLineWidth = 0;
-				aBreakDrawLen = -1;
 				aPrevChar = 0;
 				continue;
 			}
@@ -102,15 +95,12 @@ void ToolTipWidget::GetLines(std::vector<std::string_view>& theLines)
 			aCharStart > aLineStart &&
 			!Sexy::IsOpeningPunctuation(aPrevChar))
 		{
-			aBreakDrawLen = aCharStart - aLineStart;
-			aBreakResumePos = aCharStart;
 			if (aLineWidth >= mGetsLinesWidth)
 			{
-				theLines.push_back(aLabelView.substr(aLineStart, aBreakDrawLen));
-				aCurPos = aBreakResumePos;
+				theLines.push_back(aLabelView.substr(aLineStart, aCharStart - aLineStart));
+				aCurPos = aCharStart;
 				aLineStart = aCurPos;
 				aLineWidth = 0;
-				aBreakDrawLen = -1;
 				aPrevChar = 0;
 				continue;
 			}
@@ -136,6 +126,7 @@ void ToolTipWidget::CalculateSize()
 	if (mMaxLinesWidth > 0)
 		mGetsLinesWidth = std::min(mGetsLinesWidth, mMaxLinesWidth);
 	GetLines(aLines);
+	const int aLineCount = static_cast<int>(aLines.size());
 
 	for (size_t i = 0; i < aLines.size(); i++)
 	{
@@ -152,10 +143,10 @@ void ToolTipWidget::CalculateSize()
 	{
 		aHeight += FONT_TINYBOLD->GetAscent() + 2;
 	}
-	aHeight += aLines.size() * FONT_PICO129->GetAscent();
+	aHeight += aLineCount * FONT_PICO129->GetAscent();
 
 	mWidth = aMaxWidth + 10;
-	mHeight = aHeight + aLines.size() * 2 - 2;
+	mHeight = aHeight + aLineCount * 2 - 2;
 }
 
 void ToolTipWidget::SetLabel(std::string_view theLabel)

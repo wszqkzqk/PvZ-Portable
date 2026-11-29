@@ -106,7 +106,7 @@ std::string ListWidget::GetSortKey(int theIdx)
 
 void ListWidget::Sort(bool ascending)
 {
-	int aCount = mLines.size();
+	int aCount = static_cast<int>(mLines.size());
 	std::vector<int> aMap(aCount);
 	std::vector<std::string> aKeys(aCount);
 
@@ -211,7 +211,7 @@ int ListWidget::AddLine(const std::string& theLine, bool alphabetical)
 
 	if (!inserted)
 	{
-		anIdx = mLines.size();
+		anIdx = static_cast<int>(mLines.size());
 
 		ListWidget *aListWidget = this;
 
@@ -247,14 +247,14 @@ void ListWidget::SetLine(int theIdx, const std::string& theString)
 
 int ListWidget::GetLineCount()
 {
-	return mLines.size();
+	return static_cast<int>(mLines.size());
 }
 
 int ListWidget::GetLineIdx(const std::string& theLine)
 {
 	for (size_t i = 0; i < mLines.size(); i++)
 		if (strcmp(mLines[i].c_str(), theLine.c_str()) == 0)
-			return i;
+			return static_cast<int>(i);
 
 	return -1;
 }
@@ -343,7 +343,7 @@ int ListWidget::GetOptimalHeight()
 {
 	int anItemHeight = (mItemHeight != -1) ? mItemHeight : mFont->GetHeight();
 
-	return anItemHeight * mLines.size() + 8;
+	return anItemHeight * static_cast<int>(mLines.size()) + 8;
 }
 
 void ListWidget::OrderInManagerChanged()

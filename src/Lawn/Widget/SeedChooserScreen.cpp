@@ -217,7 +217,7 @@ int SeedChooserScreen::PickFromWeightedArrayUsingSpecialRandSeed(PvzpWeightedArr
 	for (int j = 0; j < theCount; j++)
 	{
 		aWeight += theArray[j].mWeight;
-		if (aWeight > aRndResult) return theArray[j].mItem;
+		if (aWeight > aRndResult) return static_cast<int>(theArray[j].mItem);
 	}
 	DBG_ASSERT(false);
 	unreachable();

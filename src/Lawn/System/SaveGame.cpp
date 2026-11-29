@@ -48,7 +48,7 @@
 static constexpr const char* FILE_COMPILE_TIME_STRING = "Jul  2 201011:47:03"; // save files are tied to this exact timestamp string
 static constexpr const uint32_t SAVE_FILE_MAGIC_NUMBER = 0xFEEDDEAD;
 static constexpr const uint32_t SAVE_FILE_VERSION = 2U;
-static const uint32_t SAVE_FILE_DATE = crc32(0, (Bytef*)FILE_COMPILE_TIME_STRING, strlen(FILE_COMPILE_TIME_STRING));
+static const uint32_t SAVE_FILE_DATE = static_cast<uint32_t>(crc32(0, (Bytef*)FILE_COMPILE_TIME_STRING, static_cast<uInt>(strlen(FILE_COMPILE_TIME_STRING))));
 
 static constexpr const char SAVE_FILE_MAGIC_V4[12] = "PVZP_SAVE4";
 static constexpr const uint32_t SAVE_FILE_V4_VERSION = 1U;
@@ -1276,8 +1276,7 @@ static void SyncParticleEmitterPortable(PvzpParticleSystem* theParticleSystem, P
 	}
 	else
 	{
-		aEmitterDefIndex = (reinterpret_cast<intptr_t>(theParticleEmitter->mEmitterDef) -
-			reinterpret_cast<intptr_t>(theParticleSystem->mParticleDef->mEmitterDefs)) / sizeof(PvzpEmitterDefinition);
+		aEmitterDefIndex = static_cast<int>(theParticleEmitter->mEmitterDef - theParticleSystem->mParticleDef->mEmitterDefs);
 		theContext.SyncInt32(aEmitterDefIndex);
 	}
 
@@ -2262,7 +2261,7 @@ static bool LawnLoadGameV4(Board* theBoard, const std::string& theFilePath)
 		return false;
 
 	uint8_t* aPayload = (uint8_t*)aBuffer.GetDataPtr() + sizeof(SaveFileHeaderV4);
-	uint32_t aCrc = crc32(0, (Bytef*)aPayload, aHeader.mPayloadSize);
+	uint32_t aCrc = static_cast<uint32_t>(crc32(0, (Bytef*)aPayload, aHeader.mPayloadSize));
 	if (aCrc != aHeader.mPayloadCrc)
 		return false;
 
@@ -2578,8 +2577,7 @@ static void SyncParticleEmitter(PvzpParticleSystem* theParticleSystem, PvzpParti
 	}
 	else
 	{
-		aEmitterDefIndex = (reinterpret_cast<intptr_t>(theParticleEmitter->mEmitterDef) -
-			reinterpret_cast<intptr_t>(theParticleSystem->mParticleDef->mEmitterDefs)) / sizeof(PvzpEmitterDefinition);
+		aEmitterDefIndex = static_cast<int>(theParticleEmitter->mEmitterDef - theParticleSystem->mParticleDef->mEmitterDefs);
 		theContext.SyncInt(aEmitterDefIndex);
 	}
 
@@ -2696,7 +2694,7 @@ template <typename T> inline static void SyncDataArray(SaveGameContext& theConte
 static void SyncBoard(SaveGameContext& theContext, Board* theBoard)
 {
 	size_t offset = size_t(&theBoard->mPaused) - size_t(theBoard);
-	theContext.SyncBytes(&theBoard->mPaused, sizeof(Board) - offset);
+	theContext.SyncBytes(&theBoard->mPaused, static_cast<int>(sizeof(Board) - offset));
 
 	SyncDataArray(theContext, theBoard->mZombies);
 	SyncDataArray(theContext, theBoard->mPlants);
@@ -2817,13 +2815,14 @@ bool LawnSaveGame(Board* theBoard, const std::string& theFilePath)
 	SaveFileHeaderV4 aHeader{};
 	memcpy(aHeader.mMagic, SAVE_FILE_MAGIC_V4, sizeof(aHeader.mMagic));
 	aHeader.mVersion = ToLE32(SAVE_FILE_V4_VERSION);
-	aHeader.mPayloadSize = ToLE32(static_cast<uint32_t>(aPayload.size()));
-	aHeader.mPayloadCrc = ToLE32(crc32(0, reinterpret_cast<Bytef*>(aPayload.data()), static_cast<uint32_t>(aPayload.size())));
+	const uint32_t aPayloadSize = static_cast<uint32_t>(aPayload.size());
+	aHeader.mPayloadSize = ToLE32(aPayloadSize);
+	aHeader.mPayloadCrc = ToLE32(static_cast<uint32_t>(crc32(0, reinterpret_cast<Bytef*>(aPayload.data()), aPayloadSize)));
 
 	std::vector<uint8_t> aOutBuffer;
 	aOutBuffer.resize(sizeof(aHeader) + aPayload.size());
 	memcpy(aOutBuffer.data(), &aHeader, sizeof(aHeader));
 	memcpy(aOutBuffer.data() + sizeof(aHeader), aPayload.data(), aPayload.size());
 
-	return gSexyAppBase->WriteBytesToFile(theFilePath, aOutBuffer.data(), static_cast<int>(aOutBuffer.size()));
+	return gSexyAppBase->WriteBytesToFile(theFilePath, aOutBuffer.data(), aOutBuffer.size());
 }

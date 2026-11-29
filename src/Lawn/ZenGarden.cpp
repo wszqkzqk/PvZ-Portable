@@ -198,7 +198,7 @@ void ZenGarden::PlantSetLaunchCounter(Plant* thePlant)
 	thePlant->mLaunchCounter = RandRangeInt(1800, aCounterMax);
 }
 
-Plant* ZenGarden::PlacePottedPlant(intptr_t thePottedPlantIndex)
+Plant* ZenGarden::PlacePottedPlant(int32_t thePottedPlantIndex)
 {
 	PottedPlant* aPottedPlant = PottedPlantFromIndex(thePottedPlantIndex);
 	SeedType aSeedType = aPottedPlant->mSeedType;
@@ -277,7 +277,7 @@ void ZenGarden::RemovePottedPlant(Plant* thePlant)
 	}
 }
 
-PottedPlant* ZenGarden::PottedPlantFromIndex(intptr_t thePottedPlantIndex)
+PottedPlant* ZenGarden::PottedPlantFromIndex(int32_t thePottedPlantIndex)
 {
 	PVZP_ASSERT(thePottedPlantIndex >= 0 && thePottedPlantIndex < mApp->mPlayerInfo->mNumPottedPlants);
 	return &mApp->mPlayerInfo->mPottedPlant[thePottedPlantIndex];
@@ -1941,8 +1941,7 @@ void ZenGarden::MouseDownWithFullWheelBarrow(int x, int y)
 	aPottedPlant->mWhichZenGarden = mGardenType;
 	aPottedPlant->mX = aGridX;
 	aPottedPlant->mY = aGridY;
-	intptr_t aPottedPlantIndex = (reinterpret_cast<intptr_t>(aPottedPlant) -
-		reinterpret_cast<intptr_t>(mApp->mPlayerInfo->mPottedPlant)) / static_cast<intptr_t>(sizeof(PottedPlant));
+	int32_t aPottedPlantIndex = static_cast<int32_t>(aPottedPlant - mApp->mPlayerInfo->mPottedPlant);
 	Plant* aPlant = PlacePottedPlant(aPottedPlantIndex);
 	mBoard->DoPlantingEffects(aPottedPlant->mX, aPottedPlant->mY, aPlant);
 }

@@ -107,7 +107,7 @@ bool PakInterface::AddPakFile(const std::string& theFileName)
 	aPakRecord->mCollection = aPakCollection;
 	aPakRecord->mFileName = aPakKey;
 	aPakRecord->mStartPos = 0;
-	aPakRecord->mSize = aFileSize;
+	aPakRecord->mSize = static_cast<int>(aFileSize);
 
 	PFILE* aFP = FOpen(theFileName.c_str(), "rb");
 	if (aFP == nullptr)
@@ -158,7 +158,7 @@ bool PakInterface::AddPakFile(const std::string& theFileName)
 	for (;;)
 	{
 		uint8_t aFlags = 0;
-		int aCount = FRead(&aFlags, 1, 1, aFP);
+		size_t aCount = FRead(&aFlags, 1, 1, aFP);
 		if ((aFlags & FILEFLAGS_END) || (aCount == 0))
 			break;
 
@@ -247,12 +247,13 @@ int PakInterface::FSeek(PFILE* theFile, long theOffset, int theOrigin)
 {
 	if (theFile->mRecord != nullptr)
 	{
+		const int anOffset = static_cast<int>(theOffset);
 		if (theOrigin == SEEK_SET)
-			theFile->mPos = theOffset;
+			theFile->mPos = anOffset;
 		else if (theOrigin == SEEK_END)
-			theFile->mPos = theFile->mRecord->mSize - theOffset;
+			theFile->mPos = theFile->mRecord->mSize - anOffset;
 		else if (theOrigin == SEEK_CUR)
-			theFile->mPos += theOffset;
+			theFile->mPos += anOffset;
 
 		theFile->mPos = std::clamp(theFile->mPos, 0, theFile->mRecord->mSize);
 #ifdef LOW_MEMORY
@@ -269,7 +270,7 @@ int PakInterface::FTell(PFILE* theFile)
 	if (theFile->mRecord != nullptr)
 		return theFile->mPos;
 	else
-		return ftell(theFile->mFP);
+		return static_cast<int>(ftell(theFile->mFP));
 }
 
 static size_t ReadRecordBytes(PFILE* theFile, void* thePtr, int theSize)

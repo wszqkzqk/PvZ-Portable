@@ -56,7 +56,7 @@ public:
 	void		Clear();
 	void				Load();
 	void				Save();
-	inline int			GetNumProfiles() const { return mProfileMap.size(); }
+	inline size_t		GetNumProfiles() const { return mProfileMap.size(); }
 	PlayerInfo*			GetProfile(const std::string& theName);
 	PlayerInfo*			AddProfile(const std::string& theName);
 	PlayerInfo*			GetAnyProfile();
