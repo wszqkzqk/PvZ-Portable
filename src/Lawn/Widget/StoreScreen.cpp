@@ -223,8 +223,6 @@ bool StoreScreen::IsItemSoldOut(StoreItem theStoreItem)
 	else if (IsPottedPlant(theStoreItem))
 		return mApp->mZenGarden->IsZenGardenFull(true) || aPlayer->mPurchases[theStoreItem] == static_cast<uint32_t>(GetCurrentDaysSince2000(mApp->GetNowTime()));
 	else return aPlayer->mPurchases[theStoreItem];
-
-	unreachable();
 }
 
 bool StoreScreen::IsItemUnavailable(StoreItem theStoreItem)
