@@ -1171,7 +1171,7 @@ void LawnApp::Init()
 		mAppRandSeed = mRandSeed; // demo sessions derive the app-level seed from the recorded one
 
 	Sexy::MkDir(Sexy::GetAppDataPath("userdata"));
-#ifdef PVZ_DEBUG
+#ifdef PVZP_DEBUG
 	Sexy::RegisterLogFileSink(Sexy::GetAppDataPath("userdata/") + "log.txt");
 	PvzpLogLn("Started {}", static_cast<uint64_t>(std::time(nullptr)));
 #endif
@@ -1212,7 +1212,7 @@ void LawnApp::Init()
 	mWidgetManager->AddWidget(mTitleScreen.get());
 	mWidgetManager->SetFocus(mTitleScreen.get());
 
-#ifdef PVZ_DEBUG
+#ifdef PVZP_DEBUG
 	int aDuration = mTimer.GetDuration();
 	PvzpLogLn("loading: 'profiles' {} ms", aDuration);
 #endif
@@ -1244,7 +1244,7 @@ void LawnApp::Init()
 	mDaisyCheck = std::make_unique<TypingCheck>("daisies");
 	mSukhbirCheck = std::make_unique<TypingCheck>("sukhbir");
 
-#ifdef PVZ_DEBUG
+#ifdef PVZP_DEBUG
 	aDuration = mTimer.GetDuration();
 	PvzpLogLn("loading: 'system' {} ms", aDuration);
 #endif
@@ -1254,7 +1254,7 @@ void LawnApp::Init()
 	ReanimatorEnsureDefinitionLoaded(ReanimationType::REANIM_LOADBAR_SPROUT, true);
 	ReanimatorEnsureDefinitionLoaded(ReanimationType::REANIM_LOADBAR_ZOMBIEHEAD, true);
 
-#ifdef PVZ_DEBUG
+#ifdef PVZP_DEBUG
 	aDuration = mTimer.GetDuration();
 	PvzpLogLn("loading: 'loaderbar' {} ms", aDuration);
 #endif
@@ -1283,7 +1283,7 @@ void LawnApp::HandleCmdLineParam(std::string_view theParamName, std::string_view
 {
 	if (theParamName == "-cheat")
 	{
-#ifdef PVZ_DEBUG
+#ifdef PVZP_DEBUG
 		mCheatKeys = true;
 		mDebugKeysEnabled = true;
 #endif
@@ -1558,7 +1558,7 @@ void LawnApp::UpdateFrames()
 		mBoard->ResetFPSStats();
 	}
 
-#ifdef PVZ_DEBUG
+#ifdef PVZP_DEBUG
 	UpdatePlayTimeStats();
 #endif
 

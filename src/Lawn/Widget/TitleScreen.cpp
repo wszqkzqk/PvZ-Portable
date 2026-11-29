@@ -70,7 +70,7 @@ TitleScreen::TitleScreen(LawnApp* theApp)
 
 TitleScreen::~TitleScreen()
 {
-#ifdef LOW_MEMORY
+#ifdef PVZP_LOW_MEMORY
 	// Selectively delete only title-screen-specific resources from LoaderBar group.
 	mApp->mResourceManager->DeleteImage("IMAGE_LOADBAR_DIRT");
 	mApp->mResourceManager->DeleteImage("IMAGE_LOADBAR_GRASS");

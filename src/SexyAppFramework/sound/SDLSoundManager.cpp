@@ -94,7 +94,7 @@ bool SDLSoundManager::DecodeSound(intptr_t theSfxID, const std::string& theFilen
 		if (aReadSize != aFileSize)
 			continue;
 
-#ifdef LOW_MEMORY
+#ifdef PVZP_LOW_MEMORY
 		constexpr bool aPredecode = false;
 #else
 		constexpr bool aPredecode = true;
@@ -123,7 +123,7 @@ bool SDLSoundManager::LoadSound(intptr_t theSfxID, const std::string& theFilenam
 	if (!Initialized())
 		return true;
 
-#ifdef LOW_MEMORY
+#ifdef PVZP_LOW_MEMORY
 	static constexpr const char* aFormats[] = { ".wav", ".mp3", ".ogg", ".au" };
 	for (const char* aFormat : aFormats)
 	{
@@ -145,7 +145,7 @@ intptr_t SDLSoundManager::LoadSound(const std::string& theFilename)
 
 	for (intptr_t i = MAX_SOURCE_SOUNDS - 1; i >= 0; i--)
 	{
-#ifdef LOW_MEMORY
+#ifdef PVZP_LOW_MEMORY
 		if (mSourceSounds[i] == nullptr && mSourceFileNames[i].empty())
 #else
 		if (mSourceSounds[i] == nullptr)
@@ -205,7 +205,7 @@ SoundInstance* SDLSoundManager::GetSoundInstance(intptr_t theSfxID)
 
 	if (mSourceSounds[theSfxID] == nullptr)
 	{
-#ifdef LOW_MEMORY
+#ifdef PVZP_LOW_MEMORY
 		if (mSourceFileNames[theSfxID].empty() || !DecodeSound(theSfxID, mSourceFileNames[theSfxID]))
 			return nullptr;
 #else
@@ -268,7 +268,7 @@ intptr_t SDLSoundManager::GetFreeSoundId()
 {
 	for (intptr_t i = 0; i < MAX_SOURCE_SOUNDS; i++)
 	{
-#ifdef LOW_MEMORY
+#ifdef PVZP_LOW_MEMORY
 		if (mSourceSounds[i] == nullptr && mSourceFileNames[i].empty())
 #else
 		if (mSourceSounds[i] == nullptr)

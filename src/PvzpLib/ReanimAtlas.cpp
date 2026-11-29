@@ -56,7 +56,7 @@ MemoryImage* ReanimAtlasMakeBlankMemoryImage(int theWidth, int theHeight)
 	aImage->mHeight = theHeight;
 	aImage->mHasTrans = true;
 	aImage->mHasAlpha = true;
-#ifdef LOW_MEMORY
+#ifdef PVZP_LOW_MEMORY
 	aImage->mPurgeBits = true;
 #endif
 	memset(aImage->mBits.get(), 0, aBitsCount * 4);

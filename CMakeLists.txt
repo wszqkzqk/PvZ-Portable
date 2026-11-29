@@ -116,9 +116,9 @@ else()
 	set(PVZ_DEBUG_DEFAULT OFF)
 endif()
 
-option(PVZ_DEBUG "Enable PVZ_DEBUG macro to enable cheats, hidden features, etc." ${PVZ_DEBUG_DEFAULT})
+option(PVZ_DEBUG "Enable PVZP_DEBUG macro to enable cheats, hidden features, etc." ${PVZ_DEBUG_DEFAULT})
 option(CONSOLE "Show console on Windows" ${WIN_CONSOLE_DEFAULT})
-option(DO_FIX_BUGS "Define DO_FIX_BUGS macro (Community fixes for original game bugs of 1.2.0.1073 GOTY Edition)" OFF)
+option(DO_FIX_BUGS "Define PVZP_DO_FIX_BUGS macro (Community fixes for original game bugs of 1.2.0.1073 GOTY Edition)" OFF)
 
 if(EMSCRIPTEN)
 	set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -sUSE_ZLIB=1 -sUSE_LIBPNG=1 -sUSE_LIBJPEG=1 -sUSE_VORBIS=1 -sUSE_MPG123=1")
@@ -165,14 +165,14 @@ target_include_directories(pvz-portable PRIVATE
 	${PROJECT_SOURCE_DIR}/src/SexyAppFramework
 )
 target_compile_definitions(pvz-portable PRIVATE
-	$<$<BOOL:${PVZ_DEBUG}>:PVZ_DEBUG>
-	$<$<BOOL:${DO_FIX_BUGS}>:DO_FIX_BUGS>
+	$<$<BOOL:${PVZ_DEBUG}>:PVZP_DEBUG>
+	$<$<BOOL:${DO_FIX_BUGS}>:PVZP_DO_FIX_BUGS>
 )
 target_compile_features(pvz-portable PRIVATE cxx_std_20)
 set_target_properties(pvz-portable PROPERTIES CXX_EXTENSIONS OFF)
 
 if (LOW_MEMORY)
-	target_compile_definitions(pvz-portable PRIVATE LOW_MEMORY)
+	target_compile_definitions(pvz-portable PRIVATE PVZP_LOW_MEMORY)
 endif()
 
 target_link_libraries(pvz-portable PRIVATE
@@ -227,7 +227,6 @@ if (WIN32)
 	)
 
 	target_link_libraries(pvz-portable PRIVATE ws2_32 user32 gdi32 winmm imm32 shlwapi)
-	target_compile_definitions(pvz-portable PRIVATE WINDOWS)
 
 	if(NOT CONSOLE)
 		if(MSVC)

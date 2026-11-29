@@ -58,7 +58,7 @@ typedef std::unordered_map<std::string, PakRecord, Sexy::CaseInsensitiveHash, Se
 class PakCollection
 {
 public:
-#ifdef LOW_MEMORY
+#ifdef PVZP_LOW_MEMORY
 	FILE*						mFileHandle;
 	std::mutex					mFileMutex;
 
@@ -92,7 +92,7 @@ struct PFILE
 	const PakRecord*		mRecord;
 	int						mPos;
 	FILE*					mFP;
-#ifdef LOW_MEMORY
+#ifdef PVZP_LOW_MEMORY
 	static constexpr int	BUFFER_SIZE = 8192;
 	std::array<uint8_t, BUFFER_SIZE>	mBuffer;
 	int						mBufferStart;

@@ -75,7 +75,7 @@ void				PvzpAssertFailed(const char* theCondition, const char* theFile, int theL
 	PvzpAssertReport(theCondition, theFile, theLine, std::vformat(theMsg.get(), std::make_format_args(theArgs...)));
 }
 
-#ifdef PVZ_DEBUG
+#ifdef PVZP_DEBUG
 #define PVZP_ASSERT(condition, ...) { \
 if (!bool(condition)) { PvzpAssertFailed(""#condition, __FILE__, __LINE__, ##__VA_ARGS__); \
 PvzpTraceMemory(); }\

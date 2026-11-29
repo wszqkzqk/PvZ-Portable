@@ -30,8 +30,8 @@
 
 #include "Image.h"
 
-#define OPTIMIZE_SOFTWARE_DRAWING
-#ifdef OPTIMIZE_SOFTWARE_DRAWING
+#define PVZP_OPTIMIZE_SOFTWARE_DRAWING
+#ifdef PVZP_OPTIMIZE_SOFTWARE_DRAWING
 extern bool gOptimizeSoftwareDrawing;
 #endif
 
