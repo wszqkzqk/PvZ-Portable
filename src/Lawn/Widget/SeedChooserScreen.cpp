@@ -220,7 +220,7 @@ int SeedChooserScreen::PickFromWeightedArrayUsingSpecialRandSeed(PvzpWeightedArr
 		if (aWeight > aRndResult) return static_cast<int>(theArray[j].mItem);
 	}
 	DBG_ASSERT(false);
-	unreachable();
+	Sexy::Unreachable();
 }
 
 void SeedChooserScreen::CrazyDavePickSeeds()

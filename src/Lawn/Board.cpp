@@ -2246,7 +2246,7 @@ Plant* Board::GetTopPlantAt(int theGridX, int theGridY, PlantPriority thePriorit
 	case PlantPriority::TOPPLANT_ONLY_UNDER_PLANT:				return aPlantOnLawn.mUnderPlant;
 	default:													PVZP_ASSERT(false);
 	}
-	unreachable();
+	Sexy::Unreachable();
 }
 
 int Board::CountSunFlowers()
@@ -8702,7 +8702,7 @@ int Board::LeftFogColumn()
 	if (mLevel >= 37 && mLevel <= 40)									return 4;
 	PVZP_ASSERT(false);
 
-	unreachable();
+	Sexy::Unreachable();
 }
 
 int Board::GetSeedPacketPositionX(int theIndex)
@@ -9355,7 +9355,7 @@ int Board::GetNumWavesPerSurvivalStage()
 
 	PVZP_ASSERT(false);
 
-	unreachable();
+	Sexy::Unreachable();
 }
 
 void Board::RemoveParticleByType(ParticleEffect theEffectType)
@@ -9424,7 +9424,7 @@ bool Board::CanUseGameObject(GameObjectType theGameObject)
 		return false;
 	default:
 		PVZP_ASSERT(false);
-		unreachable();
+		Sexy::Unreachable();
 	}
 }
 

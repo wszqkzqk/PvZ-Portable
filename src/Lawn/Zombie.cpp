@@ -9611,7 +9611,7 @@ int Zombie::GetBobsledPosition()
 
 	PVZP_ASSERT(false);
 
-	unreachable();
+	Sexy::Unreachable();
 }
 
 bool Zombie::IsBobsledTeamWithSled()

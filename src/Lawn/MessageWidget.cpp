@@ -358,7 +358,7 @@ _Font* MessageWidget::GetFont()
 	}
 
 	PVZP_ASSERT(false);
-	unreachable();
+	Sexy::Unreachable();
 }
 
 void MessageWidget::Draw(Graphics* g)
