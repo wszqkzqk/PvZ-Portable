@@ -33,16 +33,6 @@ using namespace Sexy;
 
 constexpr const int MAX_TRIANGLES = 256;
 
-class PvzpTriVertex
-{
-public:
-	float                       x;
-	float                       y;
-	float                       u;
-	float                       v;
-	unsigned long               color;
-};
-
 class PvzpTriangleGroup
 {
 public:
