@@ -44,8 +44,8 @@ template<typename... Args>
 void				PvzpHesitationTrace(std::string_view, Args&&...) { ; }
 
 void				PvzpTraceMemory();
-void				PvzpAssertFailed(const char* theCondition, const char* theFile, int theLine);
-void				PvzpAssertReport(const char* theCondition, const char* theFile, int theLine, std::string_view theMsg);
+[[noreturn]] void		PvzpAssertFailed(const char* theCondition, const char* theFile, int theLine);
+[[noreturn]] void		PvzpAssertReport(const char* theCondition, const char* theFile, int theLine, std::string_view theMsg);
 void				PvzpErrorMessageBox(std::string_view theMessage, std::string_view theTitle);
 
 void*				PvzpMalloc(int theSize);
@@ -70,7 +70,7 @@ void				PvzpTraceWithoutSpamming(std::format_string<Args...> theFmt, Args&&... t
 }
 
 template<typename... Args>
-void				PvzpAssertFailed(const char* theCondition, const char* theFile, int theLine, std::format_string<Args...> theMsg, Args&&... theArgs)
+[[noreturn]] void		PvzpAssertFailed(const char* theCondition, const char* theFile, int theLine, std::format_string<Args...> theMsg, Args&&... theArgs)
 {
 	PvzpAssertReport(theCondition, theFile, theLine, std::vformat(theMsg.get(), std::make_format_args(theArgs...)));
 }
