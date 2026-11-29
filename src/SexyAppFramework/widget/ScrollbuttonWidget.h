@@ -22,8 +22,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __SCROLLBUTTONWIDGET_H__
-#define __SCROLLBUTTONWIDGET_H__
+#ifndef PVZP_SEXYAPPFRAMEWORK_WIDGET_SCROLLBUTTONWIDGET_H
+#define PVZP_SEXYAPPFRAMEWORK_WIDGET_SCROLLBUTTONWIDGET_H
 
 #include "widget/ButtonWidget.h"
 
@@ -50,4 +50,4 @@ public:
 
 }
 
-#endif //__SCROLLBUTTONWIDGET_H__
+#endif //PVZP_SEXYAPPFRAMEWORK_WIDGET_SCROLLBUTTONWIDGET_H

@@ -19,8 +19,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __PVZPDEBUG_H__
-#define __PVZPDEBUG_H__
+#ifndef PVZP_PVZPLIB_PVZPDEBUG_H
+#define PVZP_PVZPLIB_PVZPDEBUG_H
 
 #include <format>
 

@@ -19,8 +19,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __SDLSOUNDINSTANCE_H__
-#define __SDLSOUNDINSTANCE_H__
+#ifndef PVZP_SEXYAPPFRAMEWORK_SOUND_SDLSOUNDINSTANCE_H
+#define PVZP_SEXYAPPFRAMEWORK_SOUND_SDLSOUNDINSTANCE_H
 
 #include "SoundInstance.h"
 #include <SDL3/SDL.h>
@@ -77,4 +77,4 @@ public:
 
 }
 
-#endif //__SDLSOUNDINSTANCE_H__
+#endif //PVZP_SEXYAPPFRAMEWORK_SOUND_SDLSOUNDINSTANCE_H

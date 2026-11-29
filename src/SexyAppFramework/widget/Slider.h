@@ -22,8 +22,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __SLIDER_H__
-#define __SLIDER_H__
+#ifndef PVZP_SEXYAPPFRAMEWORK_WIDGET_SLIDER_H
+#define PVZP_SEXYAPPFRAMEWORK_WIDGET_SLIDER_H
 
 #include "Widget.h"
 
@@ -64,4 +64,4 @@ public:
 
 }
 
-#endif //__SLIDER_H__
+#endif //PVZP_SEXYAPPFRAMEWORK_WIDGET_SLIDER_H

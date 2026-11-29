@@ -19,8 +19,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __TYPINGCHECK_H__
-#define __TYPINGCHECK_H__
+#ifndef PVZP_LAWN_SYSTEM_TYPINGCHECK_H
+#define PVZP_LAWN_SYSTEM_TYPINGCHECK_H
 
 #include <string>
 #include "misc/KeyCodes.h"

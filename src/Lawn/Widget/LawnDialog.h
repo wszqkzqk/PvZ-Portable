@@ -19,8 +19,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __LAWNDIALOG_H__
-#define __LAWNDIALOG_H__
+#ifndef PVZP_LAWN_WIDGET_LAWNDIALOG_H
+#define PVZP_LAWN_WIDGET_LAWNDIALOG_H
 
 #include "../../PvzpLib/PvzpCommon.h"
 #include "widget/Dialog.h"

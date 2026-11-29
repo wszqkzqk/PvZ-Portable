@@ -22,8 +22,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __SEXYMEMMGR_H__
-#define __SEXYMEMMGR_H__
+#ifndef PVZP_SEXYAPPFRAMEWORK_MISC_MEMMGR_H
+#define PVZP_SEXYAPPFRAMEWORK_MISC_MEMMGR_H
 
 //						HOW TO USE THIS FILE
 //

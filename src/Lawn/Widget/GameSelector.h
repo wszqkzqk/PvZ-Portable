@@ -19,8 +19,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __GAMESELECTOR_H__
-#define __GAMESELECTOR_H__
+#ifndef PVZP_LAWN_WIDGET_GAMESELECTOR_H
+#define PVZP_LAWN_WIDGET_GAMESELECTOR_H
 
 #include "../../ConstEnums.h"
 #include "widget/Widget.h"

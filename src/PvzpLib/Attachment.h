@@ -19,8 +19,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __ATTACHMENT_H__
-#define __ATTACHMENT_H__
+#ifndef PVZP_PVZPLIB_ATTACHMENT_H
+#define PVZP_PVZPLIB_ATTACHMENT_H
 
 #include <cstdint>
 #include "../ConstEnums.h"

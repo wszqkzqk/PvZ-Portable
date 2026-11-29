@@ -22,8 +22,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __COLOR_H__
-#define __COLOR_H__
+#ifndef PVZP_SEXYAPPFRAMEWORK_GRAPHICS_COLOR_H
+#define PVZP_SEXYAPPFRAMEWORK_GRAPHICS_COLOR_H
 
 #include "Common.h"
 
@@ -104,4 +104,4 @@ public:
 };
 }
 
-#endif //__COLOR_H__
+#endif //PVZP_SEXYAPPFRAMEWORK_GRAPHICS_COLOR_H

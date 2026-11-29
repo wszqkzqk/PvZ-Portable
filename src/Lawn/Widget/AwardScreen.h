@@ -19,8 +19,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __AWARDSCREEN_H__
-#define __AWARDSCREEN_H__
+#ifndef PVZP_LAWN_WIDGET_AWARDSCREEN_H
+#define PVZP_LAWN_WIDGET_AWARDSCREEN_H
 
 #include "../../ConstEnums.h"
 #include "widget/Widget.h"

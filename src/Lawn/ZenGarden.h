@@ -19,8 +19,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __ZENGARDEN_H__
-#define __ZENGARDEN_H__
+#ifndef PVZP_LAWN_ZENGARDEN_H
+#define PVZP_LAWN_ZENGARDEN_H
 
 #include "../ConstEnums.h"
 #include <vector>

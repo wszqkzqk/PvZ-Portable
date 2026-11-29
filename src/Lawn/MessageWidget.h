@@ -19,8 +19,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __MESSAGEWIDGET_H__
-#define __MESSAGEWIDGET_H__
+#ifndef PVZP_LAWN_MESSAGEWIDGET_H
+#define PVZP_LAWN_MESSAGEWIDGET_H
 
 #include <cstdint>
 #include "../ConstEnums.h"

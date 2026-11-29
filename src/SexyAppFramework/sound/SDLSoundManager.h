@@ -19,8 +19,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __SDLSOUNDMANAGER_H__
-#define __SDLSOUNDMANAGER_H__
+#ifndef PVZP_SEXYAPPFRAMEWORK_SOUND_SDLSOUNDMANAGER_H
+#define PVZP_SEXYAPPFRAMEWORK_SOUND_SDLSOUNDMANAGER_H
 
 #include "SoundManager.h"
 #include <memory>
@@ -86,4 +86,4 @@ public:
 
 }
 
-#endif //__SDLSOUNDMANAGER_H__
+#endif //PVZP_SEXYAPPFRAMEWORK_SOUND_SDLSOUNDMANAGER_H

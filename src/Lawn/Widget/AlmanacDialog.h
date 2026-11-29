@@ -19,8 +19,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __ALMANACDIALOG_H__
-#define __ALMANACDIALOG_H__
+#ifndef PVZP_LAWN_WIDGET_ALMANACDIALOG_H
+#define PVZP_LAWN_WIDGET_ALMANACDIALOG_H
 
 #include "LawnDialog.h"
 #include <array>

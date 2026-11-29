@@ -19,8 +19,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __REANIMATION_H__
-#define __REANIMATION_H__
+#ifndef PVZP_PVZPLIB_REANIMATOR_H
+#define PVZP_PVZPLIB_REANIMATOR_H
 
 #include <cstdint>
 #include <memory>

@@ -22,8 +22,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __EDITLISTENER_H__
-#define __EDITLISTENER_H__
+#ifndef PVZP_SEXYAPPFRAMEWORK_WIDGET_EDITLISTENER_H
+#define PVZP_SEXYAPPFRAMEWORK_WIDGET_EDITLISTENER_H
 
 #include "Common.h"
 #include "misc/KeyCodes.h"
@@ -43,4 +43,4 @@ public:
 
 }
 
-#endif //__EDITLISTENER_H__
+#endif //PVZP_SEXYAPPFRAMEWORK_WIDGET_EDITLISTENER_H

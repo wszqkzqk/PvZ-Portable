@@ -19,8 +19,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __POOLEFFECT_H__
-#define __POOLEFFECT_H__
+#ifndef PVZP_LAWN_SYSTEM_POOLEFFECT_H
+#define PVZP_LAWN_SYSTEM_POOLEFFECT_H
 
 #include <memory>
 #include <vector>

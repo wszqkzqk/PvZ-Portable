@@ -22,8 +22,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __WIDGETCONTAINER_H__
-#define __WIDGETCONTAINER_H__
+#ifndef PVZP_SEXYAPPFRAMEWORK_WIDGET_WIDGETCONTAINER_H
+#define PVZP_SEXYAPPFRAMEWORK_WIDGET_WIDGETCONTAINER_H
 
 #include "Common.h"
 #include "misc/Rect.h"
@@ -107,4 +107,4 @@ public:
 
 };
 
-#endif //__WIDGETCONTAINER_H__
+#endif //PVZP_SEXYAPPFRAMEWORK_WIDGET_WIDGETCONTAINER_H

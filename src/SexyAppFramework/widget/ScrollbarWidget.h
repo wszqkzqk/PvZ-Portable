@@ -25,8 +25,8 @@
 // ScrollbarWidget.h: interface for the ScrollbarWidget class.
 //
 
-#ifndef __SCROLLBARWIDGET_H__
-#define __SCROLLBARWIDGET_H__
+#ifndef PVZP_SEXYAPPFRAMEWORK_WIDGET_SCROLLBARWIDGET_H
+#define PVZP_SEXYAPPFRAMEWORK_WIDGET_SCROLLBARWIDGET_H
 
 #include "Widget.h"
 #include "ButtonListener.h"
@@ -110,4 +110,4 @@ public:
 
 }
 
-#endif // __SCROLLBARWIDGET_H__
+#endif // PVZP_SEXYAPPFRAMEWORK_WIDGET_SCROLLBARWIDGET_H

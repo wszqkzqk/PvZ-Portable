@@ -19,8 +19,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __OPENMPTMUSIC_H__
-#define __OPENMPTMUSIC_H__
+#ifndef PVZP_SEXYAPPFRAMEWORK_SOUND_OPENMPTMUSIC_H
+#define PVZP_SEXYAPPFRAMEWORK_SOUND_OPENMPTMUSIC_H
 
 #include <SDL3/SDL.h>
 #include <libopenmpt/libopenmpt.h>

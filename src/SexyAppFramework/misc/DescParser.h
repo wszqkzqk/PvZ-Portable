@@ -22,8 +22,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __DESCPARSER_H__
-#define __DESCPARSER_H__
+#ifndef PVZP_SEXYAPPFRAMEWORK_MISC_DESCPARSER_H
+#define PVZP_SEXYAPPFRAMEWORK_MISC_DESCPARSER_H
 
 #include "Common.h"
 #include <memory>
@@ -121,4 +121,4 @@ public:
 
 }
 
-#endif //__DESCPARSER_H__
+#endif //PVZP_SEXYAPPFRAMEWORK_MISC_DESCPARSER_H

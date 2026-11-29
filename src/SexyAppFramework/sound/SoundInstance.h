@@ -22,8 +22,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __SOUNDINSTANCE_H__
-#define __SOUNDINSTANCE_H__
+#ifndef PVZP_SEXYAPPFRAMEWORK_SOUND_SOUNDINSTANCE_H
+#define PVZP_SEXYAPPFRAMEWORK_SOUND_SOUNDINSTANCE_H
 
 #include "Common.h"
 
@@ -54,4 +54,4 @@ public:
 
 }
 
-#endif //__SOUNDINSTANCE_H__
+#endif //PVZP_SEXYAPPFRAMEWORK_SOUND_SOUNDINSTANCE_H

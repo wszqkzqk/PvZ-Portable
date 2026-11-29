@@ -19,8 +19,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __PLAYERINFO_H__
-#define __PLAYERINFO_H__
+#ifndef PVZP_LAWN_SYSTEM_PLAYERINFO_H
+#define PVZP_LAWN_SYSTEM_PLAYERINFO_H
 
 constexpr const int MAX_POTTED_PLANTS = 200;
 constexpr const int PURCHASE_COUNT_OFFSET = 1000;

@@ -19,8 +19,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __PVZPPARTICLE_H__
-#define __PVZPPARTICLE_H__
+#ifndef PVZP_PVZPLIB_PVZPPARTICLE_H
+#define PVZP_PVZPLIB_PVZPPARTICLE_H
 
 #include <cstdint>
 #include <memory>

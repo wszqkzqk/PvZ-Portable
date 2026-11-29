@@ -19,8 +19,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __TOOLTIPWIDGET_H__
-#define __TOOLTIPWIDGET_H__
+#ifndef PVZP_LAWN_TOOLTIPWIDGET_H
+#define PVZP_LAWN_TOOLTIPWIDGET_H
 
 #include "../SexyAppFramework/Common.h"
 namespace Sexy

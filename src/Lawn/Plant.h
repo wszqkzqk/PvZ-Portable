@@ -19,7 +19,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#pragma once
+#ifndef PVZP_LAWN_PLANT_H
+#define PVZP_LAWN_PLANT_H
 
 #include <cstdint>
 #include <string>
@@ -337,3 +338,5 @@ public:
 extern const PlantDefinition gPlantDefs[SeedType::NUM_SEED_TYPES];
 
 const PlantDefinition& GetPlantDefinition(SeedType theSeedType);
+
+#endif

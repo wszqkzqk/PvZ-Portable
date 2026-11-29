@@ -19,8 +19,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __BOARD_H__
-#define __BOARD_H__
+#ifndef PVZP_LAWN_BOARD_H
+#define PVZP_LAWN_BOARD_H
 
 #include <cstdint>
 #include <memory>
@@ -508,4 +508,4 @@ int									GetRectOverlap(const Rect& rect1, const Rect& rect2);
 bool								GetCircleRectOverlap(int theCircleX, int theCircleY, int theRadius, const Rect& theRect);
 void						BoardInitForPlayer();
 
-#endif // __BOARD_H__
+#endif // PVZP_LAWN_BOARD_H

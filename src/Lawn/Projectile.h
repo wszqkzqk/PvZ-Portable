@@ -19,8 +19,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __PROJECTILE_H__
-#define __PROJECTILE_H__
+#ifndef PVZP_LAWN_PROJECTILE_H
+#define PVZP_LAWN_PROJECTILE_H
 
 #include <cstdint>
 #include "../ConstEnums.h"

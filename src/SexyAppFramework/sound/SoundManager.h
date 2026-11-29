@@ -22,8 +22,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __SOUNDMANAGER_H__
-#define __SOUNDMANAGER_H__
+#ifndef PVZP_SEXYAPPFRAMEWORK_SOUND_SOUNDMANAGER_H
+#define PVZP_SEXYAPPFRAMEWORK_SOUND_SOUNDMANAGER_H
 
 #include "Common.h"
 
@@ -68,4 +68,4 @@ public:
 
 }
 
-#endif //__SOUNDMANAGER_H__
+#endif //PVZP_SEXYAPPFRAMEWORK_SOUND_SOUNDMANAGER_H

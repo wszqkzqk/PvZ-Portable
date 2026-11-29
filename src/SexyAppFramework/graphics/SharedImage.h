@@ -22,8 +22,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __SHARED_IMAGE_H__
-#define __SHARED_IMAGE_H__
+#ifndef PVZP_SEXYAPPFRAMEWORK_GRAPHICS_SHAREDIMAGE_H
+#define PVZP_SEXYAPPFRAMEWORK_GRAPHICS_SHAREDIMAGE_H
 
 #include "Common.h"
 #include <atomic>
@@ -72,4 +72,4 @@ public:
 
 }
 
-#endif //__SHARED_IMAGE_H__
+#endif //PVZP_SEXYAPPFRAMEWORK_GRAPHICS_SHAREDIMAGE_H

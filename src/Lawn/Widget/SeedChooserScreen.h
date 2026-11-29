@@ -19,8 +19,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __SEEDCHOOSERSCREEN_H__
-#define __SEEDCHOOSERSCREEN_H__
+#ifndef PVZP_LAWN_WIDGET_SEEDCHOOSERSCREEN_H
+#define PVZP_LAWN_WIDGET_SEEDCHOOSERSCREEN_H
 
 #include "../../ConstEnums.h"
 #include "../../PvzpLib/PvzpCommon.h"

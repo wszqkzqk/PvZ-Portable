@@ -19,8 +19,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __PVZPLIST_H__
-#define __PVZPLIST_H__
+#ifndef PVZP_PVZPLIB_PVZPLIST_H
+#define PVZP_PVZPLIB_PVZPLIST_H
 
 constexpr const int MAX_GLOBAL_ALLOCATORS = 128;
 

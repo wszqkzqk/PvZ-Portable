@@ -22,8 +22,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __SEXYVECTOR_H__
-#define __SEXYVECTOR_H__
+#ifndef PVZP_SEXYAPPFRAMEWORK_MISC_SEXYVECTOR_H
+#define PVZP_SEXYAPPFRAMEWORK_MISC_SEXYVECTOR_H
 
 #include <math.h>
 

@@ -22,8 +22,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __SEXYAPPFRAMEWORK_COMMON_H__
-#define __SEXYAPPFRAMEWORK_COMMON_H__
+#ifndef PVZP_SEXYAPPFRAMEWORK_COMMON_H
+#define PVZP_SEXYAPPFRAMEWORK_COMMON_H
 
 #include <string>
 #include <cstring>
@@ -372,4 +372,4 @@ struct StringLessNoCase
 
 }
 
-#endif //__SEXYAPPFRAMEWORK_COMMON_H__
+#endif //PVZP_SEXYAPPFRAMEWORK_COMMON_H

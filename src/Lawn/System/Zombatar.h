@@ -19,8 +19,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __ZOMBATAR_H__
-#define __ZOMBATAR_H__
+#ifndef PVZP_LAWN_SYSTEM_ZOMBATAR_H
+#define PVZP_LAWN_SYSTEM_ZOMBATAR_H
 
 #include "../../SexyAppFramework/Common.h"
 #include "../../SexyAppFramework/graphics/Color.h"

@@ -22,8 +22,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __XMLPARSER_H__
-#define __XMLPARSER_H__
+#ifndef PVZP_SEXYAPPFRAMEWORK_MISC_XMLPARSER_H
+#define PVZP_SEXYAPPFRAMEWORK_MISC_XMLPARSER_H
 
 #include "Common.h"
 
@@ -128,4 +128,4 @@ public:
 
 };
 
-#endif //__XMLPARSER_H__
+#endif //PVZP_SEXYAPPFRAMEWORK_MISC_XMLPARSER_H

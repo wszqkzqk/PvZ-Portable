@@ -22,8 +22,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __SEXYMATRIX_H__
-#define __SEXYMATRIX_H__
+#ifndef PVZP_SEXYAPPFRAMEWORK_MISC_SEXYMATRIX_H
+#define PVZP_SEXYAPPFRAMEWORK_MISC_SEXYMATRIX_H
 
 #include "SexyVector.h"
 

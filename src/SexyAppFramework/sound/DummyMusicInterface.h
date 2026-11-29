@@ -22,6 +22,9 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
+#ifndef PVZP_SEXYAPPFRAMEWORK_SOUND_DUMMYMUSICINTERFACE_H
+#define PVZP_SEXYAPPFRAMEWORK_SOUND_DUMMYMUSICINTERFACE_H
+
 #include "MusicInterface.h"
 #include "SexyAppBase.h"
 
@@ -54,3 +57,5 @@ public:
 	void					SetMusicAmplify(int, double) override{}
 	void					Update() override{}
 };
+
+#endif

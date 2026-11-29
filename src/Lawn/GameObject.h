@@ -19,7 +19,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#pragma once
+#ifndef PVZP_LAWN_GAMEOBJECT_H
+#define PVZP_LAWN_GAMEOBJECT_H
 
 #include <cstdint>
 
@@ -50,3 +51,5 @@ public:
 	void                 EndDraw(Graphics* g);
 	void                 MakeParentGraphicsFrame(Graphics* g);
 };
+
+#endif

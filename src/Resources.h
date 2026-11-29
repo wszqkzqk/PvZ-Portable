@@ -19,8 +19,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __RESOURCES__
-#define __RESOURCES__
+#ifndef PVZP_RESOURCES_H
+#define PVZP_RESOURCES_H
 
 #include <cstdint>
 

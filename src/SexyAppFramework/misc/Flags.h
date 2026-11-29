@@ -22,8 +22,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __FLAGS_H__
-#define __FLAGS_H__
+#ifndef PVZP_SEXYAPPFRAMEWORK_MISC_FLAGS_H
+#define PVZP_SEXYAPPFRAMEWORK_MISC_FLAGS_H
 
 namespace Sexy
 {
@@ -97,4 +97,4 @@ public:
 
 }
 
-#endif //__FLAGS_H__
+#endif //PVZP_SEXYAPPFRAMEWORK_MISC_FLAGS_H

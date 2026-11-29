@@ -19,8 +19,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __COIN_H__
-#define __COIN_H__
+#ifndef PVZP_LAWN_COIN_H
+#define PVZP_LAWN_COIN_H
 
 #include <cstdint>
 #include "GameObject.h"

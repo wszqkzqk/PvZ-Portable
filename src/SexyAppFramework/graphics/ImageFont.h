@@ -22,8 +22,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __IMAGEFONT_H__
-#define __IMAGEFONT_H__
+#ifndef PVZP_SEXYAPPFRAMEWORK_GRAPHICS_IMAGEFONT_H
+#define PVZP_SEXYAPPFRAMEWORK_GRAPHICS_IMAGEFONT_H
 
 #include "Font.h"
 #include "misc/DescParser.h"
@@ -210,4 +210,4 @@ public:
 
 }
 
-#endif //__IMAGEFONT_H__
+#endif //PVZP_SEXYAPPFRAMEWORK_GRAPHICS_IMAGEFONT_H

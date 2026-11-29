@@ -19,8 +19,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __ZOMBATARTOS_H__
-#define __ZOMBATARTOS_H__
+#ifndef PVZP_LAWN_WIDGET_ZOMBATARTOS_H
+#define PVZP_LAWN_WIDGET_ZOMBATARTOS_H
 
 #include "LawnDialog.h"
 #include "widget/SliderListener.h"

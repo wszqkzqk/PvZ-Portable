@@ -19,7 +19,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#pragma once
+#ifndef PVZP_CONSTENUMS_H
+#define PVZP_CONSTENUMS_H
 
 #include <cstdint>
 
@@ -1387,3 +1388,5 @@ enum ParticleSystemID  : uint32_t { PARTICLESYSTEMID_NULL };
 enum PlantID           : uint32_t { PLANTID_NULL };
 enum ReanimationID     : uint32_t { REANIMATIONID_NULL };
 enum ZombieID          : uint32_t { ZOMBIEID_NULL };
+
+#endif

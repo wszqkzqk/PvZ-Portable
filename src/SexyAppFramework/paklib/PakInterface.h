@@ -22,8 +22,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __PAKINTERFACE_H__
-#define __PAKINTERFACE_H__
+#ifndef PVZP_SEXYAPPFRAMEWORK_PAKLIB_PAKINTERFACE_H
+#define PVZP_SEXYAPPFRAMEWORK_PAKLIB_PAKINTERFACE_H
 
 #include <unordered_map>
 #include <list>
@@ -194,4 +194,4 @@ static int p_ungetc(int theChar, PFILE* theFile)
 	return gPakInterface->UnGetC(theChar, theFile);
 }
 
-#endif //__PAKINTERFACE_H__
+#endif //PVZP_SEXYAPPFRAMEWORK_PAKLIB_PAKINTERFACE_H

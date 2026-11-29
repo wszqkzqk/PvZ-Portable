@@ -19,8 +19,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __PVZPSTRINGFILE_H__
-#define __PVZPSTRINGFILE_H__
+#ifndef PVZP_PVZPLIB_PVZPSTRINGFILE_H
+#define PVZP_PVZPLIB_PVZPSTRINGFILE_H
 
 #include <optional>
 #include "graphics/Graphics.h"
@@ -75,4 +75,4 @@ int      PvzpWriteWordWrappedHelper(Graphics* g, const std::string& theString, i
 int                 PvzpDrawStringWrappedHelper(Graphics* g, const std::string& theText, const Rect& theRect, _Font* theFont, const Color& theColor, DrawStringJustification theJustification, bool drawString);
 void		PvzpDrawStringWrapped(Graphics* g, std::string_view theText, const Rect& theRect, _Font* theFont, const Color& theColor, DrawStringJustification theJustification);
 
-#endif  //__PVZPSTRINGFILE_H__
+#endif  //PVZP_PVZPLIB_PVZPSTRINGFILE_H
