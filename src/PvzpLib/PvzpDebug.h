@@ -76,12 +76,15 @@ void				PvzpAssertFailed(const char* theCondition, const char* theFile, int theL
 }
 
 #ifdef PVZP_DEBUG
-#define PVZP_ASSERT(condition, ...) { \
-if (!bool(condition)) { PvzpAssertFailed(""#condition, __FILE__, __LINE__, ##__VA_ARGS__); \
-PvzpTraceMemory(); }\
-}
+#define PVZP_ASSERT(condition, ...) \
+	do { \
+		if (!static_cast<bool>(condition)) { \
+			PvzpAssertFailed(#condition, __FILE__, __LINE__ __VA_OPT__(,) __VA_ARGS__); \
+			PvzpTraceMemory(); \
+		} \
+	} while (false)
 #else
-#define PVZP_ASSERT(condition, ...)
+#define PVZP_ASSERT(...) ((void)0)
 #endif
 
 #endif
