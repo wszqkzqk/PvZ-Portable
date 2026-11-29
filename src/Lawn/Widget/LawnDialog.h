@@ -83,7 +83,6 @@ public:
 	void					Update() override;
 	void					ButtonPress(int theId) override;
 	void					ButtonDepress(int theId) override;
-	virtual void			CheckboxChecked();
 	void					KeyDown(KeyCode theKey) override;
 	void					AddedToManager(WidgetManager* theWidgetManager) override;
 	void					RemovedFromManager(WidgetManager* theWidgetManager) override;

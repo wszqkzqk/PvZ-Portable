@@ -670,16 +670,6 @@ bool CutScene::CanGetSecondPacketUpgrade()
 		mApp->mPlayerInfo->mDidntPurchasePacketUpgrade < 2;
 }
 
-bool CutScene::CanGetPacketUpgrade(int theUpgradeIndex)
-{
-	int aCost = StoreScreen::GetItemCost(StoreItem::STORE_ITEM_PACKET_UPGRADE);
-
-	return
-		mApp->mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_PACKET_UPGRADE] == theUpgradeIndex &&  // theUpgradeIndex is 0-based
-		mApp->mPlayerInfo->mCoins >= aCost &&
-		mApp->mPlayerInfo->mDidntPurchasePacketUpgrade < 2;
-}
-
 void CutScene::StartLevelIntro()
 {
 	mCutsceneTime = 0;

@@ -85,7 +85,6 @@ public:
 	void             AdvanceCrazyDaveDialog(bool theJustSkipping);
 	void                        ShowShovel();
 	bool                        CanGetPacketUpgrade();
-	bool                        CanGetPacketUpgrade(int theIndex);
 	void                        FindPlaceForStreetZombies(ZombieType theZombieType, bool theZombieGrid[5][5], int& thePosX, int& thePosY);
 	void                        FindAndPlaceZombie(ZombieType theZombieType, bool theZombieGrid[5][5]);
 	static bool      Is2x2Zombie(ZombieType theZombieType);

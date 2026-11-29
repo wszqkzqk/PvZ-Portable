@@ -272,8 +272,6 @@ void PoolEffect::PoolEffectDraw(Sexy::Graphics* g, bool theIsNight)
 	}
 	//update positions
 	UpdateWaterEffect();
-	//send something to OpenGL
-	GLInterface* anInterface = ((GLImage*)g->mDestImage)->mGLInterface;
 
 	//Send caustic effect tris to OpenGL (tex, verts, tris)
 	g->DrawTrianglesTex(mCausticImage.get(), aVertArray[2], 150);

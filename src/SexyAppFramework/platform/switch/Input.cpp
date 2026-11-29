@@ -85,7 +85,7 @@ void SexyAppBase::SetTextInputRect([[maybe_unused]] const Rect& theRect)
 {
 }
 
-bool SexyAppBase::ProcessDeferredMessages(bool singleMessage)
+bool SexyAppBase::ProcessDeferredMessages()
 {
 	if (!appletMainLoop())
 	{

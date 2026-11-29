@@ -2789,7 +2789,7 @@ bool SexyAppBase::UpdateAppStep(bool* updated)
 	if (mUpdateAppState == UPDATESTATE_MESSAGES)
 	{
 		ProcessDemo();
-		if (!ProcessDeferredMessages(true))
+		if (!ProcessDeferredMessages())
 		{
 			mUpdateAppState = UPDATESTATE_PROCESS_1;
 		}

@@ -1934,31 +1934,6 @@ static void SyncMusicPortable(PortableSaveContext& theContext, Board* theBoard)
 	SyncSingleObjectTLV(theContext, *theBoard->mApp->mMusic, SyncMusicTailPortable);
 }
 
-static void SyncBoardPortable(PortableSaveContext& theContext, Board* theBoard)
-{
-	SyncBoardBasePortable(theContext, theBoard);
-	SyncZombiesPortable(theContext, theBoard);
-	SyncPlantsPortable(theContext, theBoard);
-	SyncProjectilesPortable(theContext, theBoard);
-	SyncCoinsPortable(theContext, theBoard);
-	SyncMowersPortable(theContext, theBoard);
-	SyncGridItemsPortable(theContext, theBoard);
-	SyncParticleEmittersPortable(theContext, theBoard);
-	SyncParticlesPortable(theContext, theBoard);
-	SyncParticleSystemsPortable(theContext, theBoard);
-	SyncReanimationsPortable(theContext, theBoard);
-	SyncTrailsPortable(theContext, theBoard);
-	SyncAttachmentsPortable(theContext, theBoard);
-	SyncCursorPortable(theContext, theBoard);
-	SyncCursorPreviewPortable(theContext, theBoard);
-	SyncAdvicePortable(theContext, theBoard);
-	SyncSeedBankPortable(theContext, theBoard);
-	SyncSeedPacketsPortable(theContext, theBoard);
-	SyncChallengePortable(theContext, theBoard);
-	SyncMusicPortable(theContext, theBoard);
-}
-
-
 typedef void (*ChunkSyncFn)(PortableSaveContext&, Board*);
 
 static ChunkSyncFn GetChunkSyncFn(uint32_t theChunkType)

@@ -362,7 +362,7 @@ public:
 protected:
 	void					RehupFocus();
 	void					ClearKeysDown();
-	bool					ProcessDeferredMessages(bool singleMessage);
+	bool					ProcessDeferredMessages();
 	void					UpdateFTimeAcc();
 	virtual bool			Process(bool allowSleep = true);
 	virtual void			UpdateFrames();

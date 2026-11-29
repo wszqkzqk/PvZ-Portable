@@ -529,7 +529,7 @@ void SexyAppBase::SetTextInputRect(const Rect& theRect)
 	SDL_SetTextInputArea(mWindow.get(), &aRect, 0);
 }
 
-bool SexyAppBase::ProcessDeferredMessages(bool singleMessage)
+bool SexyAppBase::ProcessDeferredMessages()
 {
 #ifdef __EMSCRIPTEN__
 	if (!mPlayingDemoBuffer)

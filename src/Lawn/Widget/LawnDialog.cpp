@@ -207,11 +207,6 @@ void LawnDialog::ButtonDepress(int theId)
 	}
 }
 
-void LawnDialog::CheckboxChecked()
-{
-	mApp->PlaySample(Sexy::SOUND_BUTTONCLICK);
-}
-
 void LawnDialog::KeyDown(KeyCode theKey)
 {
 	if (mId == DIALOG_PAUSED && mApp->mBoard)

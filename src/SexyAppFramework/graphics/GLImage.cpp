@@ -83,15 +83,9 @@ void GLImage::FillScanLinesWithCoverage(Span* theSpans, int theSpanCount, const 
 	return;
 }
 
-bool GLImage::Check3D(GLImage *theImage)
-{
-	return true;
-}
-
 bool GLImage::Check3D(Image *theImage)
 {
-	GLImage *anImage = dynamic_cast<GLImage*>(theImage);
-	return anImage != 0;
+	return dynamic_cast<GLImage*>(theImage) != nullptr;
 }
 
 void GLImage::PurgeBits()
