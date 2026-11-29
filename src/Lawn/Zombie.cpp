@@ -8815,27 +8815,27 @@ void Zombie::ApplyBurn()
 
 void Zombie::AttachShield()
 {
-	const char* aTrackName;
+	const char* aTrackName = nullptr;
 	Reanimation* aBodyReanim = mApp->ReanimationGet(mBodyReanimID);
-	if (mShieldType == ShieldType::SHIELDTYPE_DOOR)
+	switch (mShieldType)
 	{
+	case ShieldType::SHIELDTYPE_DOOR:
 		ShowDoorArms(true);
 		ReanimShowPrefix("Zombie_outerarm_screendoor", RENDER_GROUP_OVER_SHIELD);
 		aTrackName = "anim_screendoor";
-	}
-	else if (mShieldType == ShieldType::SHIELDTYPE_NEWSPAPER)
-	{
+		break;
+	case ShieldType::SHIELDTYPE_NEWSPAPER:
 		ReanimShowPrefix("Zombie_paper_hands", RENDER_GROUP_OVER_SHIELD);
 		aTrackName = "Zombie_paper_paper";
-	}
-	else if (mShieldType == ShieldType::SHIELDTYPE_LADDER)
-	{
+		break;
+	case ShieldType::SHIELDTYPE_LADDER:
 		ReanimShowPrefix("Zombie_outerarm", RENDER_GROUP_OVER_SHIELD);
 		aTrackName = "Zombie_ladder_1";
-	}
-	else
-	{
+		break;
+	case ShieldType::SHIELDTYPE_NONE:
+	default:
 		PVZP_ASSERT(false);
+		return;
 	}
 
 	aBodyReanim->AssignRenderGroupToTrack(aTrackName, RENDER_GROUP_SHIELD);
@@ -9877,14 +9877,14 @@ void Zombie::BossStompAttack()
 
 	mTargetRow = PvzpPickFromArray(aRowArray, aRowsCount);
 
-	const char* aTrackName;
+	const char* aTrackName = nullptr;
 	switch (mTargetRow)
 	{
 	case 0:     aTrackName = "anim_stomp_1";    break;
 	case 1:     aTrackName = "anim_stomp_2";    break;
 	case 2:     aTrackName = "anim_stomp_3";    break;
 	case 3:     aTrackName = "anim_stomp_4";    break;
-	default:    PVZP_ASSERT(false);                   break;
+	default:    PVZP_ASSERT(false);             return;
 	}
 	PlayZombieReanim(aTrackName, ReanimLoopType::REANIM_PLAY_ONCE_AND_HOLD, 20, 12.0f);
 	mApp->PlayFoley(FoleyType::FOLEY_HYDRAULIC_SHORT);

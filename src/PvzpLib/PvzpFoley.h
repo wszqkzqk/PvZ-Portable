@@ -170,17 +170,6 @@ extern const FoleyParams gLawnFoleyParamArray[static_cast<int>(FoleyType::NUM_FO
 
 // Foley sound declarations
 
-class PvzpDSoundInstance : public SDLSoundInstance
-{
-	friend class PvzpFoley;
-
-public:
-	PvzpDSoundInstance(SDLSoundManager* theSoundManager, MIX_Audio* theSourceSound) : SDLSoundInstance(theSoundManager, theSourceSound) { }
-
-	int      GetSoundPosition();
-	void     SetSoundPosition(int thePosition);
-};
-
 class FoleyInstance
 {
 public:
