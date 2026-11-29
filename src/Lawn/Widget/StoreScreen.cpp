@@ -768,7 +768,7 @@ void StoreScreen::Update()
 						}
 					}
 
-					int aDaveMessage = PvzpPickFromWeightedArray(aPickArray, 4);
+					int aDaveMessage = static_cast<int>(PvzpPickFromWeightedArray(aPickArray, 4));
 					mPreviousAmbientSpeechIndex = aDaveMessage;
 					SetBubbleText(aDaveMessage, 800, false);
 					mAmbientSpeechCountDown = RandRangeInt(500, 1000);

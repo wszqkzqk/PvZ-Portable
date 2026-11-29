@@ -86,7 +86,7 @@ bool Music::PvzpLoadMusic(MusicFile theMusicFile, std::string_view theFileName)
 	const size_t aSize = p_ftell(aFile.get());
 	p_fseek(aFile.get(), 0, SEEK_SET);
 	std::vector<uint8_t> aData(aSize);
-	const size_t aReadSize = p_fread(aData.data(), 1, aSize, aFile.get());
+	const size_t aReadSize = p_fread(aData.data(), 1, static_cast<int>(aSize), aFile.get());
 	if (aReadSize != aSize)
 		return false;
 

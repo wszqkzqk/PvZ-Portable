@@ -1575,7 +1575,7 @@ void Board::PlaceRake()
 	if (aPickCount == 0)
 		return;
 
-	int aGridY = PvzpPickFromWeightedArray(aPickArray, aPickCount);
+	int aGridY = static_cast<int>(PvzpPickFromWeightedArray(aPickArray, aPickCount));
 	mApp->mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_RAKE]--;
 	GridItem* aRake = mGridItems.DataArrayAlloc();
 	aRake->mGridItemType = GridItemType::GRIDITEM_RAKE;

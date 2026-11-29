@@ -133,7 +133,7 @@ LawnApp::LawnApp()
 	mHeight = BOARD_HEIGHT;
 	mFullscreenBits = 32;
 	mAppCounter = 0;
-	mAppRandSeed = time(0);
+	mAppRandSeed = static_cast<int>(time(nullptr));
 	mTrialType = TrialType::TRIALTYPE_NONE;
 	mDebugTrialLocked = false;
 	mMuteSoundsForCutscene = false;
@@ -1500,17 +1500,17 @@ void LawnApp::CheckForGameEnd()
 
 void LawnApp::UpdatePlayTimeStats()
 {
-	static int aLastTime = -1;
+	static Uint64 aLastTime = UINT64_MAX;
 
-	int aTickCount = SDL_GetTicks();
-	int aSession = (aTickCount - aLastTime) / 1000;
+	Uint64 aTickCount = SDL_GetTicks();
+	int aSession = static_cast<int>((aTickCount - aLastTime) / 1000);
 
 	if (mPlayerInfo && !mPlayerInfo->mHasUsedCheatKeys && !mDebugKeysEnabled && mCheatKeys)
 	{
 		mPlayerInfo->mHasUsedCheatKeys = 1;
 	}
 
-	if (aLastTime == -1)
+	if (aLastTime == UINT64_MAX)
 	{
 		aLastTime = aTickCount;
 		return;

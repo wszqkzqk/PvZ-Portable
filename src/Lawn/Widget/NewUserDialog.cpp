@@ -116,6 +116,6 @@ std::string NewUserDialog::GetName()
 void NewUserDialog::SetName(const std::string& theName)
 {
 	mNameEditWidget->SetText(theName, true);
-	mNameEditWidget->mCursorPos = theName.size();
+	mNameEditWidget->mCursorPos = static_cast<int>(theName.size());
 	mNameEditWidget->mHilitePos = 0;
 }

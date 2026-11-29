@@ -61,7 +61,7 @@ AwardScreen::AwardScreen(LawnApp* theApp, AwardType theAwardType, bool theShowin
 
 				AchievementScreenItem aAchievementItem{};
 				aAchievementItem.mId = i;
-				aAchievementItem.mStartAnimTime = 100 * mAchievementItems.size() + 150;
+				aAchievementItem.mStartAnimTime = 100 * static_cast<int>(mAchievementItems.size()) + 150;
 				aAchievementItem.mEndAnimTime = aAchievementItem.mStartAnimTime + 100;
 				aAchievementItem.mStartY = 750;
 				aAchievementItem.mY = aAchievementItem.mStartY;
@@ -71,7 +71,7 @@ AwardScreen::AwardScreen(LawnApp* theApp, AwardType theAwardType, bool theShowin
 
 		if (!mAchievementItems.empty()) {
 			//int aDestY = 284 - ((76 * mAchievementItems.size()) >> 1);
-			int aDestY = 284 - ((76 * mAchievementItems.size()) / 2);
+			int aDestY = 284 - ((76 * static_cast<int>(mAchievementItems.size())) / 2);
 
 			for (size_t j = 0; j < mAchievementItems.size(); j++) {
 				mAchievementItems[j].mDestY = aDestY;

@@ -495,8 +495,8 @@ void ChallengeScreen::DrawButton(Graphics* g, int theChallengeIndex)
 						aSplitBytePos = aFallbackSpacePos;
 				}
 
-				int aLine1Len;
-				int aLine2Len;
+				size_t aLine1Len;
+				size_t aLine2Len;
 				if (aSplitBytePos != std::string::npos)
 				{
 					aLine1Len = aSplitBytePos;
@@ -513,7 +513,7 @@ void ChallengeScreen::DrawButton(Graphics* g, int theChallengeIndex)
 				PvzpDrawString(g, std::string_view(aName).substr(0, aLine1Len), aPosX + 52, aPosY + 88, Sexy::FONT_BRIANNETOD12, aTextColor, DS_ALIGN_CENTER);
 				if (aLine2Len > 0)
 				{
-					const int aLine2Offset = (aName[aSplitBytePos] == ' ') ? aSplitBytePos + 1 : aSplitBytePos;
+					const size_t aLine2Offset = (aName[aSplitBytePos] == ' ') ? aSplitBytePos + 1 : aSplitBytePos;
 					PvzpDrawString(g, std::string_view(aName).substr(aLine2Offset, aLine2Len), aPosX + 52, aPosY + 102, Sexy::FONT_BRIANNETOD12, aTextColor, DS_ALIGN_CENTER);
 				}
 			}

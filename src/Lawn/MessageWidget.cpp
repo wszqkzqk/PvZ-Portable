@@ -180,20 +180,21 @@ void MessageWidget::SetLabel(std::string_view theNewLabel, MessageStyle theMessa
 void MessageWidget::LayoutReanimText()
 {
 	float aMaxWidth = 0;
-	int aCurLine = 0, aCurPos = 0;
+	int aCurLine = 0;
+	size_t aCurPos = 0;
 	_Font* aFont = GetFont();
-	int aLabelLen = strlen(mLabel);
-	mSlideOffTime = aLabelLen + 100;
+	size_t aLabelLen = strlen(mLabel);
+	mSlideOffTime = static_cast<int32_t>(aLabelLen) + 100;
 
 	float aLineWidth[MAX_REANIM_LINES];
-	for (int aPos = 0; aPos <= aLabelLen; aPos++)
+	for (size_t aPos = 0; aPos <= aLabelLen; aPos++)
 	{
 		if (aPos == aLabelLen || mLabel[aPos] == '\n')
 		{
 			PVZP_ASSERT(aCurLine < MAX_REANIM_LINES);
 
-			int aLen = aPos - aCurPos;
-			int aOff = aCurPos;
+			size_t aLen = aPos - aCurPos;
+			size_t aOff = aCurPos;
 			aCurPos = aPos + 1;
 			std::string aLine(&mLabel[aOff], aLen);
 
@@ -209,7 +210,7 @@ void MessageWidget::LayoutReanimText()
 	// Iterate by code point so each reanimated glyph corresponds to one UTF-8 character.
 	int aCharIdx = 0;
 	size_t aBytePos = 0;
-	while (aBytePos < (size_t)aLabelLen)
+	while (aBytePos < aLabelLen)
 	{
 		const size_t aCharStart = aBytePos;
 		char32_t aChar = 0;
@@ -220,7 +221,7 @@ void MessageWidget::LayoutReanimText()
 		aReanimText->mIsAttachment = true;
 		aReanimText->PlayReanim("anim_enter", ReanimLoopType::REANIM_PLAY_ONCE_AND_HOLD, 0.0f, 0.0f);
 		mTextReanimID[aCharIdx] = mApp->ReanimationGetID(aReanimText);
-		mTextReanimByteOffset[aCharIdx] = aCharStart;
+		mTextReanimByteOffset[aCharIdx] = static_cast<int32_t>(aCharStart);
 
 		aCurPosX += aFont->CharWidth(aChar);
 		if (aChar == U'\n')
@@ -320,8 +321,8 @@ void MessageWidget::DrawReanimatedText(Graphics* g, _Font* theFont, const Color&
 
 		SexyMatrix3 aMatrix;
 		Reanimation::MatrixFromTransform(aTransform, aMatrix);
-		const int aByteStart = mTextReanimByteOffset[aCharIdx];
-		const int aByteEnd = (aCharIdx + 1 < mTextReanimCount) ? mTextReanimByteOffset[aCharIdx + 1] : strlen(mLabel);
+		const int32_t aByteStart = mTextReanimByteOffset[aCharIdx];
+		const int32_t aByteEnd = (aCharIdx + 1 < mTextReanimCount) ? mTextReanimByteOffset[aCharIdx + 1] : static_cast<int32_t>(strlen(mLabel));
 		std::string aLetter(&mLabel[aByteStart], aByteEnd - aByteStart);
 		PvzpDrawStringMatrix(g, theFont, aMatrix, aLetter, aFinalColor);
 	}
