@@ -73,7 +73,6 @@ static int gMinTextureHeight;
 static int gMaxTextureWidth;
 static int gMaxTextureHeight;
 static int gSupportedPixelFormats;
-static bool gTextureSizeMustBePow2;
 static int MAX_TEXTURE_SIZE;
 static bool gLinearFilter = false;
 
@@ -1295,7 +1294,6 @@ bool GLInterface::Init()
 	glClearColor(0, 0, 0, 1);
 	glClear(GL_COLOR_BUFFER_BIT);
 
-	gTextureSizeMustBePow2 = false;
 	gMinTextureWidth  = 8;
 	gMinTextureHeight = 8;
 	gMaxTextureWidth  = aMaxSize;

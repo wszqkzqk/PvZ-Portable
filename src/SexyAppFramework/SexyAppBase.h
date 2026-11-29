@@ -132,12 +132,6 @@ enum
 	DEMO_IDLE = 31
 };
 
-enum {
-	FPS_ShowFPS,
-	FPS_ShowCoords,
-	Num_FPS_Types
-};
-
 enum
 {
 	UPDATESTATE_MESSAGES,
@@ -278,8 +272,6 @@ public:
 	bool					mIsDisabled;
 	bool					mHasFocus;
 	uint64_t				mDrawTime;
-	bool					mShowFPS;
-	int						mShowFPSMode;
 	uint32_t				mScreenBltTime;
 	bool					mAutoStartLoadingThread;
 	std::atomic<bool>		mLoadingThreadStarted;
