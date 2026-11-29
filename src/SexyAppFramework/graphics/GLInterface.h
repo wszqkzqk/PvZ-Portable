@@ -218,7 +218,7 @@ public:
 
 	GLImage*				GetScreenImage();
 	void					UpdateViewport();
-	int						Init(bool IsWindowed);
+	bool					Init();
 	bool					Redraw(Rect* theClipRect = nullptr);
 	void					SetVideoOnlyDraw(bool videoOnly);
 

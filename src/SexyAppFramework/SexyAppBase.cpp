@@ -2841,11 +2841,11 @@ bool SexyAppBase::UpdateApp()
 	}
 }
 
-int SexyAppBase::InitGLInterface()
+bool SexyAppBase::InitGLInterface()
 {
 	PreGLInterfaceInitHook();
 	DeleteNativeImageData();
-	int aResult = mGLInterface->Init(mIsPhysWindowed);
+	const bool aResult = mGLInterface->Init();
 	DemoSyncRefreshRate();
 	if (aResult)
 	{
