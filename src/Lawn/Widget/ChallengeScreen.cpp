@@ -350,7 +350,7 @@ int ChallengeScreen::MoreTrophiesNeeded(int theChallengeIndex)
 		}
 	}
 
-	unreachable();
+	Sexy::Unreachable();
 }
 
 void ChallengeScreen::UpdateButtons()

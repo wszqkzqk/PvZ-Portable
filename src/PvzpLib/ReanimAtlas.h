@@ -19,8 +19,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __REANIMATLAS_H__
-#define __REANIMATLAS_H__
+#ifndef PVZP_PVZPLIB_REANIMATLAS_H
+#define PVZP_PVZPLIB_REANIMATLAS_H
 
 #include <memory>
 #include <vector>

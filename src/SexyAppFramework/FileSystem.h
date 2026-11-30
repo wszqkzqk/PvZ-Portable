@@ -19,8 +19,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __SEXYAPPFRAMEWORK_FILESYSTEM_H__
-#define __SEXYAPPFRAMEWORK_FILESYSTEM_H__
+#ifndef PVZP_SEXYAPPFRAMEWORK_FILESYSTEM_H
+#define PVZP_SEXYAPPFRAMEWORK_FILESYSTEM_H
 
 #include <cstdio>
 #include <filesystem>

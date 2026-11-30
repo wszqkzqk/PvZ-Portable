@@ -19,8 +19,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __CUTSCENE_H__
-#define __CUTSCENE_H__
+#ifndef PVZP_LAWN_CUTSCENE_H
+#define PVZP_LAWN_CUTSCENE_H
 
 #include "misc/KeyCodes.h"
 #include "Zombie.h"

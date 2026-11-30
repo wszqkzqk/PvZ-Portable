@@ -19,8 +19,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __DATASYNC_H__
-#define __DATASYNC_H__
+#ifndef PVZP_LAWN_SYSTEM_DATASYNC_H
+#define PVZP_LAWN_SYSTEM_DATASYNC_H
 
 #include <memory>
 #include <type_traits>

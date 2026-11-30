@@ -1344,7 +1344,7 @@ bool DefinitionCompileFile(const std::string& theXMLFilePath, const std::string&
 
 bool DefinitionCompileAndLoad(const std::string& theXMLFilePath, const DefMap* theDefMap, void* theDefinition)
 {
-#ifdef PVZ_DEBUG
+#ifdef PVZP_DEBUG
 	const bool aRequireCompiledUpToDate = true;
 #else
 	const bool aRequireCompiledUpToDate = false;
@@ -1365,7 +1365,7 @@ bool DefinitionCompileAndLoad(const std::string& theXMLFilePath, const DefMap* t
 	if (aResult)
 		return true;
 
-#ifndef PVZ_DEBUG
+#ifndef PVZP_DEBUG
 	PvzpErrorMessageBox(std::format("missing resource {}", aCompiledFilePath), "Error");
 	exit(0);
 #endif

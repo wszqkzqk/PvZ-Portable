@@ -22,8 +22,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __DEBUG_INCLUDED__
-#define __DEBUG_INCLUDED__
+#ifndef PVZP_SEXYAPPFRAMEWORK_MISC_DEBUG_H
+#define PVZP_SEXYAPPFRAMEWORK_MISC_DEBUG_H
 
 #include "Common.h"
 #include <cassert>
@@ -42,4 +42,4 @@ extern bool gInAssert;
 
 #endif // NDEBUG
 
-#endif //__DEBUG_INCLUDED__
+#endif //PVZP_SEXYAPPFRAMEWORK_MISC_DEBUG_H

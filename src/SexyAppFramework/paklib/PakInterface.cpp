@@ -81,14 +81,14 @@ bool PakInterface::AddPakFile(const std::string& theFileName)
 	size_t aFileSize = ftell(aFileHandle);
 	fseek(aFileHandle, 0, SEEK_SET);
 
-#ifdef LOW_MEMORY
+#ifdef PVZP_LOW_MEMORY
 	mPakCollectionList.emplace_back(aFileHandle);
 #else
 	mPakCollectionList.emplace_back(aFileSize);
 #endif
 	PakCollection* aPakCollection = &mPakCollectionList.back();
 
-#ifndef LOW_MEMORY
+#ifndef PVZP_LOW_MEMORY
 	if (fread(aPakCollection->mDataPtr, 1, aFileSize, aFileHandle) != aFileSize)
 	{
 		fclose(aFileHandle);
@@ -112,7 +112,7 @@ bool PakInterface::AddPakFile(const std::string& theFileName)
 	PFILE* aFP = FOpen(theFileName.c_str(), "rb");
 	if (aFP == nullptr)
 	{
-#ifdef LOW_MEMORY
+#ifdef PVZP_LOW_MEMORY
 		if (aEmplaceResult.second)
 		{
 			mPakRecordMap.erase(aPakKey);
@@ -128,7 +128,7 @@ bool PakInterface::AddPakFile(const std::string& theFileName)
 	if (aMagic != 0xBAC04AC0)
 	{
 		FClose(aFP);
-#ifdef LOW_MEMORY
+#ifdef PVZP_LOW_MEMORY
 		if (aEmplaceResult.second)
 		{
 			mPakRecordMap.erase(aPakKey);
@@ -144,7 +144,7 @@ bool PakInterface::AddPakFile(const std::string& theFileName)
 	if (aVersion > 0)
 	{
 		FClose(aFP);
-#ifdef LOW_MEMORY
+#ifdef PVZP_LOW_MEMORY
 		if (aEmplaceResult.second)
 		{
 			mPakRecordMap.erase(aPakKey);
@@ -212,7 +212,7 @@ PFILE* PakInterface::FOpen(const char* theFileName, const char* anAccess)
 			aPFP->mRecord = aRecord;
 			aPFP->mPos = 0;
 			aPFP->mFP = nullptr;
-#ifdef LOW_MEMORY
+#ifdef PVZP_LOW_MEMORY
 			aPFP->mBufferStart = 0;
 			aPFP->mBufferLen = 0;
 #endif
@@ -228,7 +228,7 @@ PFILE* PakInterface::FOpen(const char* theFileName, const char* anAccess)
 	aPFP->mRecord = nullptr;
 	aPFP->mPos = 0;
 	aPFP->mFP = aFP;
-#ifdef LOW_MEMORY
+#ifdef PVZP_LOW_MEMORY
 	aPFP->mBufferStart = 0;
 	aPFP->mBufferLen = 0;
 #endif
@@ -256,7 +256,7 @@ int PakInterface::FSeek(PFILE* theFile, long theOffset, int theOrigin)
 			theFile->mPos += anOffset;
 
 		theFile->mPos = std::clamp(theFile->mPos, 0, theFile->mRecord->mSize);
-#ifdef LOW_MEMORY
+#ifdef PVZP_LOW_MEMORY
 		theFile->mBufferLen = 0;
 #endif
 		return 0;
@@ -275,7 +275,7 @@ int PakInterface::FTell(PFILE* theFile)
 
 static size_t ReadRecordBytes(PFILE* theFile, void* thePtr, int theSize)
 {
-#ifdef LOW_MEMORY
+#ifdef PVZP_LOW_MEMORY
 	if (theSize >= PFILE::BUFFER_SIZE)
 	{
 		int aSizeBytes = std::min(theSize, theFile->mRecord->mSize - theFile->mPos);

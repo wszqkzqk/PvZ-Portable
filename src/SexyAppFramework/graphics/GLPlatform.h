@@ -19,8 +19,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __GLPLATFORM_H__
-#define __GLPLATFORM_H__
+#ifndef PVZP_SEXYAPPFRAMEWORK_GRAPHICS_GLPLATFORM_H
+#define PVZP_SEXYAPPFRAMEWORK_GRAPHICS_GLPLATFORM_H
 
 #ifdef __SWITCH__
 #include <switch.h>
@@ -63,4 +63,4 @@ inline void PlatformGLInit()
 #endif
 }
 
-#endif // __GLPLATFORM_H__
+#endif // PVZP_SEXYAPPFRAMEWORK_GRAPHICS_GLPLATFORM_H

@@ -19,8 +19,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __MUSIC_H__
-#define __MUSIC_H__
+#ifndef PVZP_LAWN_SYSTEM_MUSIC_H
+#define PVZP_LAWN_SYSTEM_MUSIC_H
 
 #include <cstdint>
 #include <string>

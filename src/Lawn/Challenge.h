@@ -19,8 +19,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __CHALLENGE_H__
-#define __CHALLENGE_H__
+#ifndef PVZP_LAWN_CHALLENGE_H
+#define PVZP_LAWN_CHALLENGE_H
 
 #include <cstdint>
 #include "../ConstEnums.h"

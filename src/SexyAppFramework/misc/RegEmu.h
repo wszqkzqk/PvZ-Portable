@@ -24,8 +24,8 @@
 
 // simple Windows Registry emulator
 
-#ifndef __REGEMU_H__
-#define __REGEMU_H__
+#ifndef PVZP_SEXYAPPFRAMEWORK_MISC_REGEMU_H
+#define PVZP_SEXYAPPFRAMEWORK_MISC_REGEMU_H
 
 #include <string>
 #include <cstdint>

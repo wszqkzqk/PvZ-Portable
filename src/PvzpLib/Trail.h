@@ -19,8 +19,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __TRAIL_H__
-#define __TRAIL_H__
+#ifndef PVZP_PVZPLIB_TRAIL_H
+#define PVZP_PVZPLIB_TRAIL_H
 
 #include <cstdint>
 #include <memory>

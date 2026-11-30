@@ -19,8 +19,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __PVZPFOLEY_H__
-#define __PVZPFOLEY_H__
+#ifndef PVZP_PVZPLIB_PVZPFOLEY_H
+#define PVZP_PVZPLIB_PVZPFOLEY_H
 
 #include <cstdint>
 #include "../Resources.h"

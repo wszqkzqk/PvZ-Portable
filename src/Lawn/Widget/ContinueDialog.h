@@ -19,8 +19,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __CONTINUEDIALOG_H__
-#define __CONTINUEDIALOG_H__
+#ifndef PVZP_LAWN_WIDGET_CONTINUEDIALOG_H
+#define PVZP_LAWN_WIDGET_CONTINUEDIALOG_H
 
 #include "LawnDialog.h"
 #include <memory>

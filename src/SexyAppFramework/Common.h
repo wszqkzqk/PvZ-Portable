@@ -22,8 +22,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __SEXYAPPFRAMEWORK_COMMON_H__
-#define __SEXYAPPFRAMEWORK_COMMON_H__
+#ifndef PVZP_SEXYAPPFRAMEWORK_COMMON_H
+#define PVZP_SEXYAPPFRAMEWORK_COMMON_H
 
 #include <string>
 #include <cstring>
@@ -43,19 +43,21 @@
 #include <intrin.h>
 #endif
 
-// Define unreachable()
-#ifdef _MSC_VER
-#define unreachable() __assume(0)
-#elif defined(__GNUC__) && (__GNUC__ > 4 || (__GNUC__ == 4 && __GNUC_MINOR__ >= 5)) || defined(__clang__)
-#define unreachable() __builtin_unreachable()
-#else
-#define unreachable() ((void)0)
-#endif
-
 typedef std::map<std::string, std::string> DefinesMap;
 
 namespace Sexy
 {
+
+[[noreturn]] inline void Unreachable() noexcept
+{
+#if defined(_MSC_VER)
+	__assume(0);
+#elif defined(__GNUC__) || defined(__clang__)
+	__builtin_unreachable();
+#else
+	std::abort();
+#endif
+}
 
 inline constexpr uint32_t SEXY_RAND_MAX = 0x7FFFFFFF;
 
@@ -370,4 +372,4 @@ struct StringLessNoCase
 
 }
 
-#endif //__SEXYAPPFRAMEWORK_COMMON_H__
+#endif //PVZP_SEXYAPPFRAMEWORK_COMMON_H

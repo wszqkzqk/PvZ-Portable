@@ -449,7 +449,7 @@ int ZenGarden::GetPlantSellPrice(Plant* thePlant)
 	}
 	PVZP_ASSERT(false);
 
-	unreachable();
+	Sexy::Unreachable();
 }
 
 void ZenGarden::MouseDownWithMoneySign(Plant* thePlant)

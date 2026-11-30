@@ -22,8 +22,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __SEXY_RESOURCEMANAGER_H__
-#define __SEXY_RESOURCEMANAGER_H__
+#ifndef PVZP_SEXYAPPFRAMEWORK_MISC_RESOURCEMANAGER_H
+#define PVZP_SEXYAPPFRAMEWORK_MISC_RESOURCEMANAGER_H
 
 #include "Common.h"
 #include "graphics/Image.h"

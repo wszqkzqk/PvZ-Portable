@@ -19,8 +19,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __SAVEGAMECONTEXT_H__
-#define __SAVEGAMECONTEXT_H__
+#ifndef PVZP_LAWN_SYSTEM_SAVEGAME_H
+#define PVZP_LAWN_SYSTEM_SAVEGAME_H
 
 #include <string>
 

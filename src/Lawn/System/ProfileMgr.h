@@ -19,8 +19,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __PROFILEMGR_H__
-#define __PROFILEMGR_H__
+#ifndef PVZP_LAWN_SYSTEM_PROFILEMGR_H
+#define PVZP_LAWN_SYSTEM_PROFILEMGR_H
 
 #include <map>
 #include <string>

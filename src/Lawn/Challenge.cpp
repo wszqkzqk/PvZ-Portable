@@ -4020,7 +4020,7 @@ ZombieType Challenge::IZombieSeedTypeToZombieType(SeedType theSeedType)
 	default:						PVZP_ASSERT(false);
 	}
 
-	unreachable();
+	Sexy::Unreachable();
 }
 
 void Challenge::IZombiePlaceZombie(ZombieType theZombieType, int theGridX, int theGridY)

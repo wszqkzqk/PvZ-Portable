@@ -22,8 +22,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __TRIVERTEX_H__
-#define __TRIVERTEX_H__
+#ifndef PVZP_SEXYAPPFRAMEWORK_GRAPHICS_TRIVERTEX_H
+#define PVZP_SEXYAPPFRAMEWORK_GRAPHICS_TRIVERTEX_H
 
 #include <cstdint>
 

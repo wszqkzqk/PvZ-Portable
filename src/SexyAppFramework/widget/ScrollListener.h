@@ -22,8 +22,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __SCROLLLISTENER_H__
-#define __SCROLLLISTENER_H__
+#ifndef PVZP_SEXYAPPFRAMEWORK_WIDGET_SCROLLLISTENER_H
+#define PVZP_SEXYAPPFRAMEWORK_WIDGET_SCROLLLISTENER_H
 
 namespace Sexy
 {
@@ -36,4 +36,4 @@ public:
 
 }
 
-#endif // __SCROLLLISTENER_H__
+#endif // PVZP_SEXYAPPFRAMEWORK_WIDGET_SCROLLLISTENER_H

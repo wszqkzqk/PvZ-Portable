@@ -19,7 +19,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#pragma once
+#ifndef PVZP_PVZPLIB_PVZPCOMMON_H
+#define PVZP_PVZPLIB_PVZPCOMMON_H
 #include <cstdint>
 #include <stdlib.h>
 #include <cmath>
@@ -187,3 +188,5 @@ inline void				SetBit(uint32_t& theNum, int theIdx, bool theValue = true)		{ if 
 inline bool				TestBit(uint32_t theNum, int theIdx)							{ return theNum & (1 << theIdx); }
 //#define SetBit(num, idx, val) { if (val) (num) |= 1 << (idx); else (num) &= ~(1 << (idx)); }
 //#define TestBit(num, idx) ((num) & (1 - (idx)))
+
+#endif

@@ -22,8 +22,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __WIDGETMANAGER_H__
-#define __WIDGETMANAGER_H__
+#ifndef PVZP_SEXYAPPFRAMEWORK_WIDGET_WIDGETMANAGER_H
+#define PVZP_SEXYAPPFRAMEWORK_WIDGET_WIDGETMANAGER_H
 
 #include "Common.h"
 #include "misc/KeyCodes.h"
@@ -152,4 +152,4 @@ public:
 
 }
 
-#endif // __WIDGETMANAGER_H__
+#endif // PVZP_SEXYAPPFRAMEWORK_WIDGET_WIDGETMANAGER_H

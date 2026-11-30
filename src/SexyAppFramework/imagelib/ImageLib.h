@@ -22,8 +22,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __IMAGELIB_H__
-#define __IMAGELIB_H__
+#ifndef PVZP_SEXYAPPFRAMEWORK_IMAGELIB_IMAGELIB_H
+#define PVZP_SEXYAPPFRAMEWORK_IMAGELIB_IMAGELIB_H
 
 #include <cstdint>
 #include <memory>
@@ -59,4 +59,4 @@ Image* GetImage(const std::string& theFileName, bool lookForAlphaImage = true);
 
 }
 
-#endif //__IMAGELIB_H__
+#endif //PVZP_SEXYAPPFRAMEWORK_IMAGELIB_IMAGELIB_H

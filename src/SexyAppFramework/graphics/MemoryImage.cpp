@@ -40,7 +40,7 @@
 
 using namespace Sexy;
 
-#ifdef OPTIMIZE_SOFTWARE_DRAWING
+#ifdef PVZP_OPTIMIZE_SOFTWARE_DRAWING
 bool gOptimizeSoftwareDrawing = false;
 #endif
 
@@ -1206,7 +1206,7 @@ void MemoryImage::FillRect(const Rect& theRect, const Color& theColor, [[maybe_u
 
 				int oma = 256 - newAlpha;
 
-#ifdef OPTIMIZE_SOFTWARE_DRAWING
+#ifdef PVZP_OPTIMIZE_SOFTWARE_DRAWING
 				*(aDestPixels++) = (aNewDestAlpha << 24) |
 					((((dest & 0xFF00FF) * oma + (src & 0xFF00FF) * newAlpha) >> 8) & 0xFF00FF) |
 					((((dest & 0x00FF00) * oma + (src & 0x00FF00) * newAlpha) >> 8) & 0x00FF00);

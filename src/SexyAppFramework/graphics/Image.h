@@ -22,8 +22,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __IMAGE_H__
-#define __IMAGE_H__
+#ifndef PVZP_SEXYAPPFRAMEWORK_GRAPHICS_IMAGE_H
+#define PVZP_SEXYAPPFRAMEWORK_GRAPHICS_IMAGE_H
 
 #include "Common.h"
 #include "Color.h"
@@ -127,4 +127,4 @@ public:
 
 }
 
-#endif //__IMAGE_H__
+#endif //PVZP_SEXYAPPFRAMEWORK_GRAPHICS_IMAGE_H

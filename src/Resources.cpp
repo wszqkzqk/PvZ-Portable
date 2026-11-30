@@ -61,7 +61,7 @@ bool Sexy::ExtractResourcesByName(ResourceManager* theResourceManager, const cha
 	if (!strcmp(theName, "LoadingImages")) return ExtractLoadingImagesResources(theResourceManager);
 	if (!strcmp(theName, "LoadingSounds")) return ExtractLoadingSoundsResources(theResourceManager);
 
-	unreachable();
+	return false;
 }
 
 // DelayLoad_Almanac Resources

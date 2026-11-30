@@ -19,8 +19,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __PVZPDEBUG_H__
-#define __PVZPDEBUG_H__
+#ifndef PVZP_PVZPLIB_PVZPDEBUG_H
+#define PVZP_PVZPLIB_PVZPDEBUG_H
 
 #include <format>
 
@@ -75,13 +75,16 @@ void				PvzpAssertFailed(const char* theCondition, const char* theFile, int theL
 	PvzpAssertReport(theCondition, theFile, theLine, std::vformat(theMsg.get(), std::make_format_args(theArgs...)));
 }
 
-#ifdef PVZ_DEBUG
-#define PVZP_ASSERT(condition, ...) { \
-if (!bool(condition)) { PvzpAssertFailed(""#condition, __FILE__, __LINE__, ##__VA_ARGS__); \
-PvzpTraceMemory(); }\
-}
+#ifdef PVZP_DEBUG
+#define PVZP_ASSERT(condition, ...) \
+	do { \
+		if (!static_cast<bool>(condition)) { \
+			PvzpAssertFailed(#condition, __FILE__, __LINE__ __VA_OPT__(,) __VA_ARGS__); \
+			PvzpTraceMemory(); \
+		} \
+	} while (false)
 #else
-#define PVZP_ASSERT(condition, ...)
+#define PVZP_ASSERT(...) ((void)0)
 #endif
 
 #endif

@@ -19,8 +19,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __EFFECTSYSTEM_H__
-#define __EFFECTSYSTEM_H__
+#ifndef PVZP_PVZPLIB_EFFECTSYSTEM_H
+#define PVZP_PVZPLIB_EFFECTSYSTEM_H
 
 #include <cstdint>
 #include <memory>

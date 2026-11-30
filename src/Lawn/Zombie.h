@@ -19,8 +19,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __ZOMBIE_H__
-#define __ZOMBIE_H__
+#ifndef PVZP_LAWN_ZOMBIE_H
+#define PVZP_LAWN_ZOMBIE_H
 
 #include <cstdint>
 #include "GameObject.h"

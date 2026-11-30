@@ -19,8 +19,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __LAWNAPP_H__
-#define __LAWNAPP_H__
+#ifndef PVZP_LAWNAPP_H
+#define PVZP_LAWNAPP_H
 
 #include "ConstEnums.h"
 #include "SexyAppFramework/SexyApp.h"
@@ -342,4 +342,4 @@ extern LawnApp* gLawnApp;
 extern int gSlowMoCounter;
 
 
-#endif	// __LAWNAPP_H__
+#endif	// PVZP_LAWNAPP_H

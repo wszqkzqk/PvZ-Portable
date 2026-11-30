@@ -19,8 +19,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __GAMEBUTTON_H__
-#define __GAMEBUTTON_H__
+#ifndef PVZP_LAWN_WIDGET_GAMEBUTTON_H
+#define PVZP_LAWN_WIDGET_GAMEBUTTON_H
 
 #include "misc/SexyVector.h"
 #include "widget/DialogButton.h"

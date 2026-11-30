@@ -22,8 +22,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __WIDGET_H__
-#define __WIDGET_H__
+#ifndef PVZP_SEXYAPPFRAMEWORK_WIDGET_WIDGET_H
+#define PVZP_SEXYAPPFRAMEWORK_WIDGET_WIDGET_H
 
 #include "Common.h"
 #include "graphics/Color.h"
@@ -160,4 +160,4 @@ enum LayoutFlags
 
 }
 
-#endif //__WIDGET_H__
+#endif //PVZP_SEXYAPPFRAMEWORK_WIDGET_WIDGET_H

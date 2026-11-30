@@ -22,8 +22,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __FONT_H__
-#define __FONT_H__
+#ifndef PVZP_SEXYAPPFRAMEWORK_GRAPHICS_FONT_H
+#define PVZP_SEXYAPPFRAMEWORK_GRAPHICS_FONT_H
 
 #include "Common.h"
 #include "misc/Rect.h"
@@ -64,4 +64,4 @@ public:
 
 }
 
-#endif //__FONT_H__
+#endif //PVZP_SEXYAPPFRAMEWORK_GRAPHICS_FONT_H

@@ -81,7 +81,7 @@
 #define END_ROW }
 
 {
-#if defined(OPTIMIZE_SOFTWARE_DRAWING) && defined(WRITE_PIXEL_OPTIMIZED)
+#if defined(PVZP_OPTIMIZE_SOFTWARE_DRAWING) && defined(WRITE_PIXEL_OPTIMIZED)
 	if (gOptimizeSoftwareDrawing)
 	{
 		if (aNumBits == 16)
@@ -254,7 +254,7 @@
 			aV += aSinLong;
 		}
 		END_ROW
-#if defined(OPTIMIZE_SOFTWARE_DRAWING) && defined(WRITE_PIXEL_OPTIMIZED)
+#if defined(PVZP_OPTIMIZE_SOFTWARE_DRAWING) && defined(WRITE_PIXEL_OPTIMIZED)
 	}
 #endif
 }

@@ -22,8 +22,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __KEYCODES_INCLUDED__
-#define __KEYCODES_INCLUDED__
+#ifndef PVZP_SEXYAPPFRAMEWORK_MISC_KEYCODES_H
+#define PVZP_SEXYAPPFRAMEWORK_MISC_KEYCODES_H
 
 #include "Common.h"
 
@@ -131,4 +131,4 @@ const std::string GetKeyNameFromCode(const KeyCode& theKeyCode);
 
 }
 
-#endif //__KEYCODES_INCLUDED__
+#endif //PVZP_SEXYAPPFRAMEWORK_MISC_KEYCODES_H

@@ -22,16 +22,16 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __MEMORYIMAGE_H__
-#define __MEMORYIMAGE_H__
+#ifndef PVZP_SEXYAPPFRAMEWORK_GRAPHICS_MEMORYIMAGE_H
+#define PVZP_SEXYAPPFRAMEWORK_GRAPHICS_MEMORYIMAGE_H
 
 #include <memory>
 #include <cstdint>
 
 #include "Image.h"
 
-#define OPTIMIZE_SOFTWARE_DRAWING
-#ifdef OPTIMIZE_SOFTWARE_DRAWING
+#define PVZP_OPTIMIZE_SOFTWARE_DRAWING
+#ifdef PVZP_OPTIMIZE_SOFTWARE_DRAWING
 extern bool gOptimizeSoftwareDrawing;
 #endif
 
@@ -138,4 +138,4 @@ public:
 
 }
 
-#endif //__MEMORYIMAGE_H__
+#endif //PVZP_SEXYAPPFRAMEWORK_GRAPHICS_MEMORYIMAGE_H

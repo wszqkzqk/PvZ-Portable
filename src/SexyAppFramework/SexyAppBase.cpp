@@ -166,7 +166,7 @@ SexyAppBase::SexyAppBase()
 
 	mNotifyGameMessage = 0;
 
-#ifdef PVZ_DEBUG
+#ifdef PVZP_DEBUG
 	mOnlyAllowOneCopyToRun = false;
 #else
 	mOnlyAllowOneCopyToRun = true;
@@ -3508,7 +3508,7 @@ Sexy::GLImage* SexyAppBase::GetImage(const std::string& theFileName, bool commit
 	GLImage* anImage = new GLImage(mGLInterface.get());
 	anImage->SetBits(aLoadedImage->GetBits(), aLoadedImage->GetWidth(), aLoadedImage->GetHeight(), commitBits);
 	anImage->mFilePath = theFileName;
-#ifdef LOW_MEMORY
+#ifdef PVZP_LOW_MEMORY
 	anImage->mPurgeBits = true;
 #endif
 

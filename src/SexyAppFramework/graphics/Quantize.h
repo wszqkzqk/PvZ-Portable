@@ -22,8 +22,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __QUANTIZE_H__
-#define __QUANTIZE_H__
+#ifndef PVZP_SEXYAPPFRAMEWORK_GRAPHICS_QUANTIZE_H
+#define PVZP_SEXYAPPFRAMEWORK_GRAPHICS_QUANTIZE_H
 
 #include "Common.h"
 
@@ -34,4 +34,4 @@ bool Quantize8Bit(const uint32_t* theSrcBits, int theWidth, int theHeight, uint8
 
 }
 
-#endif //__QUANTIZE_H__
+#endif //PVZP_SEXYAPPFRAMEWORK_GRAPHICS_QUANTIZE_H

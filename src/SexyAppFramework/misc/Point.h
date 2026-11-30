@@ -22,8 +22,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __POINT_H__
-#define __POINT_H__
+#ifndef PVZP_SEXYAPPFRAMEWORK_MISC_POINT_H
+#define PVZP_SEXYAPPFRAMEWORK_MISC_POINT_H
 
 #include "Common.h"
 
@@ -76,4 +76,4 @@ typedef TPoint<double> FPoint;
 
 };
 
-#endif //__POINT_H__
+#endif //PVZP_SEXYAPPFRAMEWORK_MISC_POINT_H

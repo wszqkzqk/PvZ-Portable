@@ -22,8 +22,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __SEXYAPP_H__
-#define __SEXYAPP_H__
+#ifndef PVZP_SEXYAPPFRAMEWORK_SEXYAPP_H
+#define PVZP_SEXYAPPFRAMEWORK_SEXYAPP_H
 
 #include "SexyAppBase.h"
 
@@ -60,4 +60,4 @@ extern SexyApp* gSexyApp;
 
 };
 
-#endif //__SEXYAPP_H__
+#endif //PVZP_SEXYAPPFRAMEWORK_SEXYAPP_H

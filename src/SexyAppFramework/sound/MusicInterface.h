@@ -22,8 +22,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __MUSICINTERFACE_H__
-#define __MUSICINTERFACE_H__
+#ifndef PVZP_SEXYAPPFRAMEWORK_SOUND_MUSICINTERFACE_H
+#define PVZP_SEXYAPPFRAMEWORK_SOUND_MUSICINTERFACE_H
 
 #include "Common.h"
 
@@ -66,4 +66,4 @@ public:
 };
 }
 
-#endif //__MUSICINTERFACE_H__
+#endif //PVZP_SEXYAPPFRAMEWORK_SOUND_MUSICINTERFACE_H

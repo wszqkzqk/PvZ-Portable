@@ -22,8 +22,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __SLIDERLISTENER_H__
-#define __SLIDERLISTENER_H__
+#ifndef PVZP_SEXYAPPFRAMEWORK_WIDGET_SLIDERLISTENER_H
+#define PVZP_SEXYAPPFRAMEWORK_WIDGET_SLIDERLISTENER_H
 
 namespace Sexy
 {
@@ -36,4 +36,4 @@ public:
 
 }
 
-#endif //__SLIDERLISTENER_H__
+#endif //PVZP_SEXYAPPFRAMEWORK_WIDGET_SLIDERLISTENER_H

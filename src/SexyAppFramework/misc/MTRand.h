@@ -1,5 +1,5 @@
-#ifndef __MTRAND_H__
-#define __MTRAND_H__
+#ifndef PVZP_SEXYAPPFRAMEWORK_MISC_MTRAND_H
+#define PVZP_SEXYAPPFRAMEWORK_MISC_MTRAND_H
 
 #include <string>
 #include <stdint.h>
@@ -41,4 +41,4 @@ struct MTAutoDisallowRand
 
 }
 
-#endif //__MTRAND_H__
+#endif //PVZP_SEXYAPPFRAMEWORK_MISC_MTRAND_H

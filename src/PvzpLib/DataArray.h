@@ -19,8 +19,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __DATAARRAY_H__
-#define __DATAARRAY_H__
+#ifndef PVZP_PVZPLIB_DATAARRAY_H
+#define PVZP_PVZPLIB_DATAARRAY_H
 
 #include <iterator>
 #include <memory>

@@ -370,7 +370,7 @@ void ReanimationCreateAtlas(ReanimatorDefinition* theDefinition, ReanimationType
 	theDefinition->mReanimAtlas = aAtlas;
 	aAtlas->ReanimAtlasCreate(theDefinition);
 
-#ifdef LOW_MEMORY
+#ifdef PVZP_LOW_MEMORY
 	for (ReanimAtlasImage& aImage : aAtlas->mImageArray)
 	{
 		if (!aImage.mOriginalImage->mFilePath.empty())

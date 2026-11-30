@@ -22,8 +22,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __RATIO_H__
-#define __RATIO_H__
+#ifndef PVZP_SEXYAPPFRAMEWORK_MISC_RATIO_H
+#define PVZP_SEXYAPPFRAMEWORK_MISC_RATIO_H
 
 namespace Sexy
 {

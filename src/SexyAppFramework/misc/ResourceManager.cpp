@@ -118,7 +118,7 @@ void ResourceManager::DeleteSound(const std::string &theName)
 
 void ResourceManager::ReleaseTrackedResources(std::vector<std::string>& theNames)
 {
-#ifdef LOW_MEMORY
+#ifdef PVZP_LOW_MEMORY
 	for (const std::string& aName : theNames)
 		DeleteResources(aName);
 #endif
@@ -716,7 +716,7 @@ bool ResourceManager::DoLoadImage(ImageRes *theRes)
 
 	aGLImage->CommitBits();
 	theRes->mImage = aSharedImageRef;
-#ifndef LOW_MEMORY
+#ifndef PVZP_LOW_MEMORY
 	aGLImage->mPurgeBits = theRes->mPurgeBits;
 #endif
 

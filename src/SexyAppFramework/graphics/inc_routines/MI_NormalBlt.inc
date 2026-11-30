@@ -27,7 +27,7 @@
 
 						// TODO: To avoid rounding problems for fully opaque pixels use (a+1) instead of a in the code below since we are dividing by 256
 						*(aDestPixels++) = (aNewDestAlpha << 24) |
-#ifdef OPTIMIZE_SOFTWARE_DRAWING
+#ifdef PVZP_OPTIMIZE_SOFTWARE_DRAWING
 							((((dest & 0xFF00FF) * oma >> 8) + ((src & 0xFF00FF) * a >> 8)) & 0xFF00FF) |
 							((((dest & 0x00FF00) * oma >> 8) + ((src & 0x00FF00) * a >> 8)) & 0x00FF00);
 #else
@@ -51,7 +51,7 @@
 			int cg = theColor.mGreen;
 			int cb = theColor.mBlue;
 
-#ifdef OPTIMIZE_SOFTWARE_DRAWING
+#ifdef PVZP_OPTIMIZE_SOFTWARE_DRAWING
 			bool performNormalBlit = true;
 			if (cr == cg && cg == cb)
 			{
@@ -165,7 +165,7 @@
 				}
 				else // Partially transparent
 				{
-#ifdef OPTIMIZE_SOFTWARE_DRAWING
+#ifdef PVZP_OPTIMIZE_SOFTWARE_DRAWING
 					int a = 256 - oma;
 
 					aSrcPtr++;

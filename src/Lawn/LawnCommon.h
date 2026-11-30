@@ -19,8 +19,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __LAWN_COMMON_H__
-#define __LAWN_COMMON_H__
+#ifndef PVZP_LAWN_LAWNCOMMON_H
+#define PVZP_LAWN_LAWNCOMMON_H
 
 #include "../ConstEnums.h"
 #include "graphics/Graphics.h"

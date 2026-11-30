@@ -22,8 +22,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __DIALOG_H__
-#define __DIALOG_H__
+#ifndef PVZP_SEXYAPPFRAMEWORK_WIDGET_DIALOG_H
+#define PVZP_SEXYAPPFRAMEWORK_WIDGET_DIALOG_H
 
 #include "Widget.h"
 #include "ButtonListener.h"
@@ -150,4 +150,4 @@ public:
 
 }
 
-#endif //__DIALOG_H__
+#endif //PVZP_SEXYAPPFRAMEWORK_WIDGET_DIALOG_H

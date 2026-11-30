@@ -19,8 +19,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __FILTEREFFECT_H__
-#define __FILTEREFFECT_H__
+#ifndef PVZP_PVZPLIB_FILTEREFFECT_H
+#define PVZP_PVZPLIB_FILTEREFFECT_H
 
 #include <cstdint>
 #include <map>

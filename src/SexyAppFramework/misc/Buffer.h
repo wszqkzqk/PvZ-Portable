@@ -22,8 +22,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __BUFFER_H__
-#define __BUFFER_H__
+#ifndef PVZP_SEXYAPPFRAMEWORK_MISC_BUFFER_H
+#define PVZP_SEXYAPPFRAMEWORK_MISC_BUFFER_H
 
 #include <string>
 #include "Common.h"
@@ -87,4 +87,4 @@ public:
 
 }
 
-#endif //__BUFFER_H__
+#endif //PVZP_SEXYAPPFRAMEWORK_MISC_BUFFER_H
