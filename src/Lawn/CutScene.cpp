@@ -509,7 +509,6 @@ void CutScene::PlaceStreetZombies()
 		return;
 
 	// Count previewable zombies of each type in the wave list
-	// int aZombieValueTotal = 0;
 	int aTotalZombieCount = 0;
 	int aZombieTypeCount[ZombieType::NUM_ZOMBIE_TYPES] = { 0 };
 	PVZP_ASSERT(mBoard->mNumWaves <= MAX_ZOMBIE_WAVES);
@@ -523,9 +522,6 @@ void CutScene::PlaceStreetZombies()
 			{
 				break;
 			}
-
-			// aZombieValueTotal += GetZombieDefinition(aZombieType).mZombieValue;
-			// (void)aZombieValueTotal; // Unused
 
 			if (aZombieType == ZombieType::ZOMBIE_FLAG)
 			{
