@@ -103,7 +103,6 @@ jobs:
           pkgconf-pkg-config \
           pulseaudio-libs-devel \
           wayland-devel \
-          wget \
           zlib-devel \
           zlib-static
 
@@ -173,8 +172,7 @@ jobs:
     - name: Build SDL3 (static)
       if: steps.deps-cache.outputs.cache-hit != 'true'
       run: |
-        wget -q "https://github.com/libsdl-org/SDL/releases/download/release-${SDL3_TAG}/SDL3-${SDL3_TAG}.tar.gz"
-        tar xf "SDL3-${SDL3_TAG}.tar.gz"
+        git clone --depth=1 --branch "release-${SDL3_TAG}" https://github.com/libsdl-org/SDL.git sdl3-src
         # Use SDL's built-in iconv for wider glibc compatibility, including glibc installs without iconv
         cmake -G Ninja -B build-sdl3 \
           -DCMAKE_BUILD_TYPE=Release \
@@ -189,7 +187,7 @@ jobs:
           -DSDL_IBUS=OFF \
           -DSDL_LIBUDEV=OFF \
           -DSDL_SYSTEM_ICONV=OFF \
-          "SDL3-${SDL3_TAG}"
+          sdl3-src
         cmake --build build-sdl3 -j$(nproc)
         cmake --install build-sdl3
 
@@ -220,9 +218,8 @@ jobs:
     - name: Build SDL3_mixer (static)
       if: steps.deps-cache.outputs.cache-hit != 'true'
       run: |
-        wget -q "https://github.com/libsdl-org/SDL_mixer/releases/download/release-${SDL3_MIXER_TAG}/SDL3_mixer-${SDL3_MIXER_TAG}.tar.gz"
-        tar xf "SDL3_mixer-${SDL3_MIXER_TAG}.tar.gz"
-        cmake -G Ninja -B build-sdl3-mixer "SDL3_mixer-${SDL3_MIXER_TAG}" \
+        git clone --depth=1 --branch "release-${SDL3_MIXER_TAG}" https://github.com/libsdl-org/SDL_mixer.git sdl3-mixer-src
+        cmake -G Ninja -B build-sdl3-mixer sdl3-mixer-src \
           -DCMAKE_BUILD_TYPE=Release \
           -DCMAKE_INSTALL_PREFIX="$HOME/pvz-deps" \
           -DCMAKE_PREFIX_PATH="$HOME/pvz-deps" \
