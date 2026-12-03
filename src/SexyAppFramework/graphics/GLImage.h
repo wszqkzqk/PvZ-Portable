@@ -45,7 +45,6 @@ public:
 public:
 	void					FillScanLinesWithCoverage(Span* theSpans, int theSpanCount, const Color& theColor, int theDrawMode, const uint8_t* theCoverage, int theCoverX, int theCoverY, int theCoverWidth, int theCoverHeight) override;
 
-	static bool				Check3D(GLImage *theImage);
 	static bool				Check3D(Image *theImage);
 
 public:

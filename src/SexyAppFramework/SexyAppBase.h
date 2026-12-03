@@ -132,12 +132,6 @@ enum
 	DEMO_IDLE = 31
 };
 
-enum {
-	FPS_ShowFPS,
-	FPS_ShowCoords,
-	Num_FPS_Types
-};
-
 enum
 {
 	UPDATESTATE_MESSAGES,
@@ -278,8 +272,6 @@ public:
 	bool					mIsDisabled;
 	bool					mHasFocus;
 	uint64_t				mDrawTime;
-	bool					mShowFPS;
-	int						mShowFPSMode;
 	uint32_t				mScreenBltTime;
 	bool					mAutoStartLoadingThread;
 	std::atomic<bool>		mLoadingThreadStarted;
@@ -362,7 +354,7 @@ public:
 protected:
 	void					RehupFocus();
 	void					ClearKeysDown();
-	bool					ProcessDeferredMessages(bool singleMessage);
+	bool					ProcessDeferredMessages();
 	void					UpdateFTimeAcc();
 	virtual bool			Process(bool allowSleep = true);
 	virtual void			UpdateFrames();
@@ -620,7 +612,7 @@ public:
 	virtual void			DoMainLoop();
 	virtual bool			UpdateAppStep(bool* updated);
 	virtual bool			UpdateApp();
-	int						InitGLInterface();
+	bool					InitGLInterface();
 	void					ClearUpdateBacklog(bool relaxForASecond = false);
 	bool					IsScreenSaver();
 	virtual bool			AppCanRestore();

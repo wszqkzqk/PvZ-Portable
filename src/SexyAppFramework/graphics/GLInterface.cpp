@@ -73,7 +73,6 @@ static int gMinTextureHeight;
 static int gMaxTextureWidth;
 static int gMaxTextureHeight;
 static int gSupportedPixelFormats;
-static bool gTextureSizeMustBePow2;
 static int MAX_TEXTURE_SIZE;
 static bool gLinearFilter = false;
 
@@ -637,7 +636,7 @@ static void GetBestTextureDimensions(int &w, int &h, bool isEdge, bool usePow2, 
 
 TextureData::TextureData()
 	: mWidth(0), mHeight(0), mTexVecWidth(0), mTexVecHeight(0),
-	  mBitsChangedCount(0), mTexMemSize(0), mTexPieceWidth(64), mTexPieceHeight(64),
+	  mTexPieceWidth(64), mTexPieceHeight(64), mBitsChangedCount(0), mTexMemSize(0),
 	  mPixelFormat(PixelFormat_Unknown), mImageFlags(0)
 {
 }
@@ -1262,14 +1261,14 @@ void GLInterface::UpdateViewport()
 		windowHeight * vh / height);
 }
 
-int GLInterface::Init(bool IsWindowed)
+bool GLInterface::Init()
 {
 	GfxFlush();
 	PlatformGLInit();
 
 	gProgram = shaderLoad(SHADER_CODE);
 	if (gProgram == 0)
-		return 0;
+		return false;
 	gUfViewProjMtx = glGetUniformLocation(gProgram, "u_viewProj");
 	gUfTexture     = glGetUniformLocation(gProgram, "u_texture");
 	gUfUseTexture  = glGetUniformLocation(gProgram, "u_useTexture");
@@ -1295,7 +1294,6 @@ int GLInterface::Init(bool IsWindowed)
 	glClearColor(0, 0, 0, 1);
 	glClear(GL_COLOR_BUFFER_BIT);
 
-	gTextureSizeMustBePow2 = false;
 	gMinTextureWidth  = 8;
 	gMinTextureHeight = 8;
 	gMaxTextureWidth  = aMaxSize;
@@ -1329,7 +1327,7 @@ int GLInterface::Init(bool IsWindowed)
 	mBlueMask  = 0xFFu << mBlueShift;
 
 	SetVideoOnlyDraw(false);
-	return 1;
+	return true;
 }
 
 bool GLInterface::Redraw(Rect*)

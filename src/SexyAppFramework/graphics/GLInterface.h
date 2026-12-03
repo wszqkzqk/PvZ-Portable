@@ -158,7 +158,7 @@ public:
 	int mTexMemSize;
 	float mMaxTotalU, mMaxTotalV;
 	PixelFormat mPixelFormat;
-	int mImageFlags;
+	uint32_t mImageFlags;
 
 	TextureData();
 	~TextureData();
@@ -218,7 +218,7 @@ public:
 
 	GLImage*				GetScreenImage();
 	void					UpdateViewport();
-	int						Init(bool IsWindowed);
+	bool					Init();
 	bool					Redraw(Rect* theClipRect = nullptr);
 	void					SetVideoOnlyDraw(bool videoOnly);
 

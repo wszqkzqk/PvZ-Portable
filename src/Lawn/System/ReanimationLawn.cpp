@@ -49,7 +49,7 @@ void ReanimatorCache::UpdateReanimationForVariation(Reanimation* theReanim, Draw
 			Color(180, 255, 105)
 		};
 
-		PVZP_ASSERT(aVariationIndex >= 0 && aVariationIndex < std::size(MARIGOLD_VARIATIONS));
+		PVZP_ASSERT(aVariationIndex < std::size(MARIGOLD_VARIATIONS));
 		theReanim->GetTrackInstanceByName("Marigold_petals")->mTrackColor = MARIGOLD_VARIATIONS[aVariationIndex];
 	}
 	else

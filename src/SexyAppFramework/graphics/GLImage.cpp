@@ -83,15 +83,9 @@ void GLImage::FillScanLinesWithCoverage(Span* theSpans, int theSpanCount, const 
 	return;
 }
 
-bool GLImage::Check3D(GLImage *theImage)
-{
-	return true;
-}
-
 bool GLImage::Check3D(Image *theImage)
 {
-	GLImage *anImage = dynamic_cast<GLImage*>(theImage);
-	return anImage != 0;
+	return dynamic_cast<GLImage*>(theImage) != nullptr;
 }
 
 void GLImage::PurgeBits()
@@ -184,7 +178,7 @@ void GLImage::BltMatrix(Image* theImage, float x, float y, const SexyMatrix3 &th
 	mGLInterface->BltTransformed(theImage,&theClipRect,theColor,theDrawMode,theSrcRect,theMatrix,blend,x,y,true);
 }
 
-void GLImage::BltTrianglesTex(Image *theTexture, const TriVertex theVertices[][3], int theNumTriangles, const Rect& theClipRect, const Color &theColor, int theDrawMode, float tx, float ty, bool blend)
+void GLImage::BltTrianglesTex(Image *theTexture, const TriVertex theVertices[][3], int theNumTriangles, [[maybe_unused]] const Rect& theClipRect, const Color &theColor, int theDrawMode, float tx, float ty, bool blend)
 {
 	theTexture->mDrawn = true;
 

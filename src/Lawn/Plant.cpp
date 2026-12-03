@@ -4492,7 +4492,7 @@ void Plant::Fire(Zombie* theTargetZombie, int theRow, PlantWeapon thePlantWeapon
 		return;
 	}
 
-	ProjectileType aProjectileType;
+	ProjectileType aProjectileType = ProjectileType::PROJECTILE_PEA;
 	switch (mSeedType)
 	{
 	case SeedType::SEED_PEASHOOTER:
@@ -4532,7 +4532,7 @@ void Plant::Fire(Zombie* theTargetZombie, int theRow, PlantWeapon thePlantWeapon
 		break;
 	default:
 		PVZP_ASSERT(false);
-		break;
+		return;
 	}
 	if (mSeedType == SeedType::SEED_KERNELPULT && thePlantWeapon == PlantWeapon::WEAPON_SECONDARY)
 	{
@@ -4965,8 +4965,8 @@ void Plant::Die()
 
 const PlantDefinition& GetPlantDefinition(SeedType theSeedType)
 {
-	PVZP_ASSERT(gPlantDefs[theSeedType].mSeedType == theSeedType);
 	PVZP_ASSERT(theSeedType >= 0 && theSeedType < static_cast<int>(SeedType::NUM_SEED_TYPES));
+	PVZP_ASSERT(gPlantDefs[theSeedType].mSeedType == theSeedType);
 
 	return gPlantDefs[theSeedType];
 }

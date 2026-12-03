@@ -509,7 +509,6 @@ void CutScene::PlaceStreetZombies()
 		return;
 
 	// Count previewable zombies of each type in the wave list
-	// int aZombieValueTotal = 0;
 	int aTotalZombieCount = 0;
 	int aZombieTypeCount[ZombieType::NUM_ZOMBIE_TYPES] = { 0 };
 	PVZP_ASSERT(mBoard->mNumWaves <= MAX_ZOMBIE_WAVES);
@@ -523,9 +522,6 @@ void CutScene::PlaceStreetZombies()
 			{
 				break;
 			}
-
-			// aZombieValueTotal += GetZombieDefinition(aZombieType).mZombieValue;
-			// (void)aZombieValueTotal; // Unused
 
 			if (aZombieType == ZombieType::ZOMBIE_FLAG)
 			{
@@ -666,16 +662,6 @@ bool CutScene::CanGetSecondPacketUpgrade()
 
 	return
 		mApp->mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_PACKET_UPGRADE] == 1 &&
-		mApp->mPlayerInfo->mCoins >= aCost &&
-		mApp->mPlayerInfo->mDidntPurchasePacketUpgrade < 2;
-}
-
-bool CutScene::CanGetPacketUpgrade(int theUpgradeIndex)
-{
-	int aCost = StoreScreen::GetItemCost(StoreItem::STORE_ITEM_PACKET_UPGRADE);
-
-	return
-		mApp->mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_PACKET_UPGRADE] == theUpgradeIndex &&  // theUpgradeIndex is 0-based
 		mApp->mPlayerInfo->mCoins >= aCost &&
 		mApp->mPlayerInfo->mDidntPurchasePacketUpgrade < 2;
 }

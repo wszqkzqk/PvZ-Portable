@@ -682,7 +682,7 @@ bool DefinitionReadCompiledFile(const std::string& theCompiledFilePath, const De
 
 
 	ByteSpanReader aReader(aUncompressedBuffer.get(), aUncompressedSize);
-	uint32_t aCashHash;
+	uint32_t aCashHash = 0;
 	aReader.Read(aCashHash);  // read the stored CRC hash
 	if (aCashHash != aDefHash) {
 		PvzpLogLn("Compiled file schema wrong: {}", theCompiledFilePath);

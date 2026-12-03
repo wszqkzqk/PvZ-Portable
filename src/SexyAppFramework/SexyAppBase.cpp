@@ -94,8 +94,6 @@ static bool gScreenSaverActive = false;
 #define SPI_GETSCREENSAVERRUNNING 114
 #endif
 
-static GLImage* gFPSImage = nullptr;
-
 static SDL_SystemCursor CursorNumToSystemCursor(int theCursorNum)
 {
 	switch (theCursorNum)
@@ -292,8 +290,6 @@ SexyAppBase::SexyAppBase()
 	mAutoMuteCount = 0;
 	mDemoMute = false;
 	mMuteOnLostFocus = false;
-	mShowFPS = false;
-	mShowFPSMode = FPS_ShowFPS;
 	mDrawTime = 0;
 	mScreenBltTime = 0;
 	mAlphaDisabled = false;
@@ -392,9 +388,6 @@ SexyAppBase::~SexyAppBase()
 	}
 	mDialogMap.clear();
 	mDialogList.clear();
-
-	delete gFPSImage;
-	gFPSImage = nullptr;
 
 	SharedImageMap::iterator aSharedImageItr = mSharedImageMap.begin();
 	while (aSharedImageItr != mSharedImageMap.end())
@@ -1672,49 +1665,6 @@ void SexyAppBase::Redraw(Rect* theClipRect)
 	mGLInterface->Redraw(theClipRect);
 }
 
-// FPS stuff
-static PerfTimer gFPSTimer;
-static int gFrameCount;
-static int gFPSDisplay;
-static bool gForceDisplay = false;
-static void CalculateFPS()
-{
-	gFrameCount++;
-
-	if (gFPSTimer.GetDuration() >= 1000 || gForceDisplay)
-	{
-		gFPSTimer.Stop();
-		if (!gForceDisplay)
-			gFPSDisplay = static_cast<int>(gFrameCount * 1000 / gFPSTimer.GetDuration() + 0.5f);
-		else
-		{
-			gForceDisplay = false;
-			gFPSDisplay = 0;
-		}
-
-		gFPSTimer.Start();
-		gFrameCount = 0;
-	}
-}
-
-// FPS stuff to draw mouse coords
-static void FPSDrawCoords([[maybe_unused]] int theX, [[maybe_unused]] int theY)
-{
-	// FPS coordinate drawing not implemented
-}
-
-// Demo TimeLeft stuff
-static GLImage* gDemoTimeLeftImage = nullptr;
-static void CalculateDemoTimeLeft()
-{
-	// Demo time left calculation not implemented
-}
-
-static void UpdateScreenSaverInfo([[maybe_unused]] uint32_t theTick)
-{
-	// Screen saver info not needed
-}
-
 bool SexyAppBase::DrawDirtyStuff()
 {
 	SEXY_AUTO_PERF("SexyAppBase::DrawDirtyStuff");
@@ -1728,30 +1678,7 @@ bool SexyAppBase::DrawDirtyStuff()
 		return false;
 	}
 
-	if (mShowFPS)
-	{
-		switch(mShowFPSMode)
-		{
-			case FPS_ShowFPS: CalculateFPS(); break;
-			case FPS_ShowCoords:
-				if (mWidgetManager!=nullptr)
-					FPSDrawCoords(mWidgetManager->mLastMouseX, mWidgetManager->mLastMouseY);
-				break;
-		}
-
-		if (mPlayingDemoBuffer)
-			CalculateDemoTimeLeft();
-	}
-
 	uint32_t aStartTime = static_cast<uint32_t>(SDL_GetTicks());
-
-	// Update user input and screen saver info
-	static uint32_t aPeriodicTick = 0;
-	if (aStartTime-aPeriodicTick > 1000)
-	{
-		aPeriodicTick = aStartTime;
-		UpdateScreenSaverInfo(aStartTime);
-	}
 
 	if (gScreenSaverActive)
 	{
@@ -1774,15 +1701,6 @@ bool SexyAppBase::DrawDirtyStuff()
 		uint32_t aMidTime = static_cast<uint32_t>(SDL_GetTicks());
 
 		mDrawTime += aMidTime - aStartTime;
-
-		if (mShowFPS)
-		{
-			Graphics g(mGLInterface->GetScreenImage());
-			g.DrawImage(gFPSImage,mWidth-gFPSImage->GetWidth()-10,mHeight-gFPSImage->GetHeight()-10);
-
-			if (mPlayingDemoBuffer)
-				g.DrawImage(gDemoTimeLeftImage,mWidth-gDemoTimeLeftImage->GetWidth()-10,mHeight-gFPSImage->GetHeight()-gDemoTimeLeftImage->GetHeight()-15);
-		}
 
 		uint32_t aPreScreenBltTime = static_cast<uint32_t>(SDL_GetTicks());
 		mLastDrawTick = aPreScreenBltTime;
@@ -2789,7 +2707,7 @@ bool SexyAppBase::UpdateAppStep(bool* updated)
 	if (mUpdateAppState == UPDATESTATE_MESSAGES)
 	{
 		ProcessDemo();
-		if (!ProcessDeferredMessages(true))
+		if (!ProcessDeferredMessages())
 		{
 			mUpdateAppState = UPDATESTATE_PROCESS_1;
 		}
@@ -2841,11 +2759,11 @@ bool SexyAppBase::UpdateApp()
 	}
 }
 
-int SexyAppBase::InitGLInterface()
+bool SexyAppBase::InitGLInterface()
 {
 	PreGLInterfaceInitHook();
 	DeleteNativeImageData();
-	int aResult = mGLInterface->Init(mIsPhysWindowed);
+	const bool aResult = mGLInterface->Init();
 	DemoSyncRefreshRate();
 	if (aResult)
 	{

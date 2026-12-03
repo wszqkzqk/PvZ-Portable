@@ -1155,8 +1155,7 @@ ImageFont::ImageFont(Image* theFontImage)
 	mFontData->mFontLayerList.push_back(FontLayer(mFontData));
 	FontLayer* aFontLayer = &mFontData->mFontLayerList.back();
 
-	// Weird stray .first
-	(void)mFontData->mFontLayerMap.insert(FontLayerMap::value_type("", aFontLayer)).first;
+	mFontData->mFontLayerMap.emplace("", aFontLayer);
 
 	aFontLayer->mImage = (MemoryImage*)theFontImage;
 	aFontLayer->mDefaultHeight = aFontLayer->mImage->GetHeight();

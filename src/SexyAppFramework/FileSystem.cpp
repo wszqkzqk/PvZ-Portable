@@ -50,7 +50,7 @@ static constexpr bool IsAsciiAlphaNum(char c) noexcept
 }
 #endif
 
-static size_t SwitchMountLen(std::string_view thePath) noexcept
+static size_t SwitchMountLen([[maybe_unused]] std::string_view thePath) noexcept
 {
 #if defined(__SWITCH__)
 	const size_t aColonPos = thePath.find(':');
@@ -69,7 +69,6 @@ static size_t SwitchMountLen(std::string_view thePath) noexcept
 
 	return aColonPos + 2;
 #else
-	(void)thePath;
 	return 0;
 #endif
 }
