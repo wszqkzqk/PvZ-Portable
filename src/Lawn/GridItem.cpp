@@ -34,6 +34,7 @@
 #include "../PvzpLib/PvzpParticle.h"
 #include "widget/WidgetManager.h"
 #include <algorithm>
+#include "graphics/Graphics.h"
 
 using namespace Sexy;
 

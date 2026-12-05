@@ -22,6 +22,8 @@
 #include "PvzpFoley.h"
 #include "PvzpDebug.h"
 #include "PvzpCommon.h"
+#include "../Resources.h"
+#include "sound/SoundInstance.h"
 #include "sound/SoundManager.h"
 
 int gFoleyParamArraySize;

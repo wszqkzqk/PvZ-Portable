@@ -38,6 +38,7 @@
 #include <format>
 #include <memory>
 #include <iterator>
+#include "../../PvzpLib/PvzpLog.h"
 
 static constexpr float CREDIT_SCREEN_ANIM_RATE = 0.3f;
 

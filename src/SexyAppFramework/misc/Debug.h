@@ -25,7 +25,6 @@
 #ifndef PVZP_SEXYAPPFRAMEWORK_MISC_DEBUG_H
 #define PVZP_SEXYAPPFRAMEWORK_MISC_DEBUG_H
 
-#include "Common.h"
 #include <cassert>
 
 extern bool gInAssert;

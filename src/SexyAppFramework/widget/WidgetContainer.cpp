@@ -28,6 +28,7 @@
 #include "Widget.h"
 #include "misc/Debug.h"
 #include <algorithm>
+#include "graphics/Graphics.h"
 
 using namespace Sexy;
 

@@ -25,6 +25,7 @@
 #include "../../LawnApp.h"
 #include "paklib/PakInterface.h"
 #include "../../PvzpLib/PvzpDebug.h"
+#include "../../PvzpLib/PvzpLog.h"
 #include "../../PvzpLib/PvzpCommon.h"
 #include "sound/MusicInterface.h"
 

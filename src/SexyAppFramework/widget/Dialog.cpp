@@ -32,6 +32,8 @@
 #include <emscripten.h>
 #endif
 #include "graphics/Font.h"
+#include "graphics/Graphics.h"
+#include "graphics/Image.h"
 
 using namespace Sexy;
 

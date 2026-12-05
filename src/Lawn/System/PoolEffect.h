@@ -24,7 +24,6 @@
 
 #include <memory>
 #include <vector>
-#include "../../ConstEnums.h"
 
 namespace Sexy
 {
@@ -42,6 +41,9 @@ public:
 	unsigned int		mPoolCounter;
 
 public:
+	PoolEffect();
+	~PoolEffect();
+
 	void				PoolEffectInitialize();
 	void				PoolEffectDraw(Sexy::Graphics* g, bool theIsNight);
 	void				UpdateWaterEffect();

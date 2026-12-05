@@ -29,6 +29,9 @@
 #include "graphics/Graphics.h"
 #include "graphics/GLInterface.h"
 
+PoolEffect::PoolEffect() = default;
+PoolEffect::~PoolEffect() = default;
+
 constexpr const int CAUSTIC_IMAGE_WIDTH = 128;
 constexpr const int CAUSTIC_IMAGE_HEIGHT = 64;
 

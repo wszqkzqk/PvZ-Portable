@@ -25,6 +25,8 @@
 #include <cstdint>
 #include "GameObject.h"
 #include "System/PlayerInfo.h"
+#include "../ConstEnums.h"
+#include "graphics/Color.h"
 
 class HitResult;
 namespace Sexy

@@ -28,6 +28,7 @@
 #include "WidgetManager.h"
 #include "ButtonListener.h"
 #include "SexyAppBase.h"
+#include "graphics/Graphics.h"
 
 using namespace Sexy;
 

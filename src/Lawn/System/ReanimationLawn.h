@@ -54,6 +54,7 @@ public:
 	LawnApp*                mApp;
 
 public:
+	ReanimatorCache();
 	~ReanimatorCache();
 
 	void                    ReanimatorCacheInitialize();

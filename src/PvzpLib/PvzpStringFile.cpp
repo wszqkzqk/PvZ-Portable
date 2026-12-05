@@ -23,6 +23,7 @@
 #include <cstring>
 #include <algorithm>
 #include "PvzpDebug.h"
+#include "PvzpLog.h"
 #include "PvzpCommon.h"
 #include "PvzpStringFile.h"
 #include "paklib/PakInterface.h"

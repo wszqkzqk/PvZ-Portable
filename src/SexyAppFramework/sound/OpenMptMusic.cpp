@@ -21,6 +21,7 @@
 
 #include "OpenMptMusic.h"
 #include "Common.h"
+#include "misc/Log.h"
 #include <algorithm>
 
 using namespace Sexy;
