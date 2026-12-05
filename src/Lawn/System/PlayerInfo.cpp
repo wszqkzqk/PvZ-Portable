@@ -26,6 +26,7 @@
 #include <algorithm>
 #include "PlayerInfo.h"
 #include "../LawnCommon.h"
+#include "../../PvzpLib/PvzpLog.h"
 #include "../Widget/ChallengeScreen.h"
 #include "../../PvzpLib/PvzpDebug.h"
 #include "../../PvzpLib/PvzpCommon.h"

@@ -25,6 +25,13 @@
 #include <cstdint>
 #include <string>
 #include "GameObject.h"
+#include "../ConstEnums.h"
+#include "misc/Rect.h"
+
+namespace Sexy
+{
+class Image;
+}
 
 constexpr const int MAX_MAGNET_ITEMS = 5;
 

@@ -25,11 +25,17 @@
 #include <cstdint>
 #include <memory>
 
-#include "DataArray.h"
-#include "../ConstEnums.h"
 #include "graphics/SWTri.h"
-#include "graphics/Graphics.h"
+#include "graphics/TriVertex.h"
+#include "misc/Rect.h"
 using namespace Sexy;
+
+namespace Sexy
+{
+class Graphics;
+class Image;
+class SexyMatrix3;
+}
 
 constexpr const int MAX_TRIANGLES = 256;
 

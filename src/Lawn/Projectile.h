@@ -24,6 +24,7 @@
 
 #include <cstdint>
 #include "../ConstEnums.h"
+#include "misc/Rect.h"
 #include "GameObject.h"
 
 class Plant;

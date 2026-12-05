@@ -24,6 +24,8 @@
 
 #include "SWTri.h"
 #include "misc/Debug.h"
+#include "graphics/Color.h"
+#include "graphics/MemoryImage.h"
 
 using namespace Sexy;
 

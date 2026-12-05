@@ -28,17 +28,18 @@
 #include "../ConstEnums.h"  // PvzpCurves, DrawStringJustification
 #include "../GameConstants.h"
 #include "../SexyAppFramework/Common.h"
+#include "graphics/Color.h"
 #include "PvzpDebug.h"
 #include "misc/ResourceManager.h"
 
 struct PvzpAllocator;
 namespace Sexy
 {
-	class Graphics;
-	class SexyMatrix;
-	class SexyMatrix3;
-	class SexyVector2;
-	class MemoryImage;
+class Graphics;
+class SexyMatrix;
+class SexyMatrix3;
+class SexyVector2;
+class MemoryImage;
 };
 //using namespace std;
 using namespace Sexy;

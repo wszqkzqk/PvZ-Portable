@@ -25,7 +25,7 @@
 #ifndef PVZP_SEXYAPPFRAMEWORK_MISC_KEYCODES_H
 #define PVZP_SEXYAPPFRAMEWORK_MISC_KEYCODES_H
 
-#include "Common.h"
+#include <string>
 
 namespace Sexy
 {

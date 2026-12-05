@@ -27,6 +27,7 @@
 #include "../Resources.h"
 #include "../PvzpLib/Reanimator.h"
 #include "widget/WidgetManager.h"
+#include "graphics/Graphics.h"
 
 CursorObject::CursorObject()
 {

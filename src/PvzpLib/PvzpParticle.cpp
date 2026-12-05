@@ -20,6 +20,7 @@
  */
 
 #include "PvzpDebug.h"
+#include "PvzpLog.h"
 #include "Definition.h"
 #include "PvzpParticle.h"
 #include "EffectSystem.h"

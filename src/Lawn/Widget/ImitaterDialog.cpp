@@ -29,6 +29,7 @@
 #include "../ToolTipWidget.h"
 #include "../../GameConstants.h"
 #include "widget/WidgetManager.h"
+#include "graphics/Graphics.h"
 
 constexpr const int IMITATER_DIALOG_WIDTH = 500;
 constexpr const int IMITATER_DIALOG_HEIGHT = 600;

@@ -23,8 +23,12 @@
 #define PVZP_PVZPLIB_PVZPFOLEY_H
 
 #include <cstdint>
-#include "../Resources.h"
-#include "sound/SDLSoundInstance.h"
+
+namespace Sexy
+{
+class SoundInstance;
+}
+
 using namespace Sexy;
 
 constexpr const int MAX_FOLEY_TYPES = 110;

@@ -26,6 +26,7 @@
 
 #include "RegEmu.h"
 #include "Common.h"
+#include "misc/Log.h"
 #include "FileSystem.h"
 
 #include <map>

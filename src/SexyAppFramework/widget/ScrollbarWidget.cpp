@@ -27,6 +27,7 @@
 #include "WidgetManager.h"
 #include "ScrollListener.h"
 #include "ScrollbuttonWidget.h"
+#include "graphics/Graphics.h"
 
 using namespace Sexy;
 

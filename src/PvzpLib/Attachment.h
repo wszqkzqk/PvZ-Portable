@@ -25,11 +25,13 @@
 #include <cstdint>
 #include "../ConstEnums.h"
 #include "DataArray.h"
+#include "graphics/Color.h"
 #include "misc/SexyMatrix.h"
 
 namespace Sexy
 {
-	class Graphics;
+class Graphics;
+class SexyVector2;
 }
 using namespace Sexy;
 

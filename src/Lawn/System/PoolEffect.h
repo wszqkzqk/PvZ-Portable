@@ -24,12 +24,11 @@
 
 #include <memory>
 #include <vector>
-#include "../../ConstEnums.h"
+#include "graphics/MemoryImage.h"
 
 namespace Sexy
 {
-	class MemoryImage;
-	class Graphics;
+class Graphics;
 };
 
 class LawnApp;

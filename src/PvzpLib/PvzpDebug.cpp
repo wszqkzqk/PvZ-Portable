@@ -27,6 +27,7 @@
 #endif
 
 #include "PvzpDebug.h"
+#include "misc/Log.h"
 #include "PvzpCommon.h"
 #include "misc/Debug.h"
 #include "../SexyAppFramework/Common.h"

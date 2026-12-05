@@ -28,14 +28,18 @@
 #include "Common.h"
 #include "graphics/Color.h"
 #include "Insets.h"
-#include "graphics/Graphics.h"
 #include "misc/KeyCodes.h"
+#include "misc/Point.h"
+#include "misc/Rect.h"
 #include "WidgetContainer.h"
 
 namespace Sexy
 {
 
 class WidgetManager;
+class Graphics;
+class Image;
+class _Font;
 
 class Widget : public WidgetContainer
 {
