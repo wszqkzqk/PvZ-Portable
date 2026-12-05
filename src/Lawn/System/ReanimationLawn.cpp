@@ -28,6 +28,7 @@
 #include "../../PvzpLib/PvzpDebug.h"
 #include "graphics/Color.h"
 #include "../../PvzpLib/Reanimator.h"
+#include "graphics/Graphics.h"
 #include "graphics/MemoryImage.h"
 
 void ReanimatorCache::UpdateReanimationForVariation(Reanimation* theReanim, DrawVariation theDrawVariation)
@@ -333,6 +334,8 @@ std::unique_ptr<MemoryImage> ReanimatorCache::MakeCachedZombieFrame(ZombieType t
 	}
 	return aMemoryImage;
 }
+
+ReanimatorCache::ReanimatorCache() = default;
 
 ReanimatorCache::~ReanimatorCache()
 {

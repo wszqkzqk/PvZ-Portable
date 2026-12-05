@@ -23,6 +23,7 @@
  */
 
 #include "Common.h"
+#include "misc/Log.h"
 #include "FileSystem.h"
 #include "misc/MTRand.h"
 #include <algorithm>

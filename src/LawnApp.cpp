@@ -27,6 +27,8 @@
 #include "FileSystem.h"
 #include "Resources.h"
 #include "Lawn/LawnCommon.h"
+#include "misc/Log.h"
+#include "PvzpLib/PvzpLog.h"
 #include "Lawn/Board.h"
 #include "Lawn/Plant.h"
 #include "Lawn/Zombie.h"

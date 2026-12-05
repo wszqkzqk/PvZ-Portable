@@ -26,7 +26,7 @@
 #include <memory>
 #include <new>
 #include "PvzpDebug.h"
-#include "PvzpCommon.h"
+#include "PvzpLog.h"
 
 enum
 {

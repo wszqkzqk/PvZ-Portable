@@ -24,8 +24,11 @@
 
 #include <cstdint>
 #include <memory>
+#include "../ConstEnums.h"
 #include "DataArray.h"
 #include "FilterEffect.h"
+#include "graphics/Color.h"
+#include "misc/Rect.h"
 #include "misc/SexyMatrix.h"
 //using namespace std;
 using namespace Sexy;

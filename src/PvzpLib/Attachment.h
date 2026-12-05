@@ -25,6 +25,7 @@
 #include <cstdint>
 #include "../ConstEnums.h"
 #include "DataArray.h"
+#include "graphics/Color.h"
 #include "misc/SexyMatrix.h"
 
 namespace Sexy

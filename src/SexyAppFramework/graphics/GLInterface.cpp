@@ -34,6 +34,7 @@
 #include <mutex>
 #include <vector>
 #include <memory>
+#include "misc/Log.h"
 
 constexpr const int MAX_VERTICES = 16384;
 

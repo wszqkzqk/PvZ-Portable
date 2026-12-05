@@ -60,6 +60,7 @@
 #include "widget/WidgetManager.h"
 #include "widget/Widget.h"
 #include "misc/Debug.h"
+#include "misc/Log.h"
 #include "misc/KeyCodes.h"
 #include "graphics/GLInterface.h"
 #include "graphics/GLImage.h"
@@ -80,6 +81,7 @@
 #include "sound/DummyMusicInterface.h"
 #include "misc/memmgr.h"
 #include "misc/RegEmu.h"
+#include "graphics/Graphics.h"
 
 using namespace Sexy;
 

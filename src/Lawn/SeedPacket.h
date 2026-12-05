@@ -25,6 +25,7 @@
 #include <cstdint>
 #include "GameObject.h"
 #include "../GameConstants.h"
+#include "../ConstEnums.h"
 
 class HitResult;
 class SeedPacket : public GameObject

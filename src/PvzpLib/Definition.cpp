@@ -33,6 +33,7 @@
 #include <span>
 #include <format>
 #include "PvzpDebug.h"
+#include "PvzpLog.h"
 #include "Definition.h"
 #include "zlib.h"
 #include "FileSystem.h"
@@ -41,6 +42,7 @@
 #include "misc/XMLParser.h"
 #include "../Resources.h"
 #include "Common.h"
+#include "Reanimator.h"
 
 constinit const DefSymbol gTrailFlagDefSymbols[] = {
 	{ .mSymbolValue = 0, .mSymbolName = "Loops" },                 { .mSymbolValue = -1, .mSymbolName = nullptr }
@@ -739,6 +741,13 @@ void DefinitionFillWithDefaults(const DefMap* theDefMap, void* theDefinition)
 			*(const char**)((uintptr_t)theDefinition + aField->mFieldOffset) = "";
 }
 
+void DefinitionXmlError(XMLParser* theXmlParser, std::string_view theMessage)
+{
+	int aLine = theXmlParser->GetCurrentLineNum();
+	std::string aFileName = theXmlParser->GetFileName();
+	PvzpLogLn("{}({}): XML Definition Error: {}", aFileName, aLine, theMessage);
+}
+
 bool DefinitionReadXMLString(XMLParser* theXmlParser, std::string& theValue)
 {
 	XMLElement aXMLElement;
@@ -793,7 +802,7 @@ bool DefinitionReadIntField(XMLParser* theXmlParser, int* theValue)
 	if (sscanf(aStringValue.c_str(), "%d", theValue) == 1)
 		return true;
 
-	DefinitionXmlError(theXmlParser, "Can't parse int value '{}'", aStringValue);
+	DefinitionXmlError(theXmlParser, std::format("Can't parse int value '{}'", aStringValue));
 	return false;
 }
 
@@ -806,7 +815,7 @@ bool DefinitionReadFloatField(XMLParser* theXmlParser, float* theValue)
 	if (sscanf(aStringValue.c_str(), "%f", theValue) == 1)
 		return true;
 
-	DefinitionXmlError(theXmlParser, "Can't parse float value '{}'", aStringValue);
+	DefinitionXmlError(theXmlParser, std::format("Can't parse float value '{}'", aStringValue));
 	return false;
 }
 
@@ -838,7 +847,7 @@ bool DefinitionReadEnumField(XMLParser* theXmlParser, int* theValue, const DefSy
 	if (DefSymbolValueFromString(theSymbolMap, aStringValue.c_str(), theValue))
 		return true;
 
-	DefinitionXmlError(theXmlParser, "Can't parse enum value '{}'", aStringValue);
+	DefinitionXmlError(theXmlParser, std::format("Can't parse enum value '{}'", aStringValue));
 	return false;
 }
 
@@ -851,7 +860,7 @@ bool DefinitionReadVector2Field(XMLParser* theXmlParser, SexyVector2* theValue)
 	if (sscanf(aStringValue.c_str(), "%f %f", &theValue->x, &theValue->y) == 2)
 		return true;
 
-	DefinitionXmlError(theXmlParser, "Can't parse vector2 value '{}'", aStringValue);
+	DefinitionXmlError(theXmlParser, std::format("Can't parse vector2 value '{}'", aStringValue));
 	return false;
 }
 
@@ -1094,7 +1103,7 @@ bool DefinitionReadFlagField(XMLParser* theXmlParser, const std::string& theElem
 	float aFlag; // This was obviously a bug, the casting is wrong, although amusingly it just woks since it's just a bit
 	if (sscanf(aStringValue.c_str(), "%f", &aFlag) != 1)
 	{
-		DefinitionXmlError(theXmlParser, "Can't parse int value '{}'", aStringValue);
+		DefinitionXmlError(theXmlParser, std::format("Can't parse int value '{}'", aStringValue));
 		return false;
 	}
 
@@ -1209,11 +1218,11 @@ bool DefinitionReadField(XMLParser* theXmlParser, const DefMap* theDefMap, void*
 			if (aSuccess)
 				return true;
 
-			DefinitionXmlError(theXmlParser, "Failed to read '{}' field", aXMLElement.mValue);
+			DefinitionXmlError(theXmlParser, std::format("Failed to read '{}' field", aXMLElement.mValue));
 			return false;
 		}
 	}
-	DefinitionXmlError(theXmlParser, "Ignoring unknown element '{}'", aXMLElement.mValue);
+	DefinitionXmlError(theXmlParser, std::format("Ignoring unknown element '{}'", aXMLElement.mValue));
 	return false;
 }
 

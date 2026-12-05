@@ -26,6 +26,7 @@
 #include "graphics/Font.h"
 #include "WidgetManager.h"
 #include "SexyAppBase.h"
+#include "graphics/Graphics.h"
 
 using namespace Sexy;
 

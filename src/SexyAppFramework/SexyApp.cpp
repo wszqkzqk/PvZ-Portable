@@ -30,6 +30,7 @@
 #include <cstdio>
 #include <format>
 #include <string_view>
+#include "misc/Log.h"
 
 using namespace Sexy;
 

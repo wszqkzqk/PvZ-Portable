@@ -25,14 +25,13 @@
 #ifndef PVZP_SEXYAPPFRAMEWORK_GRAPHICS_SWTRI_H
 #define PVZP_SEXYAPPFRAMEWORK_GRAPHICS_SWTRI_H
 #include <cstdint>
-
-#include "Color.h"
-#include "MemoryImage.h"
 #include "misc/Rect.h"
-#include "misc/SexyMatrix.h"
 
 namespace Sexy
 {
+
+class Color;
+class MemoryImage;
 
 class SWHelper
 {

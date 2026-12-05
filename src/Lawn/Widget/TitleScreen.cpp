@@ -27,6 +27,7 @@
 #include "../../LawnApp.h"
 #include "../../Resources.h"
 #include "../../PvzpLib/PvzpCommon.h"
+#include "../../PvzpLib/PvzpLog.h"
 #include "misc/SexyMatrix.h"
 #include "../../PvzpLib/PvzpStringFile.h"
 #include "../../PvzpLib/EffectSystem.h"

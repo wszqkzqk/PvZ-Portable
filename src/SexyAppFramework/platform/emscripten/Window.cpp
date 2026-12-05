@@ -30,6 +30,7 @@
 #include "graphics/GLInterface.h"
 #include "graphics/GLImage.h"
 #include "widget/WidgetManager.h"
+#include "misc/Log.h"
 
 using namespace Sexy;
 

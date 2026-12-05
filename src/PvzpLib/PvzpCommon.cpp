@@ -25,6 +25,7 @@
 #include <memory>
 #include <utility>
 #include "PvzpDebug.h"
+#include "PvzpLog.h"
 #include "PvzpCommon.h"
 #include "../LawnApp.h"
 #include "EffectSystem.h"

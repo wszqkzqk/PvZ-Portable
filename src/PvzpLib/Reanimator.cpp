@@ -20,6 +20,7 @@
  */
 
 #include "PvzpDebug.h"
+#include "PvzpLog.h"
 #include "PvzpCommon.h"
 #include "Definition.h"
 #include "Reanimator.h"
@@ -35,6 +36,7 @@
 #include <algorithm>
 #include <format>
 #include <memory>
+#include "graphics/Graphics.h"
 
 constexpr const int NO_BASE_POSE = -2;
 

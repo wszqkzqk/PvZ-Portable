@@ -30,6 +30,7 @@
 #include "Graphics.h"
 #include "NativeDisplay.h"
 #include "misc/Debug.h"
+#include "misc/Log.h"
 #include "Quantize.h"
 #include "misc/PerfTimer.h"
 #include "SWTri.h"
