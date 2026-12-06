@@ -37,6 +37,7 @@
 #include "../../PvzpLib/PvzpParticle.h"
 #include "widget/Dialog.h"
 #include "widget/WidgetManager.h"
+#include "graphics/Graphics.h"
 
 Rect aBackButtonRect = { 120, 35, 130, 80 };
 

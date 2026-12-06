@@ -30,8 +30,8 @@ using namespace Sexy;
 class ReanimatorDefinition;
 namespace Sexy
 {
-	class Image;
-	class MemoryImage;
+class Image;
+class MemoryImage;
 };
 
 class ReanimAtlasImage

@@ -24,6 +24,7 @@
 
 #include <cstdint>
 #include "GameObject.h"
+#include "../ConstEnums.h"
 
 class CursorObject : public GameObject
 {

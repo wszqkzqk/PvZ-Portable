@@ -22,14 +22,20 @@
 #ifndef PVZP_LAWN_CUTSCENE_H
 #define PVZP_LAWN_CUTSCENE_H
 
-#include "misc/KeyCodes.h"
-#include "Zombie.h"
 #include <memory>
+#include <string>
+#include <vector>
+#include "../ConstEnums.h"
+#include "misc/KeyCodes.h"
 
 using namespace Sexy;
 class LawnApp;
 class Board;
 class ChallengeScreen;
+namespace Sexy
+{
+class Graphics;
+}
 
 class CutScene
 {
@@ -106,9 +112,9 @@ public:
 	void                        LoadUpsellChallengeScreen();
 	void                        LoadUpsellBoardRoof();
 	void                        UpdateUpsell();
-	void                        DrawUpsell(Graphics* g);
+	void                        DrawUpsell(Sexy::Graphics* g);
 	void                        UpdateIntro();
-	void                        DrawIntro(Graphics* g);
+	void                        DrawIntro(Sexy::Graphics* g);
 	bool             ShouldRunUpsellBoard();
 };
 

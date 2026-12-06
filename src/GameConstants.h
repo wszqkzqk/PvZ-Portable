@@ -22,10 +22,11 @@
 #ifndef PVZP_GAMECONSTANTS_H
 #define PVZP_GAMECONSTANTS_H
 
-#include "ConstEnums.h"
 constexpr const double PI = 3.141592653589793;
 
 // Constants
+constexpr const int MAX_GRID_SIZE_X = 9;
+constexpr const int MAX_GRID_SIZE_Y = 6;
 constexpr const int BOARD_WIDTH = 800;
 constexpr const int BOARD_HEIGHT = 600;
 constexpr const int WIDE_BOARD_WIDTH = 800;

@@ -29,7 +29,7 @@
 class LawnApp;
 namespace Sexy
 {
-	class MusicInterface;
+class MusicInterface;
 };
 
 enum MusicTune : int32_t

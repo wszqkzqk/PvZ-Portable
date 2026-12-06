@@ -23,7 +23,6 @@
 #define PVZP_LAWN_LAWNCOMMON_H
 
 #include "../ConstEnums.h"
-#include "graphics/Graphics.h"
 #include "widget/EditWidget.h"
 #include <memory>
 #include <time.h>
@@ -36,10 +35,12 @@ class LawnStoneButton;
 class NewLawnButton;
 namespace Sexy
 {
-	class Dialog;
-	class Checkbox;
-	class DialogButton;
-	class CheckboxListener;
+class Dialog;
+class Checkbox;
+class DialogButton;
+class CheckboxListener;
+class Graphics;
+class Image;
 }
 
 class LawnEditWidget : public EditWidget

@@ -37,7 +37,6 @@
 #include <type_traits>
 #include <bit>
 #include <algorithm>
-#include <format>
 
 #ifdef _MSC_VER
 #include <intrin.h>
@@ -62,23 +61,6 @@ namespace Sexy
 inline constexpr uint32_t SEXY_RAND_MAX = 0x7FFFFFFF;
 
 extern bool			gDebug;
-
-enum class SexyLogPriority { Info, Error };
-
-void				DispatchLogLn(SexyLogPriority thePriority, std::string_view theText);
-void				RegisterLogFileSink(std::string_view thePath);
-
-template<typename... Args>
-void				LogInfoLn(std::format_string<Args...> theFmt, Args&&... theArgs)
-{
-	DispatchLogLn(SexyLogPriority::Info, std::vformat(theFmt.get(), std::make_format_args(theArgs...)));
-}
-
-template<typename... Args>
-void				LogErrorLn(std::format_string<Args...> theFmt, Args&&... theArgs)
-{
-	DispatchLogLn(SexyLogPriority::Error, std::vformat(theFmt.get(), std::make_format_args(theArgs...)));
-}
 
 int					Rand();
 int					Rand(int range);

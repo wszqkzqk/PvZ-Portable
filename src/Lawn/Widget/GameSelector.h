@@ -34,7 +34,7 @@ class ToolTipWidget;
 class ZombatarWidget;
 namespace Sexy
 {
-	class DialogButton;
+class DialogButton;
 }
 
 using namespace Sexy;

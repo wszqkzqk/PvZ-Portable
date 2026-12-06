@@ -44,6 +44,7 @@
 #include <memory>
 #include <type_traits>
 #include <vector>
+#include "../../PvzpLib/PvzpLog.h"
 
 static constexpr const char* FILE_COMPILE_TIME_STRING = "Jul  2 201011:47:03"; // save files are tied to this exact timestamp string
 static constexpr const uint32_t SAVE_FILE_MAGIC_NUMBER = 0xFEEDDEAD;

@@ -40,7 +40,7 @@ enum TitleState
 
 namespace Sexy
 {
-	class HyperlinkWidget;
+class HyperlinkWidget;
 }
 
 class LawnApp;

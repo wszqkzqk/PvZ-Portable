@@ -22,12 +22,13 @@
 #ifndef PVZP_LAWN_SYSTEM_PROFILEMGR_H
 #define PVZP_LAWN_SYSTEM_PROFILEMGR_H
 
+#include <cstdint>
 #include <map>
 #include <string>
 #include "../../SexyAppFramework/Common.h"
+#include "PlayerInfo.h"
 
 class DataSync;
-class PlayerInfo;
 typedef std::pair<std::string, PlayerInfo> ProfilePair;
 typedef std::map<std::string, PlayerInfo, Sexy::StringLessNoCase> ProfileMap;
 

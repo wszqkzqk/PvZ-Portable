@@ -40,6 +40,7 @@
 #include "../PvzpLib/PvzpFoley.h"
 #include "Widget/SeedChooserScreen.h"
 #include "../PvzpLib/PvzpCommon.h"
+#include "../PvzpLib/PvzpLog.h"
 #include "../PvzpLib/Attachment.h"
 #include "../PvzpLib/Reanimator.h"
 #include "../PvzpLib/PvzpParticle.h"

@@ -23,9 +23,11 @@
 #include "Cutscene.h"
 #include "LawnMower.h"
 #include "../LawnApp.h"
+#include "../Resources.h"
 #include "System/ReanimationLawn.h"
 #include "../PvzpLib/PvzpFoley.h"
 #include "../PvzpLib/Reanimator.h"
+#include "graphics/Graphics.h"
 
 void LawnMower::LawnMowerInitialize(int theRow)
 {

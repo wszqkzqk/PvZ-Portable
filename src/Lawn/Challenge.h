@@ -25,9 +25,7 @@
 #include <cstdint>
 #include "../ConstEnums.h"
 #include "../GameConstants.h"
-#include "../PvzpLib/FilterEffect.h"
-#include "graphics/Graphics.h"
-#include "Board.h"
+#include "misc/Rect.h"
 
 constexpr const int BEGHOULED_MAX_GRIDSIZEX = 8;
 constexpr const int BEGHOULED_MAX_GRIDSIZEY = 5;
@@ -44,6 +42,12 @@ class GridItem;
 class SeedPacket;
 class HitResult;
 struct PvzpWeightedGridArray;
+namespace Sexy
+{
+class Graphics;
+}
+
+enum FilterEffect : int32_t;
 
 enum BeghouledUpgrade : int32_t
 {

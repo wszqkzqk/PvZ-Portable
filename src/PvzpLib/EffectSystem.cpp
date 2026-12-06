@@ -30,6 +30,7 @@
 #include "../GameConstants.h"
 #include "graphics/GLImage.h"
 #include "graphics/GLInterface.h"
+#include "graphics/Graphics.h"
 
 EffectSystem* gEffectSystem = nullptr;
 

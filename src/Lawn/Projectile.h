@@ -24,13 +24,14 @@
 
 #include <cstdint>
 #include "../ConstEnums.h"
+#include "misc/Rect.h"
 #include "GameObject.h"
 
 class Plant;
 class Zombie;
 namespace Sexy
 {
-	class Graphics;
+class Graphics;
 };
 using namespace Sexy;
 

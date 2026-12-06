@@ -23,8 +23,7 @@
 #define PVZP_PVZPLIB_PVZPDEBUG_H
 
 #include <format>
-
-#include "../SexyAppFramework/Common.h"
+#include <string_view>
 
 class PvzpHesitationBracket
 {
@@ -50,24 +49,6 @@ void				PvzpErrorMessageBox(std::string_view theMessage, std::string_view theTit
 
 void*				PvzpMalloc(int theSize);
 void				PvzpFree(void* theBlock);
-
-template<typename... Args>
-void				PvzpLogLn(std::format_string<Args...> theFmt, Args&&... theArgs)
-{
-	Sexy::DispatchLogLn(Sexy::SexyLogPriority::Info, std::vformat(theFmt.get(), std::make_format_args(theArgs...)));
-}
-
-template<typename... Args>
-void				PvzpTraceWithoutSpamming(std::format_string<Args...> theFmt, Args&&... theArgs)
-{
-	static uint64_t gLastTraceTime = 0LL;
-	uint64_t aTime = std::time(nullptr);
-	if (aTime <= gLastTraceTime) // at most one trace per second
-		return;
-
-	gLastTraceTime = aTime;
-	Sexy::DispatchLogLn(Sexy::SexyLogPriority::Info, std::vformat(theFmt.get(), std::make_format_args(theArgs...)));
-}
 
 template<typename... Args>
 [[noreturn]] void		PvzpAssertFailed(const char* theCondition, const char* theFile, int theLine, std::format_string<Args...> theMsg, Args&&... theArgs)

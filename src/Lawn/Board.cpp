@@ -25,13 +25,30 @@
 #include <format>
 #include <memory>
 #include <iterator>
+#include "Board.h"
 #include "ZenGarden.h"
-#include "BoardInclude.h"
+#include "Coin.h"
+#include "Plant.h"
+#include "Zombie.h"
+#include "Cutscene.h"
+#include "GridItem.h"
+#include "Challenge.h"
+#include "LawnMower.h"
+#include "SeedPacket.h"
+#include "Projectile.h"
+#include "CursorObject.h"
+#include "ToolTipWidget.h"
+#include "MessageWidget.h"
 #include "LawnCommon.h"
+#include "../PvzpLib/PvzpLog.h"
 #include "FileSystem.h"
+#include "../LawnApp.h"
+#include "../Resources.h"
+#include "../GameConstants.h"
 #include "System/Music.h"
 #include "System/SaveGame.h"
 #include "Widget/LawnDialog.h"
+#include "Widget/GameButton.h"
 #include "System/PlayerInfo.h"
 #include "System/PoolEffect.h"
 #include "System/TypingCheck.h"
@@ -49,14 +66,12 @@
 #include "../PvzpLib/PvzpParticle.h"
 #include "../PvzpLib/EffectSystem.h"
 #include "../PvzpLib/PvzpStringFile.h"
+#include "graphics/Graphics.h"
 #include "graphics/ImageFont.h"
 #include "sound/SoundManager.h"
 #include "widget/ButtonWidget.h"
 #include "widget/WidgetManager.h"
 #include "sound/SoundInstance.h"
-
-//#define SEXY_PERF_ENABLED
-#include "misc/PerfTimer.h"
 #include "Widget/AchievementsScreen.h"
 
 constexpr const int ZOMBIE_COUNTDOWN_FIRST_WAVE = 1800;

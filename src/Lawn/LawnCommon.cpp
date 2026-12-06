@@ -34,6 +34,7 @@
 #include "widget/Dialog.h"
 #include "misc/SexyMatrix.h"
 #include "widget/Checkbox.h"
+#include "graphics/Graphics.h"
 
 static constexpr EditWidgetColorScheme gLawnEditWidgetColors{
 	.mBkg = Color(0, 0, 0, 0),

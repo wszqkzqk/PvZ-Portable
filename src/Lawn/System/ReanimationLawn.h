@@ -26,10 +26,10 @@
 #include "../../PvzpLib/PvzpList.h"
 #include <array>
 #include <memory>
+#include "graphics/MemoryImage.h"
 namespace Sexy
 {
-	class Graphics;
-	class MemoryImage;
+class Graphics;
 };
 using namespace Sexy;
 

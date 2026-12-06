@@ -32,6 +32,8 @@
 #include "graphics/Font.h"
 #include "../PvzpLib/FilterEffect.h"
 #include "misc/SexyMatrix.h"
+#include "../PvzpLib/PvzpCommon.h"
+#include "graphics/Graphics.h"
 
 constexpr const int SLOT_MACHINE_TIME = 400;
 constexpr const int CONVEYOR_SPEED = 4;

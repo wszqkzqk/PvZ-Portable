@@ -29,6 +29,7 @@
 #include "ScrollbarWidget.h"
 #include "ListListener.h"
 #include "SexyAppBase.h"
+#include "graphics/Graphics.h"
 
 using namespace Sexy;
 

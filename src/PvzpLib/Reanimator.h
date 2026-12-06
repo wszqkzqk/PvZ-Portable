@@ -24,8 +24,11 @@
 
 #include <cstdint>
 #include <memory>
+#include "../ConstEnums.h"
 #include "DataArray.h"
 #include "FilterEffect.h"
+#include "graphics/Color.h"
+#include "misc/Rect.h"
 #include "misc/SexyMatrix.h"
 //using namespace std;
 using namespace Sexy;
@@ -40,10 +43,10 @@ class ReanimatorTransform;
 class ReanimatorDefinition;
 namespace Sexy
 {
-	class _Font;
-	class Image;
-	class Graphics;
-	class MemoryImage;
+class _Font;
+class Image;
+class Graphics;
+class MemoryImage;
 };
 
 // Reanimation definitions

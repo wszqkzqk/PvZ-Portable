@@ -31,8 +31,8 @@ class LawnApp;
 class NewLawnButton;
 namespace Sexy
 {
-	class Slider;
-	class Checkbox;
+class Slider;
+class Checkbox;
 }
 
 // Modal Terms-of-Service dialog shown the first time a profile enters Zombatar.

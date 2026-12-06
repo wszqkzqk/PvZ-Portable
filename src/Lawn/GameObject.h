@@ -24,8 +24,10 @@
 
 #include <cstdint>
 
-#include "../ConstEnums.h"
-#include "../SexyAppFramework/graphics/Graphics.h"
+namespace Sexy
+{
+class Graphics;
+}
 
 using namespace Sexy;
 

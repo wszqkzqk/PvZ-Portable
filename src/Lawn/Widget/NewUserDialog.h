@@ -28,7 +28,7 @@
 
 namespace Sexy
 {
-	class EditWidget;
+class EditWidget;
 }
 
 class NewUserDialog : public LawnDialog, public EditListener

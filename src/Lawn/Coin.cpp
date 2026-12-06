@@ -38,6 +38,8 @@
 #include "../PvzpLib/Reanimator.h"
 #include "../PvzpLib/Attachment.h"
 #include "Widget/AchievementsScreen.h"
+#include "../PvzpLib/PvzpCommon.h"
+#include "graphics/Graphics.h"
 
 Coin::Coin()
 {

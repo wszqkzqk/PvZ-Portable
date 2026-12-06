@@ -33,9 +33,9 @@ class LawnStoneButton;
 class ReanimationWidget;
 namespace Sexy
 {
-	class Checkbox;
-	class DialogButton;
-	class CheckboxListener;
+class Checkbox;
+class DialogButton;
+class CheckboxListener;
 }
 
 //using namespace std;

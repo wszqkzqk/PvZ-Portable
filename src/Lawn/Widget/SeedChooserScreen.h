@@ -34,7 +34,7 @@ class GameButton;
 class ToolTipWidget;
 namespace Sexy
 {
-	class MTRand;
+class MTRand;
 }
 
 class ChosenSeed

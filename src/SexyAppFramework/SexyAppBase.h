@@ -45,7 +45,7 @@
 
 namespace ImageLib
 {
-	class Image;
+class Image;
 };
 
 namespace Sexy

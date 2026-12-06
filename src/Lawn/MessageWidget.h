@@ -23,9 +23,8 @@
 #define PVZP_LAWN_MESSAGEWIDGET_H
 
 #include <cstdint>
+#include <string_view>
 #include "../ConstEnums.h"
-#include "../SexyAppFramework/Common.h"
-#include "../LawnApp.h"
 
 constexpr const int MAX_MESSAGE_LENGTH = 128;
 constexpr const int MAX_REANIM_LINES = 5;
@@ -33,8 +32,9 @@ constexpr const int MAX_REANIM_LINES = 5;
 class LawnApp;
 namespace Sexy
 {
-	class _Font;
-	class Graphics;
+class Color;
+class _Font;
+class Graphics;
 }
 
 class MessageWidget
@@ -63,7 +63,7 @@ public:
 	void				ClearReanim();
 	void		ClearLabel();
 	inline bool			IsBeingDisplayed() { return mDuration != 0; }
-	_Font*	GetFont();
+	Sexy::_Font*	GetFont();
 	void				DrawReanimatedText(Sexy::Graphics* g, Sexy::_Font* theFont, const Sexy::Color& theColor, float thePosY);
 	void				LayoutReanimText();
 };

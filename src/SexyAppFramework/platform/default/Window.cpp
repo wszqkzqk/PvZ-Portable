@@ -29,6 +29,7 @@
 #include "graphics/GLImage.h"
 #include "graphics/GLPlatform.h"
 #include "widget/WidgetManager.h"
+#include "misc/Log.h"
 
 using namespace Sexy;
 

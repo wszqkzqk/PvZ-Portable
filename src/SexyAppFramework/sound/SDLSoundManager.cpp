@@ -25,6 +25,7 @@
 #include <memory>
 #include <vector>
 #include <cstdint>
+#include "misc/Log.h"
 
 using namespace Sexy;
 

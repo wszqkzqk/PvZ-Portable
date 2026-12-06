@@ -23,6 +23,7 @@
  */
 
 #include "Common.h"
+#include "Log.h"
 #include "FileSystem.h"
 #include "Debug.h"
 

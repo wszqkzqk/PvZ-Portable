@@ -53,9 +53,9 @@ class TypingCheck;
 
 namespace Sexy
 {
-	class Dialog;
-	class Graphics;
-	class ButtonWidget;
+class Dialog;
+class Graphics;
+class ButtonWidget;
 };
 
 using namespace Sexy;

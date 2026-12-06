@@ -21,6 +21,7 @@
 
 #include "GameObject.h"
 #include "../LawnApp.h"
+#include "graphics/Graphics.h"
 
 GameObject::GameObject()
 {
