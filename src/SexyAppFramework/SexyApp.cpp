@@ -25,8 +25,6 @@
 #include "SexyApp.h"
 
 #include <time.h>
-#include <sys/stat.h>
-#include <fstream>
 #include <cstdio>
 #include <format>
 #include <string_view>

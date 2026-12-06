@@ -29,7 +29,6 @@
 #include "../../PvzpLib/PvzpDebug.h"
 #include "../../PvzpLib/PvzpFoley.h"
 #include "../../PvzpLib/PvzpCommon.h"
-#include "misc/Debug.h"
 #include "../../PvzpLib/PvzpStringFile.h"
 #include "widget/WidgetManager.h"
 #include <SDL3/SDL.h>

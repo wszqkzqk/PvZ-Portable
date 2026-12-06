@@ -29,7 +29,6 @@
 #include "ImageLib.h"
 #include "png.h"
 #include <math.h>
-#include <algorithm>
 #include <array>
 #include <cctype>
 #include <memory>

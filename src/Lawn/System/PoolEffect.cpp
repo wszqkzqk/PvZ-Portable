@@ -25,7 +25,6 @@
 #include "../../Resources.h"
 #include "../../GameConstants.h"
 #include "../../PvzpLib/PvzpDebug.h"
-#include "graphics/GLImage.h"
 #include "graphics/Graphics.h"
 #include "graphics/GLInterface.h"
 

@@ -28,10 +28,6 @@
 
 #include "PvzpDebug.h"
 #include "misc/Log.h"
-#include "PvzpCommon.h"
-#include "misc/Debug.h"
-#include "../SexyAppFramework/Common.h"
-#include "../SexyAppFramework/SexyAppBase.h"
 
 using namespace Sexy;
 
