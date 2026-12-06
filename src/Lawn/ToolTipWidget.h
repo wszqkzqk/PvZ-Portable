@@ -25,7 +25,7 @@
 #include "../SexyAppFramework/Common.h"
 namespace Sexy
 {
-	class Graphics;
+class Graphics;
 }
 
 class ToolTipWidget

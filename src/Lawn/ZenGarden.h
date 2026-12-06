@@ -40,7 +40,7 @@ class HitResult;
 class PottedPlant;
 namespace Sexy
 {
-	class Graphics;
+class Graphics;
 }
 using namespace Sexy;
 

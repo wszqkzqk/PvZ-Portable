@@ -43,10 +43,10 @@ class ReanimatorTransform;
 class ReanimatorDefinition;
 namespace Sexy
 {
-	class _Font;
-	class Image;
-	class Graphics;
-	class MemoryImage;
+class _Font;
+class Image;
+class Graphics;
+class MemoryImage;
 };
 
 // Reanimation definitions

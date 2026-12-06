@@ -32,8 +32,8 @@ class LawnStoneButton;
 class NewLawnButton;
 namespace Sexy
 {
-	class Slider;
-	class Checkbox;
+class Slider;
+class Checkbox;
 };
 
 class NewOptionsDialog : public Sexy::Dialog, public Sexy::SliderListener, public Sexy::CheckboxListener

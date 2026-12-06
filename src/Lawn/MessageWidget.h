@@ -32,9 +32,9 @@ constexpr const int MAX_REANIM_LINES = 5;
 class LawnApp;
 namespace Sexy
 {
-	class Color;
-	class _Font;
-	class Graphics;
+class Color;
+class _Font;
+class Graphics;
 }
 
 class MessageWidget

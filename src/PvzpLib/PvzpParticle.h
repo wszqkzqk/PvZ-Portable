@@ -29,8 +29,8 @@
 #include "misc/SexyVector.h"
 namespace Sexy
 {
-	class Image;
-	class Graphics;
+class Image;
+class Graphics;
 };
 //using namespace std;
 using namespace Sexy;

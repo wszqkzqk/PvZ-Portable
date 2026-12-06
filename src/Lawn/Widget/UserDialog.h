@@ -29,7 +29,7 @@
 
 namespace Sexy
 {
-	class ListWidget;
+class ListWidget;
 };
 
 class UserDialog : public LawnDialog, public ListListener, public EditListener

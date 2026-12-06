@@ -35,12 +35,12 @@ class LawnStoneButton;
 class NewLawnButton;
 namespace Sexy
 {
-	class Dialog;
-	class Checkbox;
-	class DialogButton;
-	class CheckboxListener;
-	class Graphics;
-	class Image;
+class Dialog;
+class Checkbox;
+class DialogButton;
+class CheckboxListener;
+class Graphics;
+class Image;
 }
 
 class LawnEditWidget : public EditWidget

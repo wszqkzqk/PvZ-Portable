@@ -28,8 +28,8 @@
 
 namespace Sexy
 {
-	class Image;
-	class MemoryImage;
+class Image;
+class MemoryImage;
 }
 using namespace Sexy;
 

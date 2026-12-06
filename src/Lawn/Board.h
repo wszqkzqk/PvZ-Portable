@@ -62,11 +62,11 @@ class DataSync;
 class PvzpParticleSystem;
 namespace Sexy
 {
-	class Graphics;
-	class ButtonWidget;
-	class WidgetManager;
-	class Image;
-	class MTRand;
+class Graphics;
+class ButtonWidget;
+class WidgetManager;
+class Image;
+class MTRand;
 }
 
 class HitResult

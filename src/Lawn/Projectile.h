@@ -31,7 +31,7 @@ class Plant;
 class Zombie;
 namespace Sexy
 {
-	class Graphics;
+class Graphics;
 };
 using namespace Sexy;
 
