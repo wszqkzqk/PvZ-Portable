@@ -7377,7 +7377,7 @@ void Zombie::BobsledBurn()
 	aLeaderZombie->ApplyBurn();
 	for (int i = 0; i < NUM_BOBSLED_FOLLOWERS; i++)
 	{
-		mBoard->ZombieGet(aLeaderZombie->mFollowerZombieID[i])->DieNoLoot();
+		mBoard->ZombieGet(aLeaderZombie->mFollowerZombieID[i])->ApplyBurn();
 	}
 }
 
