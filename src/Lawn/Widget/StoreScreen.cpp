@@ -38,7 +38,6 @@
 #include "../../PvzpLib/PvzpFoley.h"
 #include "../../PvzpLib/PvzpCommon.h"
 #include "../../PvzpLib/Reanimator.h"
-#include "misc/Debug.h"
 #include "../../PvzpLib/PvzpStringFile.h"
 #include "graphics/ImageFont.h"
 #include "widget/WidgetManager.h"

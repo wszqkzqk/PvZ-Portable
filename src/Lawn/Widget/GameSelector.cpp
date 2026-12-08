@@ -32,7 +32,6 @@
 #include "../../Resources.h"
 #include "../System/Music.h"
 #include "../ToolTipWidget.h"
-#include "../System/SaveGame.h"
 #include "../../GameConstants.h"
 #include "../System/PlayerInfo.h"
 #include "../System/ProfileMgr.h"

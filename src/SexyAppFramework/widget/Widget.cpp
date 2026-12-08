@@ -28,7 +28,6 @@
 #include "graphics/Font.h"
 #include "graphics/Image.h"
 #include "SexyAppBase.h"
-#include "misc/Debug.h"
 #include "misc/ResourceManager.h"
 #include <memory>
 

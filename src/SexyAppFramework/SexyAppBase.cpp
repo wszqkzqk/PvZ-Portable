@@ -33,7 +33,6 @@
 #include <math.h>
 #include <vector>
 #include <algorithm>
-#include <cinttypes>
 #include <cstdlib>
 #include <cstring>
 #include <chrono>
@@ -79,7 +78,6 @@
 #include "misc/Debug.h"
 #include "paklib/PakInterface.h"
 #include "sound/DummyMusicInterface.h"
-#include "misc/memmgr.h"
 #include "misc/RegEmu.h"
 #include "graphics/Graphics.h"
 

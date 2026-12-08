@@ -24,7 +24,6 @@
 #include "PvzpList.h"
 #include "PvzpDebug.h"
 #include "PvzpCommon.h"
-#include "misc/Debug.h"
 
 void PvzpAllocator::Initialize(int theGrowCount, int theItemSize)
 {

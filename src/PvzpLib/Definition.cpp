@@ -26,7 +26,6 @@
 #include <climits>
 #include <cstddef>
 #include <cstring>
-#include <sys/stat.h>
 #include <filesystem>
 #include <fstream>
 #include <memory>

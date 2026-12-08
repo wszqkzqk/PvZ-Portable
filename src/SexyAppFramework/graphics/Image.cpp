@@ -22,7 +22,6 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 #include <memory>
-#include <cstdint>
 
 #include "Image.h"
 #include "Graphics.h"

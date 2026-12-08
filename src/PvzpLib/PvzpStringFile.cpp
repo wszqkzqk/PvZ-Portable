@@ -26,7 +26,6 @@
 #include "PvzpLog.h"
 #include "PvzpCommon.h"
 #include "PvzpStringFile.h"
-#include "paklib/PakInterface.h"
 #include "graphics/Font.h"
 
 int gPvzpStringFormatCount;
