@@ -833,9 +833,67 @@ jobs:
       with:
         path: pages/
 
+  build-symbian:
+    name: Build for Symbian (Nokia Belle FP2)
+    runs-on: ubuntu-24.04
+    env:
+      # The SDL3 backend is built from this symbian-platform source commit,
+      # against the native SDK release. The commit only adds SDL3 backend
+      # source changes after the release.
+      SYMBIAN_PLATFORM_REPO: yeatse/symbian-platform
+      SYMBIAN_PLATFORM_COMMIT: 835794e90a8544da20dcd6effd6a2e997029fc95
+      SYMBIAN_SDK_RELEASE: v0.3.2
+      CFLAGS: ""
+      CXXFLAGS: ""
+      LDFLAGS: ""
+    steps:
+    - uses: actions/checkout@v6
+
+    - name: Checkout symbian-platform
+      uses: actions/checkout@v6
+      with:
+        repository: ${{ env.SYMBIAN_PLATFORM_REPO }}
+        ref: ${{ env.SYMBIAN_PLATFORM_COMMIT }}
+        path: symbian-platform
+
+    - name: Install Build Tools
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y ninja-build
+
+    - name: Download Symbian SDK
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        gh release download "$SYMBIAN_SDK_RELEASE" -R "$SYMBIAN_PLATFORM_REPO" \
+          -p 'symbian-sdk-*-linux-x86_64.tar.gz' -D "$RUNNER_TEMP"
+        mkdir -p "$RUNNER_TEMP/symbian-sdk"
+        tar -xzf "$RUNNER_TEMP"/symbian-sdk-*-linux-x86_64.tar.gz -C "$RUNNER_TEMP/symbian-sdk"
+        echo "SYMBIAN_SDK_PREFIX=$RUNNER_TEMP/symbian-sdk" >> "$GITHUB_ENV"
+
+    - name: Build PvZ-Portable for Symbian
+      run: |
+        cmake -S . -B build-symbian -G Ninja \
+          -DCMAKE_BUILD_TYPE=Release \
+          -DCMAKE_TOOLCHAIN_FILE="$PWD/symbian/sdk.cmake" \
+          -DPVZP_SYMBIAN_PLATFORM_SOURCE_DIR="$PWD/symbian-platform"
+        cmake --build build-symbian
+
+    - name: Package SIS
+      run: |
+        mkdir -p dist
+        python3 symbian/package_sis.py --sdk-dir "$SYMBIAN_SDK_PREFIX" \
+          --build-dir build-symbian --output dist/pvz-portable-symbian-belle.sis
+
+    - name: Upload Artifact
+      uses: actions/upload-artifact@v7
+      with:
+        name: pvz-portable-symbian
+        path: dist/pvz-portable-symbian-belle.sis
+
   deploy-wasm-pages:
     name: Deploy WebAssembly to GitHub Pages
-    needs: ['build-archlinux', 'build-linux-static', 'build-windows-msys2-ucrt64', 'build-windows-msvc-x64', 'build-windows-msvc-x86', 'build-macos', 'build-android', 'build-ios', 'build-wasm']
+    needs: ['build-archlinux', 'build-linux-static', 'build-windows-msys2-ucrt64', 'build-windows-msvc-x64', 'build-windows-msvc-x86', 'build-macos', 'build-android', 'build-ios', 'build-wasm', 'build-symbian']
     # Auto-deploy on release tags; manual runs allowed via workflow_dispatch (main only)
     if: github.ref_type == 'tag' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
@@ -851,7 +909,7 @@ jobs:
 
   release:
     name: Release
-    needs: ['build-archlinux', 'build-linux-static', 'build-windows-msys2-ucrt64', 'build-windows-msvc-x64', 'build-windows-msvc-x86', 'build-macos', 'build-android', 'build-ios', 'build-wasm']
+    needs: ['build-archlinux', 'build-linux-static', 'build-windows-msys2-ucrt64', 'build-windows-msvc-x64', 'build-windows-msvc-x86', 'build-macos', 'build-android', 'build-ios', 'build-wasm', 'build-symbian']
     if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     permissions:
@@ -899,6 +957,9 @@ jobs:
         cd artifacts/pvz-portable-wasm
         zip -r ../../release_files/pvz-portable-wasm.zip .
         cd ../..
+
+        echo "Preparing Symbian file..."
+        mv artifacts/pvz-portable-symbian/pvz-portable-symbian-belle.sis release_files/pvz-portable-symbian-belle.sis
 
         echo "Final files:"
         ls -lh release_files/
