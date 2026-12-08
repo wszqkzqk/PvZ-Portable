@@ -370,16 +370,6 @@ void NewOptionsDialog::ButtonDepress(int theId)
 			LawnDialog* aDialog = (LawnDialog*)mApp->DoDialog(Dialogs::DIALOG_CONFIRM_RESTART, true, aDialogTitle, aDialogMessage, "", Dialog::BUTTONS_YES_NO);
 			aDialog->mLawnYesButton->mLabel = mApp->GetString("RESTART_LABEL", "RESTART");
 			aDialog->mLawnNoButton->mLabel = PvzpStringTranslate("[DIALOG_BUTTON_CANCEL]");
-
-			if (aDialog->WaitForResult(true) == Dialog::ID_YES)
-			{
-				mApp->mMusic->StopAllMusic();
-				mApp->mSoundSystem->CancelPausedFoley();
-				mApp->KillNewOptionsDialog();
-				mApp->mBoardResult = BoardResult::BOARDRESULT_RESTART;
-				mApp->mSawYeti = mApp->mBoard->mKilledYeti;
-				mApp->PreNewGame(mApp->mGameMode, false);
-			}
 		}
 		break;
 	}

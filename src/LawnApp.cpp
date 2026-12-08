@@ -1857,6 +1857,19 @@ void LawnApp::ButtonDepress(int theId)
 			DoBackToMain();
 			return;
 
+		case Dialogs::DIALOG_CONFIRM_RESTART:
+			KillDialog(Dialogs::DIALOG_CONFIRM_RESTART);
+			if (mBoard)
+			{
+				mMusic->StopAllMusic();
+				mSoundSystem->CancelPausedFoley();
+				KillNewOptionsDialog();
+				mBoardResult = BoardResult::BOARDRESULT_RESTART;
+				mSawYeti = mBoard->mKilledYeti;
+				PreNewGame(mGameMode, false);
+			}
+			return;
+
 		case Dialogs::DIALOG_USERDIALOG:
 			FinishUserDialog(true);
 			return;

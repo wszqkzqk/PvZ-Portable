@@ -271,6 +271,11 @@ void Board::DisposeBoard()
 	mApp->mZenGarden->mBoard = nullptr;
 	mApp->CrazyDaveDie();
 	mApp->mEffectSystem->EffectSystemFreeAll();
+
+	// A replacement board may reuse these groups before this widget is destroyed.
+	mApp->mResourceManager->ReleaseTrackedResources(mLoadedResourceNames);
+	if (mCutScene)
+		mApp->mResourceManager->ReleaseTrackedResources(mCutScene->mLoadedResourceNames);
 }
 
 bool Board::AreEnemyZombiesOnScreen()
