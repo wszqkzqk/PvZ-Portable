@@ -54,6 +54,7 @@
 | **iOS / iPadOS** | App Documents directory (via iOS Files app / Finder) | Supported (sideload via unsigned IPA) |
 | **Web (WASM)** | Browser IndexedDB (saves); resources loaded locally at runtime | Fully supported (requires HTTP server) |
 | **Nintendo Switch** | `sdmc:/switch/PvZPortable` | Works on real hardware (Kenji-NX crashes on boot) |
+| **Symbian** | `/pvz/` on the installation drive | Fully supported (requires Nokia Belle FP2) |
 
 ---
 
@@ -128,6 +129,14 @@ Download the unsigned IPA from [Releases](https://github.com/wszqkzqk/PvZ-Portab
    - Saves are stored in browser IndexedDB and can be exported or imported as a ZIP archive using the on-screen controls.
 
 To self-host the WebAssembly build, download the WASM archive from [Releases](https://github.com/wszqkzqk/PvZ-Portable/releases) and serve it over HTTP (for example, `python3 -m http.server`). Opening the `.html` file directly via `file://` will not work due to browser security restrictions.
+
+### Symbian
+
+Download the SIS package from [Releases](https://github.com/wszqkzqk/PvZ-Portable/releases) (or [build it from source](symbian/README.md)). Requires Nokia Belle FP2.
+
+1. **Install the SIS** and note the drive you choose during installation (for example, mass memory `E:`).
+2. **Copy Game Assets:** Copy `main.pak` and the `properties/` folder into a `pvz` folder at the root of that drive, for example `E:\pvz\main.pak` and `E:\pvz\properties\`.
+3. **Optional:** [Convert the music to XM](symbian/README.md#convert-the-music-recommended) on your computer and copy `sounds/mainmusic.xm` into the same folder for a faster startup.
 
 ---
 

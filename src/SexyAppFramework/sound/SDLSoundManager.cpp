@@ -51,7 +51,10 @@ SDLSoundManager::SDLSoundManager()
 	}
 	mInitializedMixer = true;
 
-	SDL_AudioSpec aSpec = { SDL_AUDIO_F32, 2, 44100 };
+#ifndef PVZP_AUDIO_SAMPLE_RATE
+#define PVZP_AUDIO_SAMPLE_RATE 44100 // Lower rates trade fidelity for mixing time on slow devices
+#endif
+	SDL_AudioSpec aSpec = { SDL_AUDIO_F32, 2, PVZP_AUDIO_SAMPLE_RATE };
 	mMixer = MIX_CreateMixerDevice(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &aSpec);
 	if (mMixer == nullptr)
 	{

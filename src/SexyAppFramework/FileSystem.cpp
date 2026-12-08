@@ -288,6 +288,8 @@ bool Sexy::IsPathRooted(std::string_view thePath)
 		return false;
 #ifdef _WIN32
 	return PathFromU8(thePath).has_root_path();
+#elif defined(__SYMBIAN32__)
+	return thePath.front() == '/' || (thePath.size() >= 2 && thePath[1] == ':');
 #else
 	return thePath.front() == '/' || SwitchMountLen(thePath) != 0;
 #endif
@@ -300,7 +302,7 @@ bool Sexy::IsCanonicalRelativePath(std::string_view thePath) noexcept
 	{
 		return false;
 	}
-#ifdef _WIN32
+#if defined(_WIN32) || defined(__SYMBIAN32__)
 	if (thePath.size() >= 2 && thePath[1] == ':')
 		return false;
 #endif
@@ -341,7 +343,7 @@ std::string Sexy::CanonicalizePath(std::string_view thePath)
 		aPos = aMountLen;
 		aRooted = true;
 	}
-#ifdef _WIN32
+#if defined(_WIN32) || defined(__SYMBIAN32__)
 	else if (thePath.size() >= 2 && thePath[1] == ':')
 	{
 		aResult.assign(thePath.substr(0, 2));

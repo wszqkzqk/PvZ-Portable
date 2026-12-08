@@ -56,7 +56,7 @@ MemoryImage* ReanimAtlasMakeBlankMemoryImage(int theWidth, int theHeight)
 	aImage->mHeight = theHeight;
 	aImage->mHasTrans = true;
 	aImage->mHasAlpha = true;
-#ifdef PVZP_LOW_MEMORY
+#if defined(PVZP_LOW_MEMORY) && !defined(__SYMBIAN32__) // Symbian can lose GL textures; generated pixels have no file to reload
 	aImage->mPurgeBits = true;
 #endif
 	memset(aImage->mBits.get(), 0, aBitsCount * 4);

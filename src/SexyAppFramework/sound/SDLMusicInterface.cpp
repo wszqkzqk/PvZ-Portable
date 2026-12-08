@@ -38,6 +38,12 @@ SDLMusicInfo::SDLMusicInfo()
 	mStopOnFade = false;
 }
 
+// Tracker modules play through libopenmpt, which keeps per-channel volume and order jumps.
+static bool IsTrackerModule(std::string_view theExtension)
+{
+	return theExtension == "mo3" || theExtension == "xm";
+}
+
 static void ApplyMusicGain(const SDLMusicInfo& theMusic, float theGlobalVolume)
 {
 	MIX_SetTrackGain(theMusic.mTrack.get(), theMusic.mVolume * theGlobalVolume);
@@ -95,7 +101,7 @@ bool SDLMusicInterface::LoadMusic(int theSongId, const std::string& theFileName)
 	if (aDotPos != std::string::npos)
 		anExt = StringToLower(theFileName.substr(aDotPos + 1));
 
-	if (anExt == "mo3")
+	if (IsTrackerModule(anExt))
 	{
 		std::vector<uint8_t> aData;
 		return ReadMusicFile(theFileName, aData) && LoadMusicFromMemory(theSongId, aData.data(), aData.size(), anExt);
@@ -117,7 +123,7 @@ bool SDLMusicInterface::LoadMusicFromMemory(int theSongId, const void* theData, 
 		return true;
 
 	SDLMusicInfo aMusicInfo;
-	if (StringToLower(std::string(theExtension)) == "mo3")
+	if (IsTrackerModule(StringToLower(std::string(theExtension))))
 	{
 		SDL_AudioSpec aSpec = {};
 		int aSampleRate = 44100;

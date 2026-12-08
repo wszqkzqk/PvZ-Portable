@@ -291,4 +291,6 @@ elseif (IOS)
 		set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/ios/Assets.xcassets"
 			PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
 	endif()
+elseif (SYMBIAN)
+	include(symbian/Target.cmake)
 endif()

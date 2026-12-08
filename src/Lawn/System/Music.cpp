@@ -79,7 +79,17 @@ bool Music::PvzpLoadMusic(MusicFile theMusicFile, std::string_view theFileName)
 	if (aDot != std::string::npos)
 		anExt = StringToLower(aFileName.substr(aDot + 1));
 
-	auto aFile = OpenPakFile(aFileName.c_str(), "rb");
+	PFilePtr aFile;
+	if (anExt == "mo3")
+	{
+		// Prefer an XM converted ahead of time: it loads without decoding the MO3's Vorbis samples.
+		const std::string anXmName = aFileName.substr(0, aDot) + ".xm";
+		aFile = OpenPakFile(anXmName.c_str(), "rb");
+		if (aFile)
+			anExt = "xm";
+	}
+	if (!aFile)
+		aFile = OpenPakFile(aFileName.c_str(), "rb");
 	if (!aFile)
 		return false;
 

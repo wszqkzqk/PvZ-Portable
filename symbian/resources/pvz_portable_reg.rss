@@ -1,0 +1,14 @@
+CHARACTER_SET UTF8
+#include <AppInfo.rh>
+UID2 KUidAppRegistrationResourceFile
+UID3 0xE0005056
+
+RESOURCE APP_REGISTRATION_INFO
+	{
+	app_file = "pvz_portable";
+	localisable_resource_file = "\\resource\\apps\\pvz_portable_loc";
+	hidden = KAppNotHidden;
+	embeddability = KAppNotEmbeddable;
+	newfile = KAppDoesNotSupportNewFile;
+	launch = KAppLaunchInForeground;
+	}

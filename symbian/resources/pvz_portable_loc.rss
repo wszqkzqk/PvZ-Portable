@@ -1,0 +1,13 @@
+CHARACTER_SET UTF8
+#include <AppInfo.rh>
+
+RESOURCE LOCALISABLE_APP_INFO
+	{
+	short_caption = "PvZ";
+	caption_and_icon = CAPTION_AND_ICON_INFO
+		{
+		caption = "Plants vs. Zombies";
+		number_of_icons = 1;
+		icon_file = "\\resource\\apps\\pvz_portable.mif";
+		};
+	}
