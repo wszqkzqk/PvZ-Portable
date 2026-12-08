@@ -7404,16 +7404,16 @@ void Zombie::BungeeDropPlant()
 
 void Zombie::BungeeDie()
 {
+	if (!mBoard)
+		return;
+
 	BungeeDropPlant();
 
-	if (mBoard)  // null check added for safety; DataArrayTryToGet() does not dereference mBoard
+	Plant* aPlant = mBoard->mPlants.DataArrayTryToGet(static_cast<unsigned int>(mTargetPlantID));
+	if (aPlant)
 	{
-		Plant* aPlant = mBoard->mPlants.DataArrayTryToGet(static_cast<unsigned int>(mTargetPlantID));
-		if (aPlant)
-		{
-			mBoard->mPlantsEaten++;
-			aPlant->Die();
-		}
+		mBoard->mPlantsEaten++;
+		aPlant->Die();
 	}
 
 	Zombie* aZombie = mBoard->ZombieTryToGet(mRelatedZombieID);
