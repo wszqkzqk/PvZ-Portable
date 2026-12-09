@@ -19,14 +19,15 @@ latest_release_tag() {
 	git ls-remote --tags "https://github.com/$1.git" 'refs/tags/release-*' \
 		| sed 's|.*refs/tags/release-||' \
 		| grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' \
-		| sort -t. -k1,1n -k2,2n -k3,3n \
+		| sort -V \
 		| tail -1
 }
 
-# Follow upstream main while OHOS support is unreleased; set explicit commits only when reproducing a build or debugging.
+# Follow SDL3 main until its OHOS backend lands in a stable release; provideArkTSObjects() in
+# EntryAbility.ets must match SDL's native argument list. Set SDL3_COMMIT=<sha> to reproduce a build.
 SDL3_COMMIT=${SDL3_COMMIT:-main}
 SDL3_MIXER_TAG=${SDL3_MIXER_TAG:-$(latest_release_tag libsdl-org/SDL_mixer)}
-SDL3_MIXER_TAG=${SDL3_MIXER_TAG:-3.2.4}
+SDL3_MIXER_TAG=${SDL3_MIXER_TAG:-3.2.6}
 OPENMPT_VERSION=${OPENMPT_VERSION:-0.8.4}
 LIBPNG_VERSION=${LIBPNG_VERSION:-1.6.58}
 JPEG_TURBO_VERSION=${JPEG_TURBO_VERSION:-3.1.3}

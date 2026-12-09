@@ -19,8 +19,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef __OHOSBRIDGE_H__
-#define __OHOSBRIDGE_H__
+#ifndef PVZP_SEXYAPPFRAMEWORK_PLATFORM_OHOS_OHOSBRIDGE_H
+#define PVZP_SEXYAPPFRAMEWORK_PLATFORM_OHOS_OHOSBRIDGE_H
 
 // NAPI bridge for functionality not exposed by SDL3's HarmonyOS backend.
 
@@ -28,4 +28,4 @@
 // Returning from SDL_main makes SDL call exit(), which HarmonyOS reports as a crash.
 void PvzpOhosTerminateApp();
 
-#endif // __OHOSBRIDGE_H__
+#endif // PVZP_SEXYAPPFRAMEWORK_PLATFORM_OHOS_OHOSBRIDGE_H
