@@ -283,6 +283,8 @@ public:
 	bool					mHasCustomDemoFile; // an explicit file argument overrides automatic demo file selection
 	uint32_t				mDemoRecordFileLimit;
 	size_t					mDemoPlayIndex; // -playnum: index into the timestamp/name-ordered recording list
+	double					mDemoPlaySpeed; // -playspeed: demo playback speed multiplier; 0 runs uncapped
+	uint32_t				mDemoLastDrawTick = 0;
 	Buffer					mDemoBuffer;
 	int						mLastDemoMouseX;
 	int						mLastDemoMouseY;

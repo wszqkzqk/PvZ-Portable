@@ -85,6 +85,7 @@ using namespace Sexy;
 
 constexpr int DEMO_FILE_ID = 0x42BEEF78;
 constexpr int DEMO_VERSION = 8; // v8: drop unused VSync/video-data, sync/assert, marker, and registry-erase records
+constexpr uint32_t DEMO_DRAW_INTERVAL_MS = 100; // 10 Hz redraw cadence, matching the 10-tick (100 ms) interval at 1x
 
 SexyAppBase* Sexy::gSexyAppBase = nullptr;
 
@@ -333,6 +334,7 @@ SexyAppBase::SexyAppBase()
 	mHasCustomDemoFile = false;
 	mDemoRecordFileLimit = 0;
 	mDemoPlayIndex = 0;
+	mDemoPlaySpeed = 1.0;
 	mPlayingDemoBuffer = false;
 	mManualShutdown = false;
 	mRecordingDemoBuffer = false;
@@ -2035,7 +2037,8 @@ bool SexyAppBase::Process(bool allowSleep)
 	if (mLoadingFailed)
 		Shutdown();
 
-	const double aFrameFTime = mFrameTime / mUpdateMultiplier;
+	const bool aUncappedDemo = mPlayingDemoBuffer && mDemoPlaySpeed == 0.0;
+	const double aFrameFTime = aUncappedDemo ? 0.0 : mFrameTime / mUpdateMultiplier;
 
 	// Make sure we're not paused
 	if ((!mPaused) && (mUpdateMultiplier > 0))
@@ -2054,7 +2057,10 @@ bool SexyAppBase::Process(bool allowSleep)
 
 		if (mUpdateAppState == UPDATESTATE_PROCESS_1)
 		{
-			if ((++mNonDrawCount < static_cast<int>(ceil(10 * mUpdateMultiplier))) || (!mLoaded))
+			const bool aSkipDraw = aUncappedDemo
+				? (aStartTime - mDemoLastDrawTick < DEMO_DRAW_INTERVAL_MS)
+				: (++mNonDrawCount < 10.0 * mUpdateMultiplier || !mLoaded);
+			if (aSkipDraw)
 			{
 				if (mUpdateFTimeAcc >= aFrameFTime)
 				{
@@ -2086,6 +2092,8 @@ bool SexyAppBase::Process(bool allowSleep)
 			mUpdateAppState = UPDATESTATE_PROCESS_DONE;
 
 			mNonDrawCount = 0;
+			if (aUncappedDemo)
+				mDemoLastDrawTick = aStartTime;
 
 			if (mHasPendingDraw)
 			{
@@ -2285,7 +2293,7 @@ void SexyAppBase::Start()
 
 	StartCursorThread();
 
-	if (mAutoStartLoadingThread)
+	if (mAutoStartLoadingThread || mPlayingDemoBuffer)
 		StartLoadingThread();
 
 	uint32_t aStartTime = static_cast<uint32_t>(SDL_GetTicks());
@@ -2536,7 +2544,7 @@ static std::string GetTimestampedDemoFileName(std::string_view theDemoPrefix)
 static bool ParamTakesValue(std::string_view theParamName)
 {
 	static constexpr std::string_view kValueParams[] = {
-		"-play", "-playnum", "-record", "-recnum", "-resdir", "-savedir",
+		"-play", "-playnum", "-playspeed", "-record", "-recnum", "-resdir", "-savedir",
 	};
 	return std::ranges::find(kValueParams, theParamName) != std::end(kValueParams);
 }
@@ -2580,6 +2588,9 @@ void SexyAppBase::DoParseCmdLine()
 	else if (mRecordingDemoBuffer && !mHasCustomDemoFile)
 		mDemoFileName = GetTimestampedDemoFileName(mDemoPrefix);
 
+	if (mPlayingDemoBuffer && mDemoPlaySpeed > 0.0)
+		mUpdateMultiplier = mDemoPlaySpeed;
+
 	mCmdLineParsed = true;
 }
 
@@ -2608,6 +2619,14 @@ void SexyAppBase::HandleCmdLineParam(std::string_view theParamName, std::string_
 		}
 		mPlayingDemoBuffer = true;
 		mRecordingDemoBuffer = false;
+	}
+	else if (theParamName == "-playspeed")
+	{
+		const std::string aValue(theParamValue);
+		char* aEnd = nullptr;
+		const double aSpeed = std::strtod(aValue.c_str(), &aEnd);
+		if (!aValue.empty() && aEnd == aValue.c_str() + aValue.size() && std::isfinite(aSpeed) && aSpeed >= 0.0)
+			mDemoPlaySpeed = aSpeed;
 	}
 	else if (theParamName == "-record" || theParamName == "-recnum")
 	{
