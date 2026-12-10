@@ -78,6 +78,12 @@ if [[ "${1:-}" == "--deps" ]]; then
     fi
 fi
 
+if command -v sha256sum >/dev/null 2>&1; then
+    HASH_CMD=(sha256sum)
+else
+    HASH_CMD=(shasum -a 256)
+fi
+
 emcmake cmake -S "${PROJECT_DIR}" -B "${BUILD_DIR}" -G Ninja \
     -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_FIND_ROOT_PATH="${OPENMPT_PREFIX};${SYSROOT}" \
@@ -93,7 +99,35 @@ emcmake cmake -S "${PROJECT_DIR}" -B "${BUILD_DIR}" -G Ninja \
     -DSDLMIXER_VORBIS_STB=ON \
     -DSDLMIXER_VORBIS_VORBISFILE=OFF
 
+# Force relinking when the custom HTML shell changes.
+SHELL_HASH_FILE="${BUILD_DIR}/.shell-html.sha256"
+CURRENT_SHELL_HASH="$("${HASH_CMD[@]}" "${SCRIPT_DIR}/shell.html" | cut -d' ' -f1)"
+
+if [[ ! -f "${SHELL_HASH_FILE}" ]] || \
+   [[ "$(cat "${SHELL_HASH_FILE}")" != "${CURRENT_SHELL_HASH}" ]]; then
+    touch "${SCRIPT_DIR}/shell.html"
+fi
+
 cmake --build "${BUILD_DIR}" -j"${NPROC}"
+
+printf '%s\n' "${CURRENT_SHELL_HASH}" > "${SHELL_HASH_FILE}"
+
+# Add the PWA shell files beside the generated HTML/JS/WASM output.
+cp "${SCRIPT_DIR}/manifest.webmanifest" "${BUILD_DIR}/manifest.webmanifest"
+cp "${PROJECT_DIR}/icon.png" "${BUILD_DIR}/icon.png"
+
+# Derive a build ID from the app shell, runtime, WebAssembly binary, and
+# service-worker source so every deployed app build triggers an update check.
+BUILD_VERSION="$("${HASH_CMD[@]}" \
+    "${BUILD_DIR}/pvz-portable.html" \
+    "${BUILD_DIR}/pvz-portable.js" \
+    "${BUILD_DIR}/pvz-portable.wasm" \
+    "${BUILD_DIR}/manifest.webmanifest" \
+    "${PROJECT_DIR}/icon.png" \
+    "${SCRIPT_DIR}/service-worker.js" \
+    | "${HASH_CMD[@]}" | cut -c1-16)"
+sed "s/__BUILD_VERSION__/${BUILD_VERSION}/g" \
+    "${SCRIPT_DIR}/service-worker.js" > "${BUILD_DIR}/service-worker.js"
 
 echo ""
 echo "Build complete! Output files:"

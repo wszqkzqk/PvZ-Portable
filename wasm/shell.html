@@ -2,9 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PvZ Portable">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon.png">
 <title>PvZ Portable — Web</title>
-<script src="https://cdn.jsdelivr.net/npm/jszip@3/dist/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3/dist/jszip.min.js" crossorigin="anonymous"></script>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
@@ -192,7 +198,13 @@ canvas#canvas {
         <input type="file" id="file-input" multiple webkitdirectory>
         <input type="file" id="resource-zip-input" accept=".zip,application/zip,application/x-zip-compressed" style="display:none">
     </div>
+    <p id="resource-storage-status" class="note" aria-live="polite">Game resources are stored only in this browser after import.</p>
+    <p id="pwa-status" class="note" aria-live="polite">Offline app files will be cached after the first online visit.</p>
+    <button id="pwa-update-btn" class="resource-action" type="button" style="display:none">
+        <strong>Update and Reload</strong>
+    </button>
     <div id="upload-save-actions">
+        <button id="resource-clear-btn" title="Forget the game resources stored in this browser">Forget Saved Resources</button>
         <button id="upload-save-import-btn" title="Import saves from ZIP before starting">Import Save ZIP</button>
         <button id="upload-save-import-dir-btn" title="Import saves from a folder before starting">Import Save Folder</button>
         <button id="upload-save-clear-btn" title="Delete all saved data stored in this browser">Clear Browser Saves</button>
@@ -242,6 +254,11 @@ Module.canvas.addEventListener('contextmenu', function(e) {
 'use strict';
 
 const collectedFiles = new Map();
+const RESOURCE_DB_NAME = 'pvz-portable-resources';
+const RESOURCE_DB_VERSION = 1;
+const RESOURCE_STORE_NAME = 'files';
+let resourceDbPromise = null;
+let resourceStorageReadyPromise = Promise.resolve();
 let hasPak = false;
 let hasProperties = false;
 let savesMounted = false;
@@ -268,8 +285,13 @@ const uploadSaveClearBtn = document.getElementById('upload-save-clear-btn');
 const uploadSaveImportInput = document.getElementById('upload-save-import-input');
 const uploadSaveImportDirInput = document.getElementById('upload-save-import-dir-input');
 const reselectLink = document.getElementById('reselect-link');
+const resourceStorageStatus = document.getElementById('resource-storage-status');
+const resourceClearBtn = document.getElementById('resource-clear-btn');
+const pwaStatus = document.getElementById('pwa-status');
+const pwaUpdateBtn = document.getElementById('pwa-update-btn');
 
 let runtimeReloadScheduled = false;
+let pwaRegistration = null;
 
 dropZone.addEventListener('dragover',  e => { e.preventDefault(); dropZone.classList.add('dragover'); });
 dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
@@ -292,9 +314,14 @@ dropZone.addEventListener('drop', async e => {
         await traverseEntry(entry, '');
     }
     refreshUI();
+    await persistResourcesIfReady();
 });
 browseFolderBtn.addEventListener('click', () => fileInput.click());
-fileInput.addEventListener('change', () => { handleFileList(fileInput.files); refreshUI(); });
+fileInput.addEventListener('change', async () => {
+    handleFileList(fileInput.files);
+    refreshUI();
+    await persistResourcesIfReady();
+});
 browseZipBtn.addEventListener('click', () => resourceZipInput.click());
 resourceZipInput.addEventListener('change', async () => {
     const file = resourceZipInput.files && resourceZipInput.files[0];
@@ -302,7 +329,115 @@ resourceZipInput.addEventListener('change', async () => {
     await importResourceZip(file, browseZipBtn);
     resourceZipInput.value = '';
     refreshUI();
+    await persistResourcesIfReady();
 });
+
+function openResourceDb() {
+    if (resourceDbPromise) return resourceDbPromise;
+    resourceDbPromise = new Promise((resolve, reject) => {
+        const request = indexedDB.open(RESOURCE_DB_NAME, RESOURCE_DB_VERSION);
+        request.onupgradeneeded = () => {
+            const db = request.result;
+            if (!db.objectStoreNames.contains(RESOURCE_STORE_NAME)) {
+                db.createObjectStore(RESOURCE_STORE_NAME, { keyPath: 'path' });
+            }
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error || new Error('Could not open resource storage'));
+    });
+    return resourceDbPromise;
+}
+
+function setResourceStorageStatus(message, isError = false) {
+    resourceStorageStatus.textContent = message;
+    resourceStorageStatus.style.color = isError ? '#e74c3c' : '#888';
+}
+
+function hasCompleteResources() {
+    return collectedFiles.has('main.pak')
+        && Array.from(collectedFiles.keys()).some(path => path.startsWith('properties/'));
+}
+
+async function persistResourcesIfReady() {
+    if (!hasCompleteResources()) return;
+    setResourceStorageStatus('Saving game resources to this browser…');
+    try {
+        const db = await openResourceDb();
+        await new Promise((resolve, reject) => {
+            const tx = db.transaction(RESOURCE_STORE_NAME, 'readwrite');
+            const store = tx.objectStore(RESOURCE_STORE_NAME);
+            store.clear();
+            for (const [path, file] of collectedFiles) {
+                store.put({ path, blob: file.slice(0, file.size, file.type || 'application/octet-stream') });
+            }
+            tx.oncomplete = resolve;
+            tx.onerror = () => reject(tx.error || new Error('Resource storage failed'));
+            tx.onabort = () => reject(tx.error || new Error('Resource storage was aborted'));
+        });
+        if (navigator.storage && navigator.storage.persist) {
+            try { await navigator.storage.persist(); } catch (e) {}
+        }
+        setResourceStorageStatus('✓ Game resources saved in this browser. Next time, just open the app and start playing.');
+    } catch (e) {
+        console.error('Could not save game resources:', e);
+        setResourceStorageStatus('Could not save game resources locally. You may need to import them again next time: ' + e.message, true);
+    }
+}
+
+async function restoreSavedResources() {
+    try {
+        const db = await openResourceDb();
+        const records = await new Promise((resolve, reject) => {
+            const tx = db.transaction(RESOURCE_STORE_NAME, 'readonly');
+            const request = tx.objectStore(RESOURCE_STORE_NAME).getAll();
+            request.onsuccess = () => resolve(request.result || []);
+            request.onerror = () => reject(request.error || new Error('Could not read saved resources'));
+        });
+        if (records.length) {
+            for (const record of records) {
+                if (record.path && record.blob instanceof Blob) {
+                    collectedFiles.set(record.path, new File([record.blob], record.path.split('/').pop()));
+                }
+            }
+            if (hasCompleteResources()) {
+                refreshUI();
+                setResourceStorageStatus('✓ Previously saved game resources are ready. You can start playing.');
+            } else {
+                collectedFiles.clear();
+                setResourceStorageStatus('Saved resource data is incomplete. Please import main.pak and properties/ again.', true);
+            }
+        } else {
+            setResourceStorageStatus('Import your game resources once; they will be saved in this browser for next time.');
+        }
+    } catch (e) {
+        console.error('Could not restore game resources:', e);
+        setResourceStorageStatus('Local resource storage is unavailable. You can still import resources manually.', true);
+    }
+}
+
+async function clearSavedResources() {
+    if (!confirm('Forget the game resources saved in this browser? Your game progress will not be deleted.')) return;
+    resourceClearBtn.disabled = true;
+    try {
+        const db = await openResourceDb();
+        await new Promise((resolve, reject) => {
+            const tx = db.transaction(RESOURCE_STORE_NAME, 'readwrite');
+            tx.objectStore(RESOURCE_STORE_NAME).clear();
+            tx.oncomplete = resolve;
+            tx.onerror = () => reject(tx.error || new Error('Could not clear saved resources'));
+            tx.onabort = () => reject(tx.error || new Error('Could not clear saved resources'));
+        });
+        collectedFiles.clear();
+        fileInput.value = '';
+        resourceZipInput.value = '';
+        refreshUI();
+        setResourceStorageStatus('Saved game resources have been forgotten. Your game progress is unchanged.');
+    } catch (e) {
+        alert('Could not clear saved resources: ' + e.message);
+    } finally {
+        resourceClearBtn.disabled = false;
+    }
+}
 
 function normalizeResourcePath(path) {
     const cleanPath = path.replace(/\\/g, '/').replace(/^\/+/, '');
@@ -364,6 +499,7 @@ async function importResourceZip(file, btn) {
             const data = await zip.files[name].async('uint8array');
             collectedFiles.set(destPath, new File([data], destPath.split('/').pop()));
         }
+        refreshUI();
     } catch (e) {
         console.error('Resource ZIP import failed:', e);
         alert('Resource ZIP import failed: ' + e.message);
@@ -514,6 +650,8 @@ async function startGame() {
     loadStatus.style.display = 'block';
     loadStatus.classList.remove('has-error');
     try {
+        loadStatus.textContent = 'Loading saved game resources…';
+        await resourceStorageReadyPromise;
         loadStatus.textContent = 'Preparing WebAssembly runtime…';
         await window.moduleReadyPromise;
 
@@ -728,6 +866,8 @@ async function clearSaves(btn) {
 }
 
 document.getElementById('save-export-btn').addEventListener('click', exportSaves);
+resourceClearBtn.addEventListener('click', () => { void clearSavedResources(); });
+resourceStorageReadyPromise = restoreSavedResources();
 uploadSaveImportBtn.addEventListener('click', () => {
     uploadSaveImportInput.click();
 });
@@ -765,6 +905,67 @@ window.addEventListener('beforeunload', e => {
         e.returnValue = 'Recent save data may still be syncing. Wait a moment or export saves before leaving.';
     }
 });
+
+if ('serviceWorker' in navigator) {
+    let waitingWorker = null;
+    let updateRequested = false;
+    let hadController = !!navigator.serviceWorker.controller;
+
+    function showPwaUpdate(registration) {
+        if (!registration.waiting) return;
+        waitingWorker = registration.waiting;
+        pwaStatus.textContent = 'A new version is ready. Update when you are ready; your saved resources and game progress will be kept.';
+        pwaUpdateBtn.style.display = '';
+    }
+
+    pwaUpdateBtn.addEventListener('click', () => {
+        if (!waitingWorker) return;
+        updateRequested = true;
+        pwaUpdateBtn.disabled = true;
+        pwaStatus.textContent = 'Updating… The page will reload when the new version is ready.';
+        waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+    });
+
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (updateRequested) {
+            window.location.reload();
+            return;
+        }
+
+        hadController = true;
+        if (pwaRegistration) showPwaUpdate(pwaRegistration);
+    });
+
+    window.addEventListener('load', async () => {
+        try {
+            const registration = await navigator.serviceWorker.register('./service-worker.js');
+            pwaRegistration = registration;
+            await navigator.serviceWorker.ready;
+            pwaStatus.textContent = '✓ Offline app files are ready. You can reopen this app without a network connection.';
+
+            registration.addEventListener('updatefound', () => {
+                const installingWorker = registration.installing;
+                if (!installingWorker) return;
+                installingWorker.addEventListener('statechange', () => {
+                    if (installingWorker.state === 'installed') showPwaUpdate(registration);
+                });
+            });
+
+            showPwaUpdate(registration);
+            // Ask the browser to check the worker script now, not only on a later visit.
+            try {
+                await registration.update();
+                showPwaUpdate(registration);
+            } catch (updateError) {
+                // A temporary update-check failure must not imply that offline mode is unavailable.
+                console.warn('Service worker update check failed:', updateError);
+            }
+        } catch (err) {
+            console.warn('Service worker registration failed:', err);
+            pwaStatus.textContent = 'Offline caching is unavailable in this browser or hosting environment.';
+        }
+    });
+}
 
 window.onGameExit = function() {
     gameStarted = false;
