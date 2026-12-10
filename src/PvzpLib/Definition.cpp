@@ -1408,6 +1408,7 @@ void DefinitionFreeArrayField(DefinitionArrayDef* theArray, const DefMap* theDef
 		DefinitionFreeMap(theDefMap, (void*)((intptr_t)theArray->mArrayData + theDefMap->mDefSize * i));  // the last argument is pData[i]
 	delete[] (char *)theArray->mArrayData;
 	theArray->mArrayData = nullptr;
+	theArray->mArrayCount = 0;
 }
 
 void DefinitionFreeMap(const DefMap* theDefMap, void* theDefinition)
@@ -1418,8 +1419,13 @@ void DefinitionFreeMap(const DefMap* theDefMap, void* theDefinition)
 		switch (aField->mFieldType)
 		{
 		case DefFieldType::DT_STRING:
+		{
+			const char* aString = *(const char**)aVar;
+			if (aString != nullptr && *aString != '\0')
+				delete[] aString;
 			*(const char**)aVar = nullptr;
 			break;
+		}
 		case DefFieldType::DT_ARRAY:
 			DefinitionFreeArrayField((DefinitionArrayDef*)aVar, (const DefMap*)aField->mExtraData);
 			break;
@@ -1427,6 +1433,7 @@ void DefinitionFreeMap(const DefMap* theDefMap, void* theDefinition)
 			if (((FloatParameterTrack*)aVar)->mCountNodes != 0)
 				delete[]((FloatParameterTrack*)aVar)->mNodes;
 			((FloatParameterTrack*)aVar)->mNodes = nullptr;
+			((FloatParameterTrack*)aVar)->mCountNodes = 0;
 			break;
 		default:
 			break;

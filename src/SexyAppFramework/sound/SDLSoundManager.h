@@ -25,6 +25,7 @@
 #include "SoundManager.h"
 #include <memory>
 #include <atomic>
+#include <mutex>
 #include <SDL3/SDL.h>
 #include <SDL3_mixer/SDL_mixer.h>
 #include <cstdint>
@@ -49,10 +50,23 @@ protected:
 	std::unique_ptr<SDLSoundInstance> mPlayingSounds[MAX_CHANNELS];
 	double mMasterVolume;
 	uint64_t mLastReleaseTick;
+#ifdef PVZP_LOW_MEMORY
+	std::mutex mAudioSourceMutex;
+	size_t mSourceDecodedBytes[MAX_SOURCE_SOUNDS]{};
+	uint64_t mSourceLastUsed[MAX_SOURCE_SOUNDS]{};
+	uint64_t mAudioUseCounter = 0;
+	size_t mTotalDecodedBytes = 0;
+#endif
 
 protected:
 	int FindFreeChannel();
 	bool DecodeSound(intptr_t theSfxID, const std::string& theFilename);
+	bool AttachAudio(intptr_t theSfxID, MIX_Track* theTrack, int& theDurationMs);
+#ifdef PVZP_LOW_MEMORY
+	bool LoadSoundImpl(intptr_t theSfxID, const std::string& theFilename);
+	void ReleaseDecodedAudio(intptr_t theSfxID);
+	void EvictAudioCache(intptr_t theKeepSfxID);
+#endif
 	void ReleaseFreeChannels();
 
 public:

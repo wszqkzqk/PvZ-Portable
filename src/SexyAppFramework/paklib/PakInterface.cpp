@@ -26,6 +26,7 @@
 #include <filesystem>
 #include "Common.h"
 #include "PakInterface.h"
+#include "misc/Buffer.h"
 
 enum
 {
@@ -354,4 +355,33 @@ int PakInterface::UnGetC(int theChar, PFILE* theFile)
 	}
 
 	return ungetc(theChar, theFile->mFP);
+}
+
+bool Sexy::ReadAssetFile(const std::string& theFileName, Buffer* theBuffer)
+{
+	auto aFile = OpenPakFile(theFileName.c_str(), "rb");
+	if (!aFile)
+		return false;
+
+	gPakInterface->FSeek(aFile.get(), 0, SEEK_END);
+	const int aSize = gPakInterface->FTell(aFile.get());
+	if (aSize < 0)
+		return false;
+	gPakInterface->FSeek(aFile.get(), 0, SEEK_SET);
+
+	theBuffer->Clear();
+	if (aSize == 0)
+		return true;
+
+	ByteVector aData(aSize);
+	if (gPakInterface->FRead(aData.data(), 1, aSize, aFile.get()) != static_cast<size_t>(aSize))
+		return false;
+	theBuffer->SetData(aData.data(), aSize);
+	return true;
+}
+
+bool Sexy::ReadAssetString(const std::string& theFileName, std::string* theString)
+{
+	Buffer aBuffer;
+	return ReadAssetFile(theFileName, &aBuffer) && aBuffer.ToUTF8String(theString);
 }

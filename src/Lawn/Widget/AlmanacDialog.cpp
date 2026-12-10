@@ -46,11 +46,8 @@ AlmanacDialog::AlmanacDialog(LawnApp* theApp) : LawnDialog(theApp, DIALOG_ALMANA
 	mSelectedSeed = SEED_PEASHOOTER;
 	mSelectedZombie = ZOMBIE_NORMAL;
 	mDrawStandardBack = false;
-	mLoadedResourceNames.push_back("DelayLoad_Almanac");
+	mResourceGroups.Acquire("DelayLoad_Almanac");
 	LawnDialog::Resize(0, 0, BOARD_WIDTH, BOARD_HEIGHT);
-
-	for (std::string& resource : mLoadedResourceNames)
-		PvzpLoadResources(resource.c_str());
 
 	mCloseButton = std::make_unique<GameButton>(AlmanacDialog::ALMANAC_BUTTON_CLOSE);
 	mCloseButton->SetLabel("[CLOSE_BUTTON]");

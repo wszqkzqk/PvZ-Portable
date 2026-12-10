@@ -23,6 +23,7 @@
 #define PVZP_SEXYAPPFRAMEWORK_SOUND_SDLSOUNDINSTANCE_H
 
 #include "SoundInstance.h"
+#include <cstdint>
 #include <SDL3/SDL.h>
 #include <SDL3_mixer/SDL_mixer.h>
 
@@ -37,7 +38,7 @@ class SDLSoundInstance : public SoundInstance
 
 protected:
 	SDLSoundManager* mSoundManagerP;
-	MIX_Audio* mAudio;
+	intptr_t mSfxID;
 	MIX_Track* mTrack;
 	int mDurationMs;
 	bool mAutoRelease;
@@ -58,7 +59,7 @@ protected:
 	void RehupPan();
 
 public:
-	SDLSoundInstance(SDLSoundManager* theSoundManager, MIX_Audio* theAudio, int theDurationMs = 0);
+	SDLSoundInstance(SDLSoundManager* theSoundManager, intptr_t theSfxID);
 	~SDLSoundInstance() override;
 	void Release() override;
 

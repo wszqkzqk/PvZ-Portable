@@ -505,6 +505,7 @@ void LawnApp::KillCreditScreen()
 {
 	if (mCreditScreen)
 	{
+		mEffectSystem->EffectSystemFreeAll();
 		mWidgetManager->RemoveWidget(mCreditScreen.get());
 		SafeDeleteWidget(mCreditScreen.release());
 	}
@@ -1728,6 +1729,7 @@ void LawnApp::FastLoad(GameMode theGameMode)
 
 void LawnApp::LoadingThreadCompleted()
 {
+	DiscardReloadableImageBits();
 }
 
 void LawnApp::LoadingCompleted()

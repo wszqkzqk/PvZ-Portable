@@ -29,6 +29,8 @@
 #include "PvzpCommon.h"
 #include "../LawnApp.h"
 #include "EffectSystem.h"
+#include "FilterEffect.h"
+#include "Reanimator.h"
 #include "../Resources.h"
 #include "PvzpStringFile.h"
 #include "../GameConstants.h"
@@ -1003,16 +1005,26 @@ Color ColorsMultiply(const Color& theColor1, const Color& theColor2)
 	);  // multiply
 }
 
-bool PvzpLoadResources(const std::string& theGroup)
+void PvzpResourceManager::DeleteResources(const std::string& theGroup)
 {
-	return static_cast<PvzpResourceManager*>(gSexyAppBase->mResourceManager.get())->PvzpLoadResources(theGroup);
+#ifdef PVZP_LOW_MEMORY
+	// Non-atlased definitions and filter copies may hold Image* into the unloaded group.
+	if (!theGroup.empty())
+		ReanimatorFreeUnusedDefinitions();
+	for (auto& [aId, aRes] : mImageMap)
+		if (theGroup.empty() || aRes->mResGroup == theGroup)
+			FilterEffectRemoveImage((Image*)static_cast<ImageRes*>(aRes.get())->mImage);
+#endif
+	ResourceManager::DeleteResources(theGroup);
 }
 
-bool PvzpResourceManager::PvzpLoadResources(const std::string& theGroup)
+bool PvzpLoadResources(const std::string& theGroup)
 {
-	if (IsGroupLoaded(theGroup))
-		return true;
+	return gSexyAppBase->mResourceManager->AcquireGroup(theGroup);
+}
 
+bool PvzpResourceManager::LoadResourceGroup(const std::string& theGroup)
+{
 	PerfTimer aTimer;
 	aTimer.Start();
 

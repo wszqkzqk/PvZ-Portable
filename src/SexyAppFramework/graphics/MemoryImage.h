@@ -68,6 +68,7 @@ public:
 
 	bool					mBitsChanged;
 	SexyAppBase*			mApp;
+	uint32_t				mAlphaComposeColor;
 
 private:
 	void					Init();
@@ -77,6 +78,7 @@ public:
 	virtual uint8_t*			GetRLAlphaData();
 	virtual uint8_t*			GetRLAdditiveData(NativeDisplay *theNative);
 	virtual void			PurgeBits();
+	void					DiscardReloadableBits();
 	virtual void			DeleteSWBuffers();
 	virtual void			Delete3DBuffers();
 	virtual void			DeleteExtraBuffers();
@@ -110,6 +112,7 @@ public:
 
 	virtual void			Clear();
 	virtual void			SetBits(uint32_t* theBits, int theWidth, int theHeight, bool commitBits = true);
+	void					AdoptBits(std::unique_ptr<uint32_t[]>&& theBits, int theWidth, int theHeight, bool commitBits = true);
 	virtual void			Create(int theWidth, int theHeight);
 	virtual uint32_t*		GetBits();
 

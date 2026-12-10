@@ -193,3 +193,18 @@ Image* FilterEffectGetImage(Image* theImage, FilterEffect theFilterEffect)
 	aFilterMap.insert(ImageFilterMap::value_type(theImage, aImage));
 	return aImage;
 }
+
+void FilterEffectRemoveImage(Image* theImage)
+{
+	for (ImageFilterMap& aFilterMap : gFilterMap)
+	{
+		auto anItr = aFilterMap.find(theImage);
+		if (anItr == aFilterMap.end())
+			continue;
+
+		auto aFilteredImage = std::move(anItr->second);
+		aFilterMap.erase(anItr);
+		if (aFilteredImage != nullptr && aFilteredImage.get() != theImage)
+			FilterEffectRemoveImage(aFilteredImage.get());
+	}
+}

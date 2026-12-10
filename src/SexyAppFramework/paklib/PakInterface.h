@@ -61,6 +61,7 @@ public:
 #ifdef PVZP_LOW_MEMORY
 	FILE*						mFileHandle;
 	std::mutex					mFileMutex;
+	long						mFilePos = 0;
 
 	explicit PakCollection(FILE* theFileHandle) : mFileHandle(theFileHandle) {}
 
@@ -69,9 +70,10 @@ public:
 	size_t ReadAt(void* thePtr, int theOffset, int theSize)
 	{
 		std::scoped_lock aLock(mFileMutex);
-		if (fseek(mFileHandle, theOffset, SEEK_SET) != 0)
+		if (mFilePos != theOffset && fseek(mFileHandle, theOffset, SEEK_SET) != 0)
 			return 0;
 		size_t aRead = fread(thePtr, 1, theSize, mFileHandle);
+		mFilePos = theOffset + static_cast<long>(aRead);
 		for (auto& aByte : std::span{static_cast<uint8_t*>(thePtr), aRead})
 			aByte ^= 0xF7;
 		return aRead;
@@ -192,6 +194,14 @@ static int p_fgetc(PFILE* theFile)
 static int p_ungetc(int theChar, PFILE* theFile)
 {
 	return gPakInterface->UnGetC(theChar, theFile);
+}
+
+namespace Sexy
+{
+class Buffer;
+
+bool ReadAssetFile(const std::string& theFileName, Buffer* theBuffer);
+bool ReadAssetString(const std::string& theFileName, std::string* theString);
 }
 
 #endif //PVZP_SEXYAPPFRAMEWORK_PAKLIB_PAKINTERFACE_H

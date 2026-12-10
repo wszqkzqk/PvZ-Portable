@@ -60,6 +60,7 @@ public:
 	virtual void			Update() = 0;
 
 	virtual bool			LoadMusicFromMemory(int, const void*, size_t, std::string_view) { return false; }
+	virtual bool			IsLoaded(int) { return false; }
 	virtual int				GetMusicOrder(int) { return -1; }
 	virtual bool			JumpToOrder(int, int) { return false; }
 	virtual bool			SetChannelVolume(int, int, double) { return false; }

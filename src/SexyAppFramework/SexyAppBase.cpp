@@ -84,7 +84,7 @@
 using namespace Sexy;
 
 constexpr int DEMO_FILE_ID = 0x42BEEF78;
-constexpr int DEMO_VERSION = 6; // v6: text input is recorded as UTF-8 (DEMO_KEY_TEXT)
+constexpr int DEMO_VERSION = 7; // v7: static asset reads are no longer recorded
 
 SexyAppBase* Sexy::gSexyAppBase = nullptr;
 
@@ -127,19 +127,20 @@ static SDL_SystemCursor CursorNumToSystemCursor(int theCursorNum)
 
 static SDL_Cursor* CreateCursorFromMemoryImage(MemoryImage* theImage)
 {
-	if (theImage == nullptr || theImage->mBits == nullptr)
+	if (theImage == nullptr)
 		return nullptr;
 
 	const int aWidth = theImage->GetWidth();
 	const int aHeight = theImage->GetHeight();
-	if (aWidth <= 0 || aHeight <= 0)
+	uint32_t* aBits = theImage->GetBits();
+	if (aBits == nullptr || aWidth <= 0 || aHeight <= 0)
 		return nullptr;
 
 	SDL_Surface* aSurface = SDL_CreateSurfaceFrom(
 		aWidth,
 		aHeight,
 		SDL_PIXELFORMAT_BGRA32,
-		theImage->mBits.get(),
+		aBits,
 		aWidth * static_cast<int>(sizeof(uint32_t)));
 	if (aSurface == nullptr)
 		return nullptr;
@@ -1375,9 +1376,9 @@ bool SexyAppBase::WriteBytesToFile(const std::string& theFileName, const void *t
 	return true;
 }
 
-bool SexyAppBase::ReadBufferFromFile(const std::string& theFileName, Buffer* theBuffer, bool dontWriteToDemo)
+bool SexyAppBase::ReadBufferFromFile(const std::string& theFileName, Buffer* theBuffer)
 {
-	if ((mPlayingDemoBuffer) && (!dontWriteToDemo) && IsOnPrimaryThread())
+	if ((mPlayingDemoBuffer) && IsOnPrimaryThread())
 	{
 		if (mManualShutdown)
 			return false;
@@ -1388,67 +1389,31 @@ bool SexyAppBase::ReadBufferFromFile(const std::string& theFileName, Buffer* the
 		DBG_ASSERTE(!mDemoIsShortCmd);
 		DBG_ASSERTE(mDemoCmdNum == DEMO_FILE_READ);
 
-		bool success = mDemoBuffer.ReadNumBits(1, false) != 0;
-		if (!success)
+		if (mDemoBuffer.ReadNumBits(1, false) == 0)
 			return false;
 
-		uint32_t aLen = mDemoBuffer.ReadUInt32();
-
+		const uint32_t aLen = mDemoBuffer.ReadUInt32();
 		theBuffer->Clear();
-		for (int i = 0; i < static_cast<int>(aLen); i++)
+		for (uint32_t i = 0; i < aLen; i++)
 			theBuffer->WriteByte(mDemoBuffer.ReadByte());
-
 		return true;
 	}
-	else
+
+	const bool aSuccess = ReadAssetFile(theFileName, theBuffer);
+	if ((mRecordingDemoBuffer) && IsOnPrimaryThread())
 	{
-		auto aFP = OpenPakFile(theFileName.c_str(), "rb");
-
-		if (!aFP)
+		WriteDemoTimingBlock();
+		mDemoBuffer.WriteNumBits(0, 1);
+		mDemoBuffer.WriteNumBits(DEMO_FILE_READ, 5);
+		mDemoBuffer.WriteNumBits(aSuccess ? 1 : 0, 1);
+		if (aSuccess)
 		{
-			if ((mRecordingDemoBuffer) && (!dontWriteToDemo) && IsOnPrimaryThread())
-			{
-				WriteDemoTimingBlock();
-				mDemoBuffer.WriteNumBits(0, 1);
-				mDemoBuffer.WriteNumBits(DEMO_FILE_READ, 5);
-				mDemoBuffer.WriteNumBits(0, 1); // failure
-			}
-
-			return false;
+			const int aSize = theBuffer->GetDataLen();
+			mDemoBuffer.WriteUInt32(static_cast<uint32_t>(aSize));
+			mDemoBuffer.WriteBytes(theBuffer->GetDataPtr(), aSize);
 		}
-
-		p_fseek(aFP.get(), 0, SEEK_END);
-		int aFileSize = p_ftell(aFP.get());
-		p_fseek(aFP.get(), 0, SEEK_SET);
-
-		ByteVector aData(aFileSize);
-
-		p_fread(aData.data(), 1, aFileSize, aFP.get());
-
-		theBuffer->Clear();
-		theBuffer->SetData(aData.data(), aFileSize);
-
-		if ((mRecordingDemoBuffer) && (!dontWriteToDemo) && IsOnPrimaryThread())
-		{
-			WriteDemoTimingBlock();
-			mDemoBuffer.WriteNumBits(0, 1);
-			mDemoBuffer.WriteNumBits(DEMO_FILE_READ, 5);
-			mDemoBuffer.WriteNumBits(1, 1); // success
-			mDemoBuffer.WriteUInt32(static_cast<uint32_t>(aFileSize));
-			mDemoBuffer.WriteBytes(aData.data(), aFileSize);
-		}
-
-		return true;
 	}
-}
-
-bool SexyAppBase::ReadUTF8StringFromFile(const std::string& theFileName, std::string* theString)
-{
-	Buffer aBuffer;
-	if (!ReadBufferFromFile(theFileName, &aBuffer))
-		return false;
-
-	return aBuffer.ToUTF8String(theString);
+	return aSuccess;
 }
 
 bool SexyAppBase::FileExists(const std::string& theFileName)
@@ -2832,7 +2797,7 @@ void SexyAppBase::Start()
 bool SexyAppBase::LoadProperties(const std::string& theFileName, bool required, bool checkSig)
 {
 	Buffer aBuffer;
-	if (!ReadBufferFromFile(theFileName, &aBuffer))
+	if (!ReadAssetFile(theFileName, &aBuffer))
 	{
 		if (!required)
 			return true;
@@ -3416,16 +3381,19 @@ void SexyAppBase::EnableCustomCursors(bool enabled)
 	EnforceCursor();
 }
 
-Sexy::GLImage* SexyAppBase::GetImage(const std::string& theFileName, bool commitBits)
+Sexy::GLImage* SexyAppBase::GetImage(const std::string& theFileName, bool commitBits, uint32_t theAlphaComposeColor)
 {
-	std::unique_ptr<ImageLib::Image> aLoadedImage(ImageLib::GetImage(theFileName, true));
+	std::unique_ptr<ImageLib::Image> aLoadedImage(ImageLib::GetImage(theFileName, true, theAlphaComposeColor));
 
 	if (aLoadedImage == nullptr)
 		return nullptr;
 
 	GLImage* anImage = new GLImage(mGLInterface.get());
-	anImage->SetBits(aLoadedImage->GetBits(), aLoadedImage->GetWidth(), aLoadedImage->GetHeight(), commitBits);
+	const int aWidth = aLoadedImage->GetWidth();
+	const int aHeight = aLoadedImage->GetHeight();
+	anImage->AdoptBits(std::move(aLoadedImage->mBits), aWidth, aHeight, commitBits);
 	anImage->mFilePath = theFileName;
+	anImage->mAlphaComposeColor = theAlphaComposeColor;
 #ifdef PVZP_LOW_MEMORY
 	anImage->mPurgeBits = true;
 #endif
@@ -4036,7 +4004,7 @@ SharedImageRef SexyAppBase::SetSharedImage(const std::string& theFileName, const
 	return aSharedImageRef;
 }
 
-SharedImageRef SexyAppBase::GetSharedImage(const std::string& theFileName, const std::string& theVariant, bool* isNew)
+SharedImageRef SexyAppBase::GetSharedImage(const std::string& theFileName, const std::string& theVariant, bool* isNew, uint32_t theAlphaComposeColor)
 {
 	std::string anUpperFileName = StringToUpper(theFileName);
 	std::string anUpperVariant = StringToUpper(theVariant);
@@ -4062,7 +4030,7 @@ SharedImageRef SexyAppBase::GetSharedImage(const std::string& theFileName, const
 		if ((theFileName.length() > 0) && (theFileName[0] == '!'))
 			aSharedImageRef.mSharedImage->mImage = new GLImage(mGLInterface.get());
 		else
-			aSharedImageRef.mSharedImage->mImage = GetImage(theFileName,false);
+			aSharedImageRef.mSharedImage->mImage = GetImage(theFileName, false, theAlphaComposeColor);
 	}
 
 	return aSharedImageRef;
@@ -4102,4 +4070,20 @@ void SexyAppBase::CleanSharedImages()
 
 	for (GLImage* img : imagesToDelete)
 		delete img;
+}
+
+void SexyAppBase::DiscardReloadableImageBits()
+{
+#ifdef PVZP_LOW_MEMORY
+	if (mGLInterface == nullptr || !Is3DAccelerated())
+		return;
+
+	std::vector<MemoryImage*> anImages;
+	{
+		std::scoped_lock anAutoCrit(mGLInterface->mCritSect);
+		anImages.assign(mMemoryImageSet.begin(), mMemoryImageSet.end());
+	}
+	for (MemoryImage* anImage : anImages)
+		anImage->DiscardReloadableBits();
+#endif
 }

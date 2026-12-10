@@ -92,8 +92,9 @@ public:
 	bool				FindImagePath(Image* theImage, std::string* thePath);
 	bool 				FindFontPath(_Font* theFont, std::string* thePath);
 	void				AddImageToMap(SharedImageRef* theImage, const std::string& thePath);
+	void				DeleteResources(const std::string& theGroup) override;
+	bool				LoadResourceGroup(const std::string& theGroup) override;
 	bool				PvzpLoadNextResource();
-	bool				PvzpLoadResources(const std::string& theGroup);
 };
 
 bool			PvzpLoadResources(const std::string& theGroup);

@@ -65,6 +65,13 @@ void GLImage::PurgeBits()
 {
 	mPurgeBits = true;
 
+#ifdef PVZP_LOW_MEMORY
+	if (mBits == nullptr)
+	{
+		MemoryImage::PurgeBits();
+		return;
+	}
+#endif
 	CommitBits();
 	GetBits();
 

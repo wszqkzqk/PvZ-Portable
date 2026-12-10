@@ -125,10 +125,7 @@ ChallengeScreen::ChallengeScreen(LawnApp* theApp, ChallengePage thePage)
 	mLimboPageUnlocked = false;
 	mClickCount = 0;
 	mLastClickUpdateCnt = 0;
-	mLoadedResourceNames.push_back("DelayLoad_ChallengeScreen");
-
-	for (std::string& resource : mLoadedResourceNames)
-		PvzpLoadResources(resource.c_str());
+	mResourceGroups.Acquire("DelayLoad_ChallengeScreen");
 
 	mBackButton = MakeNewButton(ChallengeScreen::ChallengeScreen_Back, this, "[BACK_TO_MENU]", nullptr, Sexy::IMAGE_SEEDCHOOSER_BUTTON2,
 		Sexy::IMAGE_SEEDCHOOSER_BUTTON2_GLOW, Sexy::IMAGE_SEEDCHOOSER_BUTTON2_GLOW);

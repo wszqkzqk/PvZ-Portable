@@ -95,7 +95,7 @@ void ProfileMgr::Load()
 
 	try
 	{
-		if (gSexyAppBase->ReadBufferFromFile(aFileName, &aBuffer, false))
+		if (gSexyAppBase->ReadBufferFromFile(aFileName, &aBuffer))
 		{
 			DataReader aReader;
 			aReader.OpenMemory(aBuffer.GetDataPtr(), aBuffer.GetDataLen(), false);

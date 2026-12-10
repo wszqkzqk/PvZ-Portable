@@ -25,7 +25,7 @@
 #include <utility>
 
 #include "DescParser.h"
-#include "SexyAppBase.h"
+#include "paklib/PakInterface.h"
 
 using namespace Sexy;
 
@@ -455,8 +455,7 @@ bool DescParser::LoadDescriptor(const std::string& theFileName)
 	mError.clear();
 
 	std::string aFileContent;
-
-	if (!gSexyAppBase->ReadUTF8StringFromFile(theFileName, &aFileContent))
+	if (!ReadAssetString(theFileName, &aFileContent))
 	{
 		Error("Failed to open file");
 		return false;

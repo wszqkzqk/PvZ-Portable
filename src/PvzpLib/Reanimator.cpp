@@ -29,6 +29,7 @@
 #include "../LawnApp.h"
 #include "ReanimAtlas.h"
 #include "EffectSystem.h"
+#include "FilterEffect.h"
 #include "../GameConstants.h"
 #include "graphics/Font.h"
 #include "misc/PerfTimer.h"
@@ -269,6 +270,7 @@ void ReanimationFreeDefinition(ReanimatorDefinition* theDefinition)
 	// free the atlas
 	if (theDefinition->mReanimAtlas != nullptr)
 	{
+		FilterEffectRemoveImage(theDefinition->mReanimAtlas->mMemoryImage.get());
 		delete theDefinition->mReanimAtlas;
 		theDefinition->mReanimAtlas = nullptr;
 	}
@@ -290,6 +292,8 @@ void ReanimationFreeDefinition(ReanimatorDefinition* theDefinition)
 
 	// free the definition
 	DefinitionFreeMap(&gReanimatorDefMap, theDefinition);
+	theDefinition->mTracks = { nullptr, 0 };
+	theDefinition->mFPS = 12.0f;
 }
 
 ReanimatorTrackInstance::ReanimatorTrackInstance()
@@ -374,10 +378,7 @@ void ReanimationCreateAtlas(ReanimatorDefinition* theDefinition, ReanimationType
 
 #ifdef PVZP_LOW_MEMORY
 	for (ReanimAtlasImage& aImage : aAtlas->mImageArray)
-	{
-		if (!aImage.mOriginalImage->mFilePath.empty())
-			static_cast<MemoryImage*>(aImage.mOriginalImage)->mBits.reset();
-	}
+		static_cast<MemoryImage*>(aImage.mOriginalImage)->DiscardReloadableBits();
 #endif
 
 	int aDuration = std::max(aTimer.GetDuration(), 0.0);
@@ -1189,6 +1190,7 @@ void ReanimatorEnsureDefinitionLoaded(ReanimationType theReanimType, bool theIsP
 		if (gSexyAppBase->mShutdown || LawnGetCloseRequest())  // abort preloading when the app is shutting down
 			return;
 	}
+#ifndef PVZP_LOW_MEMORY
 	else
 	{
 		if (LawnHasUsedCheatKeys())
@@ -1196,6 +1198,7 @@ void ReanimatorEnsureDefinitionLoaded(ReanimationType theReanimType, bool theIsP
 		else
 			PvzpLogLn("Non-cheater failed to preload '{}' on {}", aReanimParams->mReanimFileName, LawnGetCurrentLevelName());
 	}
+#endif
 
 	PerfTimer aTimer;
 	aTimer.Start();
@@ -1218,6 +1221,7 @@ void ReanimatorLoadDefinitions(const ReanimationParams* theReanimationParamArray
 	gReanimatorDefCount = theReanimationParamArraySize;
 	gReanimatorDefArray = std::make_unique<ReanimatorDefinition[]>(theReanimationParamArraySize);
 
+#ifndef PVZP_LOW_MEMORY
 	for (unsigned int i = 0; i < gReanimationParamArraySize; i++)
 	{
 		const ReanimationParams* aReanimationParams = &theReanimationParamArray[i];
@@ -1225,6 +1229,7 @@ void ReanimatorLoadDefinitions(const ReanimationParams* theReanimationParamArray
 		if (DefinitionIsCompiled(aReanimationParams->mReanimFileName))
 			ReanimatorEnsureDefinitionLoaded(aReanimationParams->mReanimationType, true);
 	}
+#endif
 }
 
 void ReanimatorFreeDefinitions()
@@ -1236,6 +1241,26 @@ void ReanimatorFreeDefinitions()
 	gReanimatorDefCount = 0;
 	gReanimationParamArray = nullptr;
 	gReanimationParamArraySize = 0;
+}
+
+void ReanimatorFreeUnusedDefinitions()
+{
+#ifdef PVZP_LOW_MEMORY
+	if (!gReanimatorDefArray || !gEffectSystem || !gEffectSystem->mReanimationHolder)
+		return;
+
+	std::vector<bool> aInUse(gReanimatorDefCount, false);
+	for (Reanimation* aReanim : gEffectSystem->mReanimationHolder->mReanimations)
+	{
+		const auto aType = static_cast<unsigned int>(aReanim->mReanimationType);
+		if (aType < gReanimatorDefCount)
+			aInUse[aType] = true;
+	}
+
+	for (unsigned int i = 0; i < gReanimatorDefCount; i++)
+		if (!aInUse[i] && gReanimatorDefArray[i].mTracks.tracks != nullptr)
+			ReanimationFreeDefinition(&gReanimatorDefArray[i]);
+#endif
 }
 
 float Reanimation::GetTrackVelocity(const char* theTrackName)

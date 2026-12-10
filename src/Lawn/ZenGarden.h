@@ -59,7 +59,6 @@ public:
 	LawnApp*                mApp;
 	Board*                  mBoard;
 	GardenType              mGardenType;
-	std::vector<std::string> mLoadedResourceNames;
 	time_t                  mNowTime;       // cached per-frame
 	tm                      mNowTM;         // cached per-frame
 

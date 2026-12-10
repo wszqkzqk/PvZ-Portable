@@ -60,6 +60,7 @@
 #include "../PvzpLib/PvzpFoley.h"
 #include "Widget/SeedChooserScreen.h"
 #include "../PvzpLib/Attachment.h"
+#include "../PvzpLib/FilterEffect.h"
 #include "../PvzpLib/Reanimator.h"
 #include "widget/Dialog.h"
 #include "misc/MTRand.h"
@@ -271,6 +272,16 @@ void Board::DisposeBoard()
 	mApp->mZenGarden->mBoard = nullptr;
 	mApp->CrazyDaveDie();
 	mApp->mEffectSystem->EffectSystemFreeAll();
+
+	// A replacement board may reuse these groups before this widget is destroyed.
+	mResourceGroups.Release();
+	if (mCutScene)
+		mCutScene->mResourceGroups.Release();
+#ifdef PVZP_LOW_MEMORY
+	ReanimatorFreeUnusedDefinitions();
+	FilterEffectDisposeForApp();
+	mApp->DiscardReloadableImageBits();
+#endif
 }
 
 bool Board::AreEnemyZombiesOnScreen()
@@ -801,39 +812,41 @@ int Board::GetLevelRandSeed()
 
 void Board::LoadBackgroundImages()
 {
+	mResourceGroups.Release();
+
 	switch (mBackground)
 	{
 	case BackgroundType::BACKGROUND_1_DAY:
-		mLoadedResourceNames.push_back("DelayLoad_Background1");
+		mResourceGroups.Acquire("DelayLoad_Background1");
 		if ((mApp->IsAdventureMode() && mLevel <= 4) || mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_RESODDED)
 		{
-			mLoadedResourceNames.push_back("DelayLoad_BackgroundUnsodded");
+			mResourceGroups.Acquire("DelayLoad_BackgroundUnsodded");
 		}
 		break;
 
 	case BackgroundType::BACKGROUND_2_NIGHT:
-		mLoadedResourceNames.push_back("DelayLoad_Background2");
+		mResourceGroups.Acquire("DelayLoad_Background2");
 		break;
 
 	case BackgroundType::BACKGROUND_3_POOL:
-		mLoadedResourceNames.push_back("DelayLoad_Background3");
+		mResourceGroups.Acquire("DelayLoad_Background3");
 		break;
 
 	case BackgroundType::BACKGROUND_4_FOG:
-		mLoadedResourceNames.push_back("DelayLoad_Background4");
+		mResourceGroups.Acquire("DelayLoad_Background4");
 		break;
 
 	case BackgroundType::BACKGROUND_5_ROOF:
-		mLoadedResourceNames.push_back("DelayLoad_Background5");
+		mResourceGroups.Acquire("DelayLoad_Background5");
 		break;
 
 	case BackgroundType::BACKGROUND_6_BOSS:
-		mLoadedResourceNames.push_back("DelayLoad_Background6");
+		mResourceGroups.Acquire("DelayLoad_Background6");
 		break;
 
 	case BackgroundType::BACKGROUND_GREENHOUSE:
-		mLoadedResourceNames.push_back("DelayLoad_GreenHouseGarden");
-		mLoadedResourceNames.push_back("DelayLoad_GreenHouseOverlay");
+		mResourceGroups.Acquire("DelayLoad_GreenHouseGarden");
+		mResourceGroups.Acquire("DelayLoad_GreenHouseOverlay");
 		break;
 
 	case BackgroundType::BACKGROUND_TREEOFWISDOM:
@@ -841,21 +854,18 @@ void Board::LoadBackgroundImages()
 		break;
 
 	case BackgroundType::BACKGROUND_ZOMBIQUARIUM:
-		mLoadedResourceNames.push_back("DelayLoad_Zombiquarium");
-		mLoadedResourceNames.push_back("DelayLoad_GreenHouseOverlay");
+		mResourceGroups.Acquire("DelayLoad_Zombiquarium");
+		mResourceGroups.Acquire("DelayLoad_GreenHouseOverlay");
 		break;
 
 	case BackgroundType::BACKGROUND_MUSHROOM_GARDEN:
-		mLoadedResourceNames.push_back("DelayLoad_MushroomGarden");
+		mResourceGroups.Acquire("DelayLoad_MushroomGarden");
 		break;
 
 	default:
 		PVZP_ASSERT(false);
 		break;
 	}
-
-	for (std::string& resource : mLoadedResourceNames)
-		PvzpLoadResources(resource.c_str());
 }
 
 void Board::PickBackground()

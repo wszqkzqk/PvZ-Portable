@@ -111,10 +111,7 @@ ZenGarden::ZenGarden()
 	mNowTM = mApp->GetLocalTime(mNowTime);
 }
 
-ZenGarden::~ZenGarden()
-{
-	mApp->mResourceManager->ReleaseTrackedResources(mLoadedResourceNames);
-}
+ZenGarden::~ZenGarden() = default;
 
 void ZenGarden::DrawPottedPlantIcon(Graphics* g, float x, float y, PottedPlant* thePottedPlant)
 {
@@ -1880,35 +1877,12 @@ void ZenGarden::GotoNextGarden()
 	}
 	if (aGoToTree)
 	{
-		mApp->mResourceManager->ReleaseTrackedResources(mLoadedResourceNames);
 		mApp->KillBoard();
 		mApp->PreNewGame(GameMode::GAMEMODE_TREE_OF_WISDOM, false);
 		return;
 	}
 
-	mApp->mResourceManager->ReleaseTrackedResources(mLoadedResourceNames);
-
-	if (mBoard->mBackground == BackgroundType::BACKGROUND_MUSHROOM_GARDEN)
-	{
-		mLoadedResourceNames.push_back("DelayLoad_MushroomGarden");
-	}
-	else if (mBoard->mBackground == BackgroundType::BACKGROUND_GREENHOUSE)
-	{
-		mLoadedResourceNames.push_back("DelayLoad_GreenHouseGarden");
-		mLoadedResourceNames.push_back("DelayLoad_GreenHouseOverlay");
-	}
-	else if (mBoard->mBackground == BackgroundType::BACKGROUND_ZOMBIQUARIUM)
-	{
-		mLoadedResourceNames.push_back("DelayLoad_Zombiquarium");
-		mLoadedResourceNames.push_back("DelayLoad_GreenHouseOverlay");
-	}
-	else
-	{
-		PVZP_ASSERT(false);
-	}
-
-	for (std::string& resource : mLoadedResourceNames)
-		PvzpLoadResources(resource.c_str());
+	mBoard->LoadBackgroundImages();
 
 	if ((mBoard->mBackground == BackgroundType::BACKGROUND_MUSHROOM_GARDEN || mBoard->mBackground == BackgroundType::BACKGROUND_ZOMBIQUARIUM))
 	{

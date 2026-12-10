@@ -31,6 +31,7 @@
 #include "misc/KeyCodes.h"
 #include "misc/Point.h"
 #include "misc/Rect.h"
+#include "misc/ResourceGroupTracker.h"
 #include "WidgetContainer.h"
 
 namespace Sexy
@@ -60,7 +61,7 @@ public:
 
 	static bool				mWriteColoredString;  // controls whether ^color^ works in calls to WriteString
 
-	std::vector<std::string> mLoadedResourceNames; // headshot2017: for unloading resources on destructor
+	ResourceGroupTracker	mResourceGroups;
 
 	void					WidgetRemovedHelper();
 

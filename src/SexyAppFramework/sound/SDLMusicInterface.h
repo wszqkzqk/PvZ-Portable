@@ -66,6 +66,7 @@ public:
 
 	bool LoadMusic(int theSongId, const std::string& theFileName) override;
 	bool LoadMusicFromMemory(int theSongId, const void* theData, size_t theSize, std::string_view theExtension) override;
+	bool IsLoaded(int theSongId) override;
 	void PlayMusic(int theSongId, int theOffset = 0, bool noLoop = false) override;
 	void StopMusic(int theSongId) override;
 	void PauseMusic(int theSongId) override;

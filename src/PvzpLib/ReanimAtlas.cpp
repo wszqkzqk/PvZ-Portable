@@ -56,9 +56,7 @@ MemoryImage* ReanimAtlasMakeBlankMemoryImage(int theWidth, int theHeight)
 	aImage->mHeight = theHeight;
 	aImage->mHasTrans = true;
 	aImage->mHasAlpha = true;
-#ifdef PVZP_LOW_MEMORY
-	aImage->mPurgeBits = true;
-#endif
+	// Atlases have no backing file to reload after context loss, so keep CPU pixels.
 	memset(aImage->mBits.get(), 0, aBitsCount * 4);
 	aImage->mBits[aBitsCount] = Sexy::MEMORYCHECK_ID;
 	return aImage;
@@ -68,10 +66,7 @@ bool sSortByNonIncreasingHeight(const ReanimAtlasImage& image1, const ReanimAtla
 {
 	if (image1.mHeight != image2.mHeight)
 		return image1.mHeight > image2.mHeight;
-	else if (image1.mWidth != image2.mWidth)
-		return image1.mWidth > image2.mWidth;
-	else  // Stable tiebreaker using original image pointer (invariant during sort)
-		return reinterpret_cast<uintptr_t>(image1.mOriginalImage) > reinterpret_cast<uintptr_t>(image2.mOriginalImage);
+	return image1.mWidth > image2.mWidth;
 }
 
 static int GetClosestPowerOf2Above(int theNum)
@@ -173,7 +168,7 @@ bool ReanimAtlas::PlaceAtlasImage(ReanimAtlasImage* theAtlasImageToPlace, int th
 
 void ReanimAtlas::ArrangeImages(int& theAtlasWidth, int& theAtlasHeight)
 {
-	std::sort(mImageArray.begin(), mImageArray.end(), sSortByNonIncreasingHeight);
+	std::stable_sort(mImageArray.begin(), mImageArray.end(), sSortByNonIncreasingHeight);
 	theAtlasWidth = PickAtlasWidth();
 	theAtlasHeight = 0;
 
