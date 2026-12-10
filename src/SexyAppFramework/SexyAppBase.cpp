@@ -182,7 +182,7 @@ SexyAppBase::SexyAppBase()
 	{
 		mResourceDir = "";
 	}
-#elif defined(__IPHONEOS__)
+#elif defined(SDL_PLATFORM_IOS)
 	// iOS: use Documents directory (visible in Files app via UIFileSharingEnabled)
 	const char* aDocuments = SDL_GetUserFolder(SDL_FOLDER_DOCUMENTS);
 	mResourceDir = aDocuments != nullptr ? aDocuments : "";
@@ -204,7 +204,7 @@ SexyAppBase::SexyAppBase()
 	mWidth = 640;
 	mHeight = 480;
 	mFullscreenBits = 16;
-#if defined(__IPHONEOS__) || (defined(__ANDROID__) && !defined(__TERMUX__)) || defined(__SWITCH__)
+#if defined(SDL_PLATFORM_IOS) || (defined(__ANDROID__) && !defined(__TERMUX__)) || defined(__SWITCH__)
 	mIsWindowed = false;
 #else
 	mIsWindowed = true;
@@ -257,7 +257,7 @@ SexyAppBase::SexyAppBase()
 	mLastDrawTick = static_cast<uint32_t>(SDL_GetTicks());
 	mNextDrawTick = static_cast<uint32_t>(SDL_GetTicks());
 	mSysCursor = true;
-#if defined(__IPHONEOS__) || (defined(__ANDROID__) && !defined(__TERMUX__)) || defined(__SWITCH__)
+#if defined(SDL_PLATFORM_IOS) || (defined(__ANDROID__) && !defined(__TERMUX__)) || defined(__SWITCH__)
 	mForceFullscreen = true;
 #else
 	mForceFullscreen = false;
@@ -1311,7 +1311,7 @@ void SexyAppBase::ReadFromRegistry()
 	// The read must happen on every platform to keep the demo command stream in sync
 	if (RegistryReadInteger("ScreenMode", &anInt))
 	{
-#if !defined(__IPHONEOS__) && (!defined(__ANDROID__) || defined(__TERMUX__)) && !defined(__SWITCH__) && !defined(__EMSCRIPTEN__)
+#if !defined(SDL_PLATFORM_IOS) && (!defined(__ANDROID__) || defined(__TERMUX__)) && !defined(__SWITCH__) && !defined(__EMSCRIPTEN__)
 		mIsWindowed = anInt == 0;
 #endif
 	}
@@ -1578,7 +1578,7 @@ void SexyAppBase::DoExit([[maybe_unused]] int theCode)
 			if (typeof window.onGameExit === 'function') window.onGameExit();
 		);
 	}
-#elif (defined(__ANDROID__) && !defined(__TERMUX__)) || defined(__IPHONEOS__)
+#elif (defined(__ANDROID__) && !defined(__TERMUX__)) || defined(SDL_PLATFORM_IOS)
 	Shutdown();
 #else
 	exit(theCode);
@@ -2206,7 +2206,7 @@ void SexyAppBase::StartCursorThread()
 
 void SexyAppBase::SwitchScreenMode(bool wantWindowed, bool is3d, bool force)
 {
-#if defined(__IPHONEOS__) || (defined(__ANDROID__) && !defined(__TERMUX__)) || defined(__SWITCH__)
+#if defined(SDL_PLATFORM_IOS) || (defined(__ANDROID__) && !defined(__TERMUX__)) || defined(__SWITCH__)
 	// Mobile/console platforms are always fullscreen; skip mode switching entirely.
 	Set3DAcclerated(is3d);
 	return;
@@ -2873,7 +2873,7 @@ void SexyAppBase::LoadResourceManifest()
 void SexyAppBase::ShowResourceError(bool doExit)
 {
 	const std::string& aError = mResourceManager->GetErrorText();
-#if defined(__IPHONEOS__)
+#if defined(SDL_PLATFORM_IOS)
 	// Documents folder is only shown in the Files app / iTunes once it contains a file
 	const std::filesystem::path aResourceDir(PathFromU8(GetResourceFolder()));
 	const bool aHasGameResources = !aResourceDir.empty() &&
@@ -3251,7 +3251,7 @@ void SexyAppBase::Init()
 			SetAppDataFolder(std::string(aExtPath) + "/");
 		}
 	}
-#elif defined(__IPHONEOS__)
+#elif defined(SDL_PLATFORM_IOS)
 	{
 		const char* aDocuments = SDL_GetUserFolder(SDL_FOLDER_DOCUMENTS);
 		if (aDocuments != nullptr)

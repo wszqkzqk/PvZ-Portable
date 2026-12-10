@@ -23,6 +23,7 @@
 #include <cstdarg>
 #include <cstdio>
 #include <format>
+#include <SDL3/SDL.h>
 #include "LawnApp.h"
 #include "FileSystem.h"
 #include "Resources.h"
@@ -308,7 +309,7 @@ void LawnApp::GotFocus()
 
 void LawnApp::LostFocus()
 {
-#if (defined(__ANDROID__) && !defined(__TERMUX__)) || defined(__IPHONEOS__)
+#if (defined(__ANDROID__) && !defined(__TERMUX__)) || defined(SDL_PLATFORM_IOS)
 	if (!mCheatKeys && CanPauseNow())
 	{
 		DoPauseDialog();
@@ -1823,7 +1824,7 @@ void LawnApp::ButtonDepress(int theId)
 
 		case Dialogs::DIALOG_QUIT:
 			KillDialog(Dialogs::DIALOG_QUIT);
-#if !defined(__IPHONEOS__) // iOS apps must not quit or programmatically return to the Home screen.
+#if !defined(SDL_PLATFORM_IOS) // iOS apps must not quit or programmatically return to the Home screen.
 			CloseRequestAsync();
 #endif
 			return;
