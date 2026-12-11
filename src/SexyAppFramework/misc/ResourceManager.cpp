@@ -122,11 +122,6 @@ void ResourceManager::DeleteSound(const std::string &theName)
 	ReplaceSound(theName, -1);
 }
 
-bool ResourceManager::LoadResourceGroup(const std::string& theGroup)
-{
-	return LoadResources(theGroup);
-}
-
 bool ResourceManager::AcquireGroup(const std::string& theGroup)
 {
 #ifdef PVZP_LOW_MEMORY
@@ -141,7 +136,7 @@ bool ResourceManager::AcquireGroup(const std::string& theGroup)
 	if (IsGroupLoaded(theGroup))
 		return true;
 #endif
-	if (!LoadResourceGroup(theGroup))
+	if (!LoadResources(theGroup))
 		return false;
 #ifdef PVZP_LOW_MEMORY
 	mGroupRefCounts[theGroup] = 1;

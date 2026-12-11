@@ -196,7 +196,6 @@ public:
 
 	virtual void			StartLoadResources(const std::string &theGroup);
 	virtual bool			LoadResources(const std::string &theGroup);
-	virtual bool			LoadResourceGroup(const std::string& theGroup);
 	bool					AcquireGroup(const std::string& theGroup);
 	void					ReleaseGroup(const std::string& theGroup);
 

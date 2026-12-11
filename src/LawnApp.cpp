@@ -1188,7 +1188,7 @@ void LawnApp::Init()
 		return;
 	}
 
-	if (!PvzpLoadResources("Init"))
+	if (!mResourceManager->AcquireGroup("Init"))
 	{
 		return;
 	}
@@ -1642,7 +1642,7 @@ void LawnApp::LoadGroup(const char* theGroupName, int theGroupAveMsToLoad)
 
 void LawnApp::LoadingThreadProc()
 {
-	if (!PvzpLoadResources("LoaderBar"))
+	if (!mResourceManager->AcquireGroup("LoaderBar"))
 		return;
 
 	PvzpStringListLoad("Properties/LawnStrings.txt");

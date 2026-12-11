@@ -1008,22 +1008,25 @@ Color ColorsMultiply(const Color& theColor1, const Color& theColor2)
 void PvzpResourceManager::DeleteResources(const std::string& theGroup)
 {
 #ifdef PVZP_LOW_MEMORY
-	// Non-atlased definitions and filter copies may hold Image* into the unloaded group.
-	if (!theGroup.empty())
+	if (theGroup.empty())
+	{
+		FilterEffectDisposeForApp();
+	}
+	else
+	{
+		// Non-atlased definitions and filter copies may hold Image* into the unloaded group.
 		ReanimatorFreeUnusedDefinitions();
-	for (auto& [aId, aRes] : mImageMap)
-		if (theGroup.empty() || aRes->mResGroup == theGroup)
-			FilterEffectRemoveImage((Image*)static_cast<ImageRes*>(aRes.get())->mImage);
+		auto aGroupItr = mResGroupMap.find(theGroup);
+		if (aGroupItr != mResGroupMap.end())
+			for (BaseRes* aRes : aGroupItr->second)
+				if (aRes->mType == ResType::ResType_Image)
+					FilterEffectRemoveImage((Image*)static_cast<ImageRes*>(aRes)->mImage);
+	}
 #endif
 	ResourceManager::DeleteResources(theGroup);
 }
 
-bool PvzpLoadResources(const std::string& theGroup)
-{
-	return gSexyAppBase->mResourceManager->AcquireGroup(theGroup);
-}
-
-bool PvzpResourceManager::LoadResourceGroup(const std::string& theGroup)
+bool PvzpResourceManager::LoadResources(const std::string& theGroup)
 {
 	PerfTimer aTimer;
 	aTimer.Start();
