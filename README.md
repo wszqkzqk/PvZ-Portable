@@ -176,6 +176,7 @@ Demo files (`.dmo`) record deterministic input and RNG state for debugging and r
 - `-recnum <N>`: Record a new session and retain only the `N` most recent auto-named `pvzp-*.dmo` files (custom-named files are untouched).
 - `-play [<path>]`: Replay the most recent `pvzp-*.dmo` file, or `<path>` if specified.
 - `-playnum <N>`: Replay the `N`-th most recent auto-named `pvzp-*.dmo` recording (`1` is the latest).
+- `-playspeed <N>`: Set demo playback speed to `N`× real time (`1` is default; `0` runs uncapped, recommended for regression testing).
 
 ---
 
