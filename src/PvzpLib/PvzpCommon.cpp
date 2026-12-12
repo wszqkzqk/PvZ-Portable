@@ -533,7 +533,6 @@ void PvzpDrawStringMatrix(Graphics* g, const _Font* theFont, const SexyMatrix3& 
 			aRenderCommand->mSrc[2] = aRectItr->second.mWidth;
 			aRenderCommand->mSrc[3] = aRectItr->second.mHeight;
 			aRenderCommand->mMode = aLayer->mDrawMode;
-			aRenderCommand->mUseAlphaCorrection = aLayer->mUseAlphaCorrection;
 			aRenderCommand->mNext = nullptr;
 
 			int anOrderIdx = std::clamp(anOrder + 128, 0, 255);
