@@ -2038,8 +2038,7 @@ bool SexyAppBase::Process(bool allowSleep)
 	if (mLoadingFailed)
 		Shutdown();
 
-	const bool aUncappedDemo = mPlayingDemoBuffer && mDemoPlaySpeed == 0.0;
-	const double aFrameFTime = aUncappedDemo ? 0.0 : mFrameTime / mUpdateMultiplier;
+	const double aFrameFTime = (mPlayingDemoBuffer && mDemoPlaySpeed == 0.0) ? 0.0 : mFrameTime / mUpdateMultiplier;
 
 	// Make sure we're not paused
 	if ((!mPaused) && (mUpdateMultiplier > 0))
@@ -2648,7 +2647,7 @@ void SexyAppBase::HandleCmdLineParam(std::string_view theParamName, std::string_
 		const double aSpeed = std::strtod(aValue.c_str(), &aEnd);
 		if (aValue.empty() || aEnd != aValue.c_str() + aValue.size() || !std::isfinite(aSpeed) || aSpeed < 0.0)
 		{
-			Popup("Invalid -playspeed value (expected a non-negative number): " + aValue);
+			Popup(std::format("Invalid -playspeed value '{}': expected a non-negative number", aValue));
 			DoExit(1);
 			return;
 		}
