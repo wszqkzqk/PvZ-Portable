@@ -128,7 +128,6 @@ public:
 
 	bool					DrawScreen();
 	bool					UpdateFrame();
-	bool					UpdateFrameF(float theFrac);
 	void					SetPopupCommandWidget(Widget* theList);
 	void					RemovePopupCommandWidget();
 	void					MousePosition(int x, int y);
