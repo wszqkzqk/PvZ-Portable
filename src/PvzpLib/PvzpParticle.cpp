@@ -474,6 +474,13 @@ float PvzpParticleEmitter::ParticleTrackEvaluate(FloatParameterTrack& theTrack, 
 	return FloatTrackEvaluate(theTrack, theParticle->mParticleTimeValue, theParticle->mParticleInterp[theParticleTrack]);
 }
 
+// Use the Windows CRT rand() LCG on all platforms to match the original game.
+static inline float ParticleShakeRand(uint32_t& theSeed)
+{
+	theSeed = theSeed * 214013u + 2531011u;
+	return ((theSeed >> 16) & 0x7FFFu) / 32767.0f * 2.0f - 1.0f;
+}
+
 void PvzpParticleEmitter::UpdateParticleField(PvzpParticle* theParticle, ParticleField* theParticleField, float theParticleTimeValue, int theFieldIndex)
 {
 	PVZP_ASSERT(theFieldIndex < MAX_PARTICLE_FIELDS);
@@ -542,34 +549,13 @@ void PvzpParticleEmitter::UpdateParticleField(PvzpParticle* theParticle, Particl
 		int aLastRandSeed = theParticle->mParticleAge - 1;
 		if (aLastRandSeed == -1)
 			aLastRandSeed = theParticle->mParticleDuration - 1;
-		const unsigned int aLastSeed = static_cast<unsigned int>(aLastRandSeed * reinterpret_cast<uintptr_t>(theParticle));
-		PvzpParticleShakeCache& aShakeCache = mParticleSystem->mParticleHolder->GetShakeCache(theParticle);
-		int aLastRandomX;
-		int aLastRandomY;
-		if (aShakeCache.mValid && aShakeCache.mSeed == aLastSeed)
-		{
-			aLastRandomX = aShakeCache.mRandomX;
-			aLastRandomY = aShakeCache.mRandomY;
-		}
-		else
-		{
-			srand(aLastSeed);
-			aLastRandomX = rand();
-			aLastRandomY = rand();
-		}
-		theParticle->mPosition.x -= aLastX * (static_cast<float>(aLastRandomX) / static_cast<float>(RAND_MAX) * 2.0f - 1.0f);
-		theParticle->mPosition.y -= aLastY * (static_cast<float>(aLastRandomY) / static_cast<float>(RAND_MAX) * 2.0f - 1.0f);
+		uint32_t aLastSeed = static_cast<uint32_t>(aLastRandSeed) * static_cast<uint32_t>(reinterpret_cast<uintptr_t>(theParticle));
+		theParticle->mPosition.x -= aLastX * ParticleShakeRand(aLastSeed);
+		theParticle->mPosition.y -= aLastY * ParticleShakeRand(aLastSeed);
 		// apply this frame's random shake offset
-		const unsigned int aCurrentSeed = static_cast<unsigned int>(theParticle->mParticleAge * reinterpret_cast<uintptr_t>(theParticle));
-		srand(aCurrentSeed);
-		const int aCurrentRandomX = rand();
-		const int aCurrentRandomY = rand();
-		theParticle->mPosition.x += x * (static_cast<float>(aCurrentRandomX) / static_cast<float>(RAND_MAX) * 2.0f - 1.0f);
-		theParticle->mPosition.y += y * (static_cast<float>(aCurrentRandomY) / static_cast<float>(RAND_MAX) * 2.0f - 1.0f);
-		aShakeCache.mSeed = aCurrentSeed;
-		aShakeCache.mRandomX = aCurrentRandomX;
-		aShakeCache.mRandomY = aCurrentRandomY;
-		aShakeCache.mValid = true;
+		uint32_t aCurrentSeed = static_cast<uint32_t>(theParticle->mParticleAge) * static_cast<uint32_t>(reinterpret_cast<uintptr_t>(theParticle));
+		theParticle->mPosition.x += x * ParticleShakeRand(aCurrentSeed);
+		theParticle->mPosition.y += y * ParticleShakeRand(aCurrentSeed);
 		break;
 	}
 	case ParticleFieldType::FIELD_CIRCLE:
@@ -1255,7 +1241,6 @@ void PvzpParticleHolder::InitializeHolder()
 	mParticleSystems.DataArrayInitialize(1024U, "particle systems");
 	mEmitters.DataArrayInitialize(1024U, "emitters");
 	mParticles.DataArrayInitialize(1024U, "particles");
-	mShakeCache = std::make_unique<PvzpParticleShakeCache[]>(mParticles.mMaxSize);
 	mParticleListNodeAllocator.Initialize(1024, sizeof(PvzpListNode<ParticleID>));
 	mEmitterListNodeAllocator.Initialize(1024, sizeof(PvzpListNode<ParticleEmitterID>));
 }
@@ -1265,7 +1250,6 @@ void PvzpParticleHolder::DisposeHolder()
 	mParticleSystems.DataArrayDispose();
 	mEmitters.DataArrayDispose();
 	mParticles.DataArrayDispose();
-	mShakeCache.reset();
 	mParticleListNodeAllocator.FreeAll();
 	mEmitterListNodeAllocator.FreeAll();
 }
