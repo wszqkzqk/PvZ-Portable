@@ -283,6 +283,8 @@ public:
 	bool					mHasCustomDemoFile; // an explicit file argument overrides automatic demo file selection
 	uint32_t				mDemoRecordFileLimit;
 	size_t					mDemoPlayIndex; // -playnum: index into the timestamp/name-ordered recording list
+	double					mDemoPlaySpeed; // -playspeed: demo playback speed multiplier; 0 runs uncapped
+	uint32_t				mDemoLastDrawTick;
 	Buffer					mDemoBuffer;
 	int						mLastDemoMouseX;
 	int						mLastDemoMouseY;
@@ -566,6 +568,9 @@ public:
 	// Misc methods
 	virtual void			DoMainLoop();
 	virtual bool			UpdateAppStep(bool* updated);
+#ifdef __EMSCRIPTEN__
+	bool					ShouldYieldWebFrame(uint32_t theStartTick) const;
+#endif
 	virtual bool			UpdateApp();
 	bool					InitGLInterface();
 	void					ClearUpdateBacklog(bool relaxForASecond = false);
