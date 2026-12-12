@@ -1,0 +1,20 @@
+{
+  "id": "./pvz-portable.html",
+  "name": "Plants vs. Zombies Portable",
+  "short_name": "PvZ Portable",
+  "description": "Play your legally owned Plants vs. Zombies GOTY game in the browser.",
+  "start_url": "./pvz-portable.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#1a1a2e",
+  "theme_color": "#1a1a2e",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
