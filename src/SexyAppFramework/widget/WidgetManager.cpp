@@ -496,17 +496,6 @@ bool WidgetManager::UpdateFrame()
 	return mDirty;
 }
 
-bool WidgetManager::UpdateFrameF(float theFrac)
-{
-	SEXY_AUTO_PERF("WidgetManager::UpdateFrame");
-
-	ModalFlags aModalFlags;
-	InitModalFlags(&aModalFlags);
-
-	UpdateFAll(&aModalFlags, theFrac);
-	return mDirty;
-}
-
 void WidgetManager::SetPopupCommandWidget(Widget* theList)
 {
 	mPopupCommandWidget = theList;

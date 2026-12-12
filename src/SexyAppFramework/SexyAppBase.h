@@ -114,20 +114,12 @@ enum
 	DEMO_MOUSE_ENTER,
 	DEMO_MOUSE_EXIT,
 	DEMO_LOADING_COMPLETE,
-	DEMO_REGISTRY_GETSUBKEYS,
 	DEMO_REGISTRY_READ,
 	DEMO_REGISTRY_WRITE,
-	DEMO_REGISTRY_ERASE,
 	DEMO_FILE_EXISTS,
 	DEMO_FILE_READ,
 	DEMO_FILE_WRITE,
-	DEMO_HTTP_RESULT,
-	DEMO_SYNC,
-	DEMO_ASSERT_STRING_EQUAL,
-	DEMO_ASSERT_INT_EQUAL,
 	DEMO_MOUSE_WHEEL,
-	DEMO_HANDLE_COMPLETE,
-	DEMO_VIDEO_DATA,
 	DEMO_KEY_TEXT,
 	DEMO_IDLE = 31
 };
@@ -194,7 +186,6 @@ public:
 	std::atomic<bool>		mShutdown;
 	bool					mExitToTop;
 	bool					mIsWindowed;
-	bool					mIsPhysWindowed;
 	bool					mFullScreenWindow; // uses ChangeDisplaySettings to run fullscreen with mIsWindowed true
 	bool					mForceFullscreen;
 	bool					mForceWindowed;
@@ -203,7 +194,6 @@ public:
 	uint32_t				mTimeLoaded;
 	bool					mIsScreenSaver;
 	bool					mAllowMonitorPowersave;
-	bool					mNoDefer;
 	bool					mFullScreenPageFlip;
 	bool					mTabletPC;
 	MemoryImageSet			mMemoryImageSet; // must outlive mGLInterface: ~GLImage -> RemoveMemoryImage()
@@ -225,7 +215,6 @@ public:
 	double					mUnmutedSfxVolume;
 	int						mMuteCount;
 	int						mAutoMuteCount;
-	bool					mDemoMute;
 	bool					mMuteOnLostFocus;
 	SharedImageMap			mSharedImageMap;
 	std::atomic<bool>		mCleanupSharedImages;
@@ -234,9 +223,7 @@ public:
 	int						mFrameTime;
 
 	bool					mIsDrawing;
-	bool					mLastDrawWasEmpty;
 	bool					mHasPendingDraw;
-	double					mPendingUpdatesAcc;
 	double					mUpdateFTimeAcc;
 	uint32_t				mLastTimeCheck;
 	uint32_t				mLastTime;
@@ -250,12 +237,8 @@ public:
 	int						mUpdateAppDepth;
 	double					mUpdateMultiplier;
 	bool					mPaused;
-	uint32_t				mFastForwardToUpdateNum;
-	bool					mFastForwardToMarker;
-	bool					mFastForwardStep;
 	uint32_t				mLastDrawTick;
 	uint32_t				mNextDrawTick;
-	int						mStepMode;  // 0 = off, 1 = step, 2 = waiting for step
 
 	int						mCursorNum;
 	SDL_Cursor*				mSysCursors[NUM_CURSORS];
@@ -315,24 +298,12 @@ public:
 	bool					mDemoCommandQueued;
 	bool					mDemoLoadingComplete;
 
-	typedef std::pair<std::string, uint32_t> DemoMarker;
-	typedef std::list<DemoMarker> DemoMarkerList;
-	DemoMarkerList			mDemoMarkerList;
-
 	bool					mDebugKeysEnabled;
 	bool					mEnableMaximizeButton;
 	bool					mCtrlDown;
 	bool					mAltDown;
 	bool					mAllowAltEnter;
 
-	int						mSyncRefreshRate;
-	bool					mVSyncUpdates;
-	bool					mVSyncBroken;
-	int						mVSyncBrokenCount;
-	uint32_t				mVSyncBrokenTestStartTick;
-	uint32_t				mVSyncBrokenTestUpdates;
-	bool					mWaitForVSync;
-	bool					mSoftVSyncWait;
 	bool					mUserChanged3DSetting;
 	bool					mAutoEnable3D;
 	bool					mTest3D;
@@ -359,7 +330,6 @@ protected:
 	virtual bool			Process(bool allowSleep = true);
 	virtual void			UpdateFrames();
 	virtual bool			DoUpdateFrames();
-	virtual void			DoUpdateFramesF(float theFrac);
 	virtual void			MakeWindow();
 	virtual void			EnforceCursor();
 	void					ResetCustomCursorCache();
@@ -381,7 +351,6 @@ protected:
 #ifdef __EMSCRIPTEN__
 	static void				EmscriptenMainLoopCallback();
 #endif
-	void					RestoreScreenResolution();
 	void					DoExit(int theCode);
 
 	void					ShowMemoryUsage();
@@ -542,7 +511,6 @@ public:
 	bool					Is3DAccelerated() { return true; }
 	bool					Is3DAccelerationSupported();
 	bool					Is3DAccelerationRecommended();
-	void					DemoSyncRefreshRate();
 	void					Set3DAcclerated(bool is3D, bool reinit = true);
 	virtual void			Done3dTesting();
 	virtual std::string		NotifyCrashHook(); // return file name that you want to upload
@@ -579,28 +547,15 @@ public:
 	bool					PrepareDemoCommand(bool required);
 	void					WriteDemoTimingBlock();
 	void					WriteDemoBuffer();
-	bool					ReadDemoBuffer(std::string &theError); //UNICODE
-	void					DemoSyncBuffer(Buffer* theBuffer);
-	void					DemoSyncString(std::string* theString);
-	void					DemoSyncInt(int* theInt);
-	void					DemoSyncBool(bool* theBool);
-	void					DemoAssertStringEqual(const std::string& theString);
-	void					DemoAssertIntEqual(int theInt);
-	void					DemoAddMarker(const std::string& theString);
-
-
+	bool					ReadDemoBuffer(std::string &theError);
 
 	// Registry access methods
 	bool					RegistryReadString(const std::string& theValueName, std::string* theString);
 	bool					RegistryReadInteger(const std::string& theValueName, int* theValue);
 	bool					RegistryReadBoolean(const std::string& theValueName, bool* theValue);
-	bool					RegistryReadData(const std::string& theValueName, uint8_t* theValue, uint32_t* theLength);
 	bool					RegistryWriteString(const std::string& theValueName, const std::string& theString);
 	bool					RegistryWriteInteger(const std::string& theValueName, int theValue);
 	bool					RegistryWriteBoolean(const std::string& theValueName, bool theValue);
-	bool					RegistryWriteData(const std::string& theValueName, const uint8_t* theValue, uint32_t theLength);
-	bool					RegistryEraseKey(const std::string& theKeyName);
-	void					RegistryEraseValue(const std::string& theValueName);
 
 	// User-data file access (recorded in demos); static game assets use ReadAssetFile/ReadAssetString
 	bool					ReadBufferFromFile(const std::string& theFileName, Buffer* theBuffer);

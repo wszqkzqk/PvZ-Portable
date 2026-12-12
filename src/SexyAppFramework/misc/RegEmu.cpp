@@ -189,29 +189,3 @@ bool regemu::RegistryWrite(const std::string& keyName, const std::string& valueN
 
 	return true;
 }
-
-bool regemu::RegistryEraseKey(const std::string& keyName)
-{
-	if (!registry.count(keyName))
-		return false;
-
-	registry.erase(keyName);
-	Sexy::LogInfoLn("RegEmu: Erased key '{}'", keyName);
-
-	SaveToFile();
-
-	return true;
-}
-
-bool regemu::RegistryEraseValue(const std::string& keyName, const std::string& valueName)
-{
-	if (!registry.count(keyName) || !registry[keyName].count(valueName))
-		return false;
-
-	registry[keyName].erase(valueName);
-	Sexy::LogInfoLn("RegEmu: Erased value '{}' from key '{}'", valueName, keyName);
-
-	SaveToFile();
-
-	return true;
-}

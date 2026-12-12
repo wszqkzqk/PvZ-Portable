@@ -84,7 +84,7 @@
 using namespace Sexy;
 
 constexpr int DEMO_FILE_ID = 0x42BEEF78;
-constexpr int DEMO_VERSION = 7; // v7: static asset reads are no longer recorded
+constexpr int DEMO_VERSION = 8; // v8: drop unused VSync/video-data, sync/assert, marker, and registry-erase records
 
 SexyAppBase* Sexy::gSexyAppBase = nullptr;
 
@@ -194,7 +194,6 @@ SexyAppBase::SexyAppBase()
 	mResourceDir = aBasePath != nullptr ? aBasePath : "";
 #endif
 
-	mNoDefer = false;
 	mFullScreenPageFlip = true; // should we page flip in fullscreen?
 	mTimeLoaded = static_cast<uint32_t>(SDL_GetTicks());
 	mSEHOccured = false;
@@ -210,7 +209,6 @@ SexyAppBase::SexyAppBase()
 #else
 	mIsWindowed = true;
 #endif
-	mIsPhysWindowed = true;
 	mFullScreenWindow = false;
 	mPreferredX = -1;
 	mPreferredY = -1;
@@ -224,17 +222,12 @@ SexyAppBase::SexyAppBase()
 	mStartTick = 0;
 	mUpdateAppState = 0;
 	mUpdateAppDepth = 0;
-	mPendingUpdatesAcc = 0.0;
 	mUpdateFTimeAcc = 0.0;
 	mHasPendingDraw = true;
 	mIsDrawing = false;
-	mLastDrawWasEmpty = false;
 	mLastTimeCheck = 0;
 	mUpdateMultiplier = 1;
 	mPaused = false;
-	mFastForwardToUpdateNum = 0;
-	mFastForwardToMarker = false;
-	mFastForwardStep = false;
 	mCustomCursor = nullptr;
 	mCustomCursorImage = nullptr;
 	mCustomCursorImageNum = -1;
@@ -276,7 +269,6 @@ SexyAppBase::SexyAppBase()
 	mCtrlDown = false;
 	mAltDown = false;
 	mAllowAltEnter = true;
-	mStepMode = 0;
 	mCleanupSharedImages.store(false, std::memory_order_relaxed);
 	mStandardWordWrap = true;
 	mbAllowExtendedChars = true;
@@ -289,7 +281,6 @@ SexyAppBase::SexyAppBase()
 	mDemoMusicVolume = mDemoSfxVolume = 0.0;
 	mMuteCount = 0;
 	mAutoMuteCount = 0;
-	mDemoMute = false;
 	mMuteOnLostFocus = false;
 	mDrawTime = 0;
 	mScreenBltTime = 0;
@@ -298,14 +289,6 @@ SexyAppBase::SexyAppBase()
 	mNoSoundNeeded = false;
 	mWantFMod = false;
 
-	mSyncRefreshRate = 100;
-	mVSyncUpdates = false;
-	mVSyncBroken = false;
-	mVSyncBrokenCount = 0;
-	mVSyncBrokenTestStartTick = 0;
-	mVSyncBrokenTestUpdates = 0;
-	mWaitForVSync = false;
-	mSoftVSyncWait = true;
 	mUserChanged3DSetting = false;
 	mAutoEnable3D = false;
 	mArgc = 0;
@@ -495,46 +478,6 @@ bool SexyAppBase::ReadDemoBuffer(std::string &theError)
 	aFile.seekg(aFilePos, std::ios::beg);
 	int aBytesLeft = static_cast<int>(aFileEnd - aFilePos);
 
-	// read marker list
-	if (aVersion >= 2)
-	{
-		int32_t aSize;
-		if (!aFile.read(reinterpret_cast<char*>(&aSize), sizeof(aSize))) return false;
-		aSize = static_cast<int32_t>(FromLE32(static_cast<uint32_t>(aSize)));
-		aBytesLeft -= 4;
-
-		if (aSize < 0 || aSize >= aBytesLeft)
-		{
-			theError = "Invalid demo file.";
-			return false;
-		}
-
-		Buffer aMarkerBuffer;
-
-		ByteVector aBuffer(aSize);
-		if (!aFile.read(reinterpret_cast<char*>(aBuffer.data()), aSize)) { return false; }
-		aMarkerBuffer.WriteBytes(aBuffer.data(), aSize);
-		aMarkerBuffer.SeekFront();
-
-		uint32_t aNumItems = aMarkerBuffer.ReadUInt32();
-		uint32_t i;
-		for (i=0; i<aNumItems && !aMarkerBuffer.AtEnd(); i++)
-		{
-			mDemoMarkerList.push_back(DemoMarker());
-			DemoMarker &aMarker = mDemoMarkerList.back();
-			aMarker.first = aMarkerBuffer.ReadString();
-			aMarker.second = aMarkerBuffer.ReadUInt32();
-		}
-
-		if (i!=aNumItems)
-		{
-			theError = "Invalid demo file.";
-			return false;
-		}
-
-		aBytesLeft -= aSize;
-	}
-
 	// Read demo commands
 	uint32_t aDemoLengthLE; // unused by playback; consumed only to keep the stream aligned
 	if (!aFile.read(reinterpret_cast<char*>(&aDemoLengthLE), sizeof(aDemoLengthLE))) return false;
@@ -627,18 +570,6 @@ void SexyAppBase::WriteDemoBuffer()
 			aFile.write(reinterpret_cast<const char*>(&aStrLen), sizeof(aStrLen));
 			aFile.write(mProductVersion.data(), mProductVersion.size());
 
-			Buffer aMarkerBuffer;
-			aMarkerBuffer.WriteUInt32(static_cast<uint32_t>(mDemoMarkerList.size()));
-			for (DemoMarkerList::iterator aMarkerItr = mDemoMarkerList.begin(); aMarkerItr != mDemoMarkerList.end(); ++aMarkerItr)
-			{
-				aMarkerBuffer.WriteString(aMarkerItr->first);
-				aMarkerBuffer.WriteUInt32(aMarkerItr->second);
-			}
-			int aMarkerBufferSize = aMarkerBuffer.GetDataLen();
-			uint32_t aMarkerBufferSizeLE = ToLE32(static_cast<uint32_t>(aMarkerBufferSize));
-			aFile.write(reinterpret_cast<const char*>(&aMarkerBufferSizeLE), sizeof(aMarkerBufferSizeLE));
-			aFile.write(reinterpret_cast<const char*>(aMarkerBuffer.GetDataPtr()), aMarkerBufferSize);
-
 			uint32_t aDemoLength = ToLE32(static_cast<uint32_t>(mUpdateCount));
 			aFile.write(reinterpret_cast<const char*>(&aDemoLength), sizeof(aDemoLength));
 
@@ -652,121 +583,6 @@ void SexyAppBase::WriteDemoBuffer()
 					EraseDiskFile(PathFromU8(aDemoFiles[i]));
 			}
 		}
-	}
-}
-
-void SexyAppBase::DemoSyncBuffer(Buffer* theBuffer)
-{
-	if (mPlayingDemoBuffer)
-	{
-		if (mManualShutdown)
-			return;
-
-		PrepareDemoCommand(true);
-		mDemoNeedsCommand = true;
-
-		DBG_ASSERTE(!mDemoIsShortCmd);
-		DBG_ASSERTE(mDemoCmdNum == DEMO_SYNC);
-
-		uint32_t aLen = mDemoBuffer.ReadUInt32();
-
-		theBuffer->Clear();
-		for (int i = 0; i < static_cast<int>(aLen); i++)
-			theBuffer->WriteByte(mDemoBuffer.ReadByte());
-	}
-	else if (mRecordingDemoBuffer)
-	{
-		WriteDemoTimingBlock();
-		mDemoBuffer.WriteNumBits(0, 1);
-		mDemoBuffer.WriteNumBits(DEMO_SYNC, 5);
-		mDemoBuffer.WriteUInt32(static_cast<uint32_t>(theBuffer->GetDataLen()));
-		mDemoBuffer.WriteBytes(theBuffer->GetDataPtr(), theBuffer->GetDataLen());
-	}
-}
-
-void SexyAppBase::DemoSyncString(std::string* theString)
-{
-	Buffer aBuffer;
-	aBuffer.WriteString(*theString);
-	DemoSyncBuffer(&aBuffer);
-	*theString = aBuffer.ReadString();
-}
-
-void SexyAppBase::DemoSyncInt(int* theInt)
-{
-	Buffer aBuffer;
-	aBuffer.WriteInt32(*theInt);
-	DemoSyncBuffer(&aBuffer);
-	*theInt = aBuffer.ReadInt32();
-}
-
-void SexyAppBase::DemoSyncBool(bool* theBool)
-{
-	Buffer aBuffer;
-	aBuffer.WriteBoolean(*theBool);
-	DemoSyncBuffer(&aBuffer);
-	*theBool = aBuffer.ReadBoolean();
-}
-
-void SexyAppBase::DemoAssertStringEqual(const std::string& theString)
-{
-	if (mPlayingDemoBuffer)
-	{
-		if (mManualShutdown)
-			return;
-
-		PrepareDemoCommand(true);
-		mDemoNeedsCommand = true;
-
-		DBG_ASSERTE(!mDemoIsShortCmd);
-		DBG_ASSERTE(mDemoCmdNum == DEMO_ASSERT_STRING_EQUAL);
-
-		std::string aString = mDemoBuffer.ReadString();
-		DBG_ASSERTE(aString == theString);
-	}
-	else if (mRecordingDemoBuffer)
-	{
-		WriteDemoTimingBlock();
-		mDemoBuffer.WriteNumBits(0, 1);
-		mDemoBuffer.WriteNumBits(DEMO_ASSERT_STRING_EQUAL, 5);
-		mDemoBuffer.WriteString(theString);
-	}
-}
-
-void SexyAppBase::DemoAddMarker(const std::string& theString)
-{
-	if (mPlayingDemoBuffer)
-	{
-		mFastForwardToMarker = false;
-	}
-	else if (mRecordingDemoBuffer)
-	{
-		mDemoMarkerList.push_back(DemoMarker(theString, static_cast<uint32_t>(mUpdateCount)));
-	}
-}
-
-void SexyAppBase::DemoAssertIntEqual(int theInt)
-{
-	if (mPlayingDemoBuffer)
-	{
-		if (mManualShutdown)
-			return;
-
-		PrepareDemoCommand(true);
-		mDemoNeedsCommand = true;
-
-		DBG_ASSERTE(!mDemoIsShortCmd);
-		DBG_ASSERTE(mDemoCmdNum == DEMO_ASSERT_INT_EQUAL);
-
-		[[maybe_unused]] int anInt = mDemoBuffer.ReadInt32();  // unused in Release mode
-		DBG_ASSERTE(anInt == theInt);
-	}
-	else if (mRecordingDemoBuffer)
-	{
-		WriteDemoTimingBlock();
-		mDemoBuffer.WriteNumBits(0, 1);
-		mDemoBuffer.WriteNumBits(DEMO_ASSERT_INT_EQUAL, 5);
-		mDemoBuffer.WriteInt32(theInt);
 	}
 }
 
@@ -1047,11 +863,6 @@ bool SexyAppBase::RegistryWriteBoolean(const std::string& theValueName, bool the
 	return RegistryWrite(theValueName, regemu::REGEMU_DWORD, reinterpret_cast<const uint8_t*>(&aValue), sizeof(int));
 }
 
-bool SexyAppBase::RegistryWriteData(const std::string& theValueName, const uint8_t* theValue, uint32_t theLength)
-{
-	return RegistryWrite(theValueName, regemu::REGEMU_BINARY, theValue, theLength);
-}
-
 void SexyAppBase::WriteToRegistry()
 {
 	RegistryWriteInteger("MusicVolume", static_cast<int>(mMusicVolume * 100));
@@ -1062,76 +873,6 @@ void SexyAppBase::WriteToRegistry()
 	RegistryWriteInteger("PreferredY", mPreferredY);
 	RegistryWriteInteger("CustomCursors", mCustomCursorsEnabled ? 1 : 0);
 	RegistryWriteInteger("InProgress", 0);
-	RegistryWriteBoolean("WaitForVSync", mWaitForVSync);
-}
-
-bool SexyAppBase::RegistryEraseKey(const std::string& _theKeyName)
-{
-	std::string theKeyName = _theKeyName;
-	if (mRegKey.length() == 0)
-		return false;
-
-	if ((mPlayingDemoBuffer) && IsOnPrimaryThread())
-	{
-		if (mManualShutdown)
-			return true;
-
-		PrepareDemoCommand(true);
-		mDemoNeedsCommand = true;
-
-		DBG_ASSERTE(!mDemoIsShortCmd);
-		DBG_ASSERTE(mDemoCmdNum == DEMO_REGISTRY_ERASE);
-
-		return mDemoBuffer.ReadNumBits(1, false) != 0;
-	}
-
-	std::string aKeyName = RemoveTrailingSlash("SOFTWARE\\" + mRegKey) + "\\" + theKeyName;
-
-	if (!regemu::RegistryEraseKey(aKeyName))
-	{
-		if ((mRecordingDemoBuffer) && IsOnPrimaryThread())
-		{
-			WriteDemoTimingBlock();
-			mDemoBuffer.WriteNumBits(0, 1);
-			mDemoBuffer.WriteNumBits(DEMO_REGISTRY_ERASE, 5);
-			mDemoBuffer.WriteNumBits(0, 1); // failure
-		}
-
-		return false;
-	}
-
-	if ((mRecordingDemoBuffer) && IsOnPrimaryThread())
-	{
-		WriteDemoTimingBlock();
-		mDemoBuffer.WriteNumBits(0, 1);
-		mDemoBuffer.WriteNumBits(DEMO_REGISTRY_ERASE, 5);
-		mDemoBuffer.WriteNumBits(1, 1); // success
-	}
-
-	return true;
-}
-
-void SexyAppBase::RegistryEraseValue(const std::string& _theValueName)
-{
-	std::string theValueName = _theValueName;
-	if (mRegKey.length() == 0)
-		return;
-
-	std::string aKeyName = RemoveTrailingSlash("SOFTWARE\\" + mRegKey);
-	std::string aValueName;
-
-	int aSlashPos = static_cast<int>(theValueName.rfind('\\'));
-	if (aSlashPos != -1)
-	{
-		aKeyName += "\\" + theValueName.substr(0, aSlashPos);
-		aValueName = theValueName.substr(aSlashPos + 1);
-	}
-	else
-	{
-		aValueName = theValueName;
-	}
-
-	regemu::RegistryEraseValue(aKeyName, aValueName);
 }
 
 bool SexyAppBase::RegistryRead(const std::string& theValueName, uint32_t* theType, uint8_t* theValue, uint32_t* theLength)
@@ -1277,18 +1018,6 @@ bool SexyAppBase::RegistryReadBoolean(const std::string& theKey, bool* theValue)
 	return true;
 }
 
-bool SexyAppBase::RegistryReadData(const std::string& theKey, uint8_t* theValue, uint32_t* theLength)
-{
-	uint32_t aType;
-	if (!RegistryRead(theKey, &aType, (uint8_t*) theValue, theLength))
-		return false;
-
-	if (aType != regemu::REGEMU_BINARY)
-		return false;
-
-	return true;
-}
-
 void SexyAppBase::ReadFromRegistry()
 {
 	mReadFromRegistry = true;
@@ -1322,8 +1051,6 @@ void SexyAppBase::ReadFromRegistry()
 
 	if (RegistryReadInteger("CustomCursors", &anInt))
 		EnableCustomCursors(anInt != 0);
-
-	RegistryReadBoolean("WaitForVSync", &mWaitForVSync);
 
 	if (RegistryReadInteger("InProgress", &anInt))
 		mLastShutdownWasGraceful = anInt == 0;
@@ -1503,8 +1230,6 @@ void SexyAppBase::Shutdown()
 		if (mMusicInterface != nullptr)
 			mMusicInterface->StopAllMusic();
 
-		RestoreScreenResolution();
-
 		if (mReadFromRegistry)
 			WriteToRegistry();
 
@@ -1522,15 +1247,8 @@ void SexyAppBase::Shutdown()
 	}
 }
 
-void SexyAppBase::RestoreScreenResolution()
-{
-	// Screen resolution restoration not needed
-}
-
 void SexyAppBase::DoExit([[maybe_unused]] int theCode)
 {
-	RestoreScreenResolution();
-
 #if defined(__EMSCRIPTEN__)
 	if (mRunning)
 	{
@@ -1559,12 +1277,6 @@ void SexyAppBase::UpdateFrames()
 
 	mMusicInterface->Update();
 	CleanSharedImages();
-}
-
-void SexyAppBase::DoUpdateFramesF(float theFrac)
-{
-	if ((mVSyncUpdates) && (!mMinimized))
-		mWidgetManager->UpdateFrameF(theFrac);
 }
 
 bool SexyAppBase::DoUpdateFrames()
@@ -1639,7 +1351,6 @@ bool SexyAppBase::DrawDirtyStuff()
 	{
 		Redraw(nullptr);
 		mHasPendingDraw = false;
-		mLastDrawWasEmpty = true;
 		return false;
 	}
 
@@ -1648,7 +1359,6 @@ bool SexyAppBase::DrawDirtyStuff()
 	if (gScreenSaverActive)
 	{
 		mHasPendingDraw = false;
-		mLastDrawWasEmpty = true;
 		return false;
 	}
 
@@ -1659,8 +1369,6 @@ bool SexyAppBase::DrawDirtyStuff()
 	if ((drewScreen || (aStartTime - mLastDrawTick >= 1000) || (mCustomCursorDirty)) &&
 		(static_cast<int>(aStartTime - mNextDrawTick) >= 0))
 	{
-		mLastDrawWasEmpty = false;
-
 		mDrawCount++;
 
 		uint32_t aMidTime = static_cast<uint32_t>(SDL_GetTicks());
@@ -1673,7 +1381,6 @@ bool SexyAppBase::DrawDirtyStuff()
 		if (drewScreen)
 			Redraw(nullptr);
 
-		// This is our one UpdateFTimeAcc if we are vsynched
 		UpdateFTimeAcc();
 
 		uint32_t aEndTime = static_cast<uint32_t>(SDL_GetTicks());
@@ -1700,7 +1407,6 @@ bool SexyAppBase::DrawDirtyStuff()
 	else
 	{
 		mHasPendingDraw = false;
-		mLastDrawWasEmpty = true;
 		return false;
 	}
 }
@@ -1717,9 +1423,6 @@ void SexyAppBase::BeginPopup()
 
 void SexyAppBase::EndPopup()
 {
-	if (!mIsPhysWindowed)
-		mNoDefer = false;
-
 	ClearUpdateBacklog();
 	ClearKeysDown();
 
@@ -2010,22 +1713,13 @@ void SexyAppBase::ProcessDemo()
 					case DEMO_LOADING_COMPLETE:
 						mDemoLoadingComplete = true;
 						break;
-					case DEMO_VIDEO_DATA:
-						mIsWindowed = mDemoBuffer.ReadBoolean();
-						mSyncRefreshRate = mDemoBuffer.ReadByte();
-						break;
 					case DEMO_IDLE:
 						break;
-					case DEMO_REGISTRY_GETSUBKEYS:
 					case DEMO_REGISTRY_READ:
 					case DEMO_REGISTRY_WRITE:
-					case DEMO_REGISTRY_ERASE:
 					case DEMO_FILE_EXISTS:
 					case DEMO_FILE_READ:
 					case DEMO_FILE_WRITE:
-					case DEMO_SYNC:
-					case DEMO_ASSERT_STRING_EQUAL:
-					case DEMO_ASSERT_INT_EQUAL:
 						if (mDemoCommandQueued && mUpdateCount != mDemoQueuedSince) // queued across a tick with no claim: the replay has diverged
 						{
 							Shutdown();
@@ -2341,92 +2035,7 @@ bool SexyAppBase::Process(bool allowSleep)
 	if (mLoadingFailed)
 		Shutdown();
 
-	bool isVSynched = (!mPlayingDemoBuffer) && (mVSyncUpdates) && (!mLastDrawWasEmpty) && (!mVSyncBroken) &&
-		((!mIsPhysWindowed) || (mIsPhysWindowed && mWaitForVSync && !mSoftVSyncWait));
-	double aFrameFTime;
-	double anUpdatesPerUpdateF;
-
-	if (mVSyncUpdates)
-	{
-		aFrameFTime = (1000.0 / mSyncRefreshRate) / mUpdateMultiplier;
-		anUpdatesPerUpdateF = static_cast<float>(1000.0 / (mFrameTime * mSyncRefreshRate));
-	}
-	else
-	{
-		aFrameFTime = mFrameTime / mUpdateMultiplier;
-		anUpdatesPerUpdateF = 1.0;
-	}
-
-	// Do we need to fast forward?
-	if (mPlayingDemoBuffer)
-	{
-		if (mUpdateCount < mFastForwardToUpdateNum || mFastForwardToMarker)
-		{
-			if (!mDemoMute && !mFastForwardStep)
-			{
-				mDemoMute = true;
-				Mute(true);
-			}
-
-			static uint32_t aTick = static_cast<uint32_t>(SDL_GetTicks());
-			while (mUpdateCount < mFastForwardToUpdateNum || mFastForwardToMarker)
-			{
-				ClearUpdateBacklog();
-				uint32_t aLastUpdateCount = mUpdateCount;
-
-				// Actual updating code below
-
-				bool hadRealUpdate = DoUpdateFrames();
-
-				if (hadRealUpdate)
-				{
-					mPendingUpdatesAcc += anUpdatesPerUpdateF;
-					mPendingUpdatesAcc -= 1.0;
-					ProcessSafeDeleteList();
-
-					// Process any extra updates
-					while (mPendingUpdatesAcc >= 1.0)
-					{
-						// These should just be IDLE commands we have to clear out
-						ProcessDemo();
-
-						bool hasRealUpdate = DoUpdateFrames();
-						DBG_ASSERTE(hasRealUpdate);
-
-						if (!hasRealUpdate)
-							break;
-
-						ProcessSafeDeleteList();
-						mPendingUpdatesAcc -= 1.0;
-					}
-
-					DoUpdateFramesF(static_cast<float>(anUpdatesPerUpdateF));
-					ProcessSafeDeleteList();
-				}
-
-				// If the update count doesn't change, its because we are
-				//  playing back a demo and need to read more
-				if (aLastUpdateCount == mUpdateCount)
-					return true;
-
-				uint32_t aNewTick = static_cast<uint32_t>(SDL_GetTicks());
-				if (aNewTick - aTick >= 1000 || mFastForwardStep) // let the app draw some
-				{
-					mFastForwardStep = false;
-					aTick = static_cast<uint32_t>(SDL_GetTicks());
-					DrawDirtyStuff();
-					return true;
-				}
-			}
-		}
-
-		if (mDemoMute)
-		{
-			mDemoMute = false;
-			mSoundManager->StopAllSounds();
-			Unmute(true);
-		}
-	}
+	const double aFrameFTime = mFrameTime / mUpdateMultiplier;
 
 	// Make sure we're not paused
 	if ((!mPaused) && (mUpdateMultiplier > 0))
@@ -2435,10 +2044,7 @@ bool SexyAppBase::Process(bool allowSleep)
 
 		int aCumSleepTime = 0;
 
-		// When we are VSynching, only calculate this FTimeAcc right after drawing
-
-		if (!isVSynched)
-			UpdateFTimeAcc();
+		UpdateFTimeAcc();
 
 		// mNonDrawCount is used to make sure we draw the screen at least
 		// 10 times per second, even if it means we have to slow down
@@ -2450,44 +2056,8 @@ bool SexyAppBase::Process(bool allowSleep)
 		{
 			if ((++mNonDrawCount < static_cast<int>(ceil(10 * mUpdateMultiplier))) || (!mLoaded))
 			{
-				bool doUpdate = false;
-
-				if (isVSynched)
+				if (mUpdateFTimeAcc >= aFrameFTime)
 				{
-					// Synch'ed to vertical refresh, so update as soon as possible after draw
-					doUpdate = (!mHasPendingDraw) || (mUpdateFTimeAcc >= static_cast<int>(aFrameFTime * 0.75));
-				}
-				else if (mUpdateFTimeAcc >= aFrameFTime)
-				{
-					doUpdate = true;
-				}
-
-				if (doUpdate)
-				{
-					// Do VSyncBroken test.  This test fails if we're in fullscreen and
-					// "don't vsync" has been forced in Advanced settings up Display Properties
-					if ((!mPlayingDemoBuffer) && (mUpdateMultiplier == 1.0))
-					{
-						mVSyncBrokenTestUpdates++;
-						if (mVSyncBrokenTestUpdates >= static_cast<uint32_t>((1000 + mFrameTime - 1) / mFrameTime))
-						{
-							// It has to be running 33% fast to be "broken" (25% = 1/0.800)
-							if (aStartTime - mVSyncBrokenTestStartTick <= 800)
-							{
-								// The test has to fail 3 times in a row before we decide that
-								//  vsync is broken overall
-								mVSyncBrokenCount++;
-								if (mVSyncBrokenCount >= 3)
-									mVSyncBroken = true;
-							}
-							else
-								mVSyncBrokenCount = 0;
-
-							mVSyncBrokenTestStartTick = aStartTime;
-							mVSyncBrokenTestUpdates = 0;
-						}
-					}
-
 					bool hadRealUpdate = DoUpdateFrames();
 					if (hadRealUpdate)
 						mUpdateAppState = UPDATESTATE_PROCESS_2;
@@ -2501,39 +2071,9 @@ bool SexyAppBase::Process(bool allowSleep)
 		{
 			mUpdateAppState = UPDATESTATE_PROCESS_DONE;
 
-			mPendingUpdatesAcc += anUpdatesPerUpdateF;
-			mPendingUpdatesAcc -= 1.0;
 			ProcessSafeDeleteList();
 
-			// Process any extra updates
-			while (mPendingUpdatesAcc >= 1.0)
-			{
-				// These should just be IDLE commands we have to clear out
-				ProcessDemo();
-
-				++mNonDrawCount;
-				bool hasRealUpdate = DoUpdateFrames();
-				DBG_ASSERTE(hasRealUpdate);
-
-				if (!hasRealUpdate)
-					break;
-
-				ProcessSafeDeleteList();
-				mPendingUpdatesAcc -= 1.0;
-			}
-
-			DoUpdateFramesF(static_cast<float>(anUpdatesPerUpdateF));
-			ProcessSafeDeleteList();
-
-			// Don't let mUpdateFTimeAcc dip below 0
-			//  Subtract an extra 0.2ms, because sometimes refresh rates have some
-			//  fractional component that gets truncated, and it's better to take off
-			//  too much to keep our timing tending toward occuring right after
-			//  redraws
-			if (isVSynched)
-				mUpdateFTimeAcc = std::max(mUpdateFTimeAcc - aFrameFTime - 0.2f, 0.0);
-			else
-				mUpdateFTimeAcc -= aFrameFTime;
+			mUpdateFTimeAcc -= aFrameFTime;
 
 			if (mRelaxUpdateBacklogCount > 0)
 				mUpdateFTimeAcc = 0;
@@ -2680,31 +2220,10 @@ bool SexyAppBase::UpdateAppStep(bool* updated)
 	else
 	{
 		// Process changes state by itself
-		if (mStepMode)
-		{
-			if (mStepMode==2)
-			{
-#ifndef __EMSCRIPTEN__
-				SDL_DelayNS(static_cast<Uint64>(mFrameTime) * 1000000ULL);
-#endif
-
-				mUpdateAppState = UPDATESTATE_PROCESS_DONE; // skip actual update until next step
-			}
-			else
-			{
-				mStepMode = 2;
-				DoUpdateFrames();
-				DoUpdateFramesF(1.0f);
-				DrawDirtyStuff();
-			}
-		}
-		else
-		{
-			uint32_t anOldUpdateCnt = mUpdateCount;
-			Process();
-			if (updated != nullptr)
-				*updated = mUpdateCount != anOldUpdateCnt;
-		}
+		uint32_t anOldUpdateCnt = mUpdateCount;
+		Process();
+		if (updated != nullptr)
+			*updated = mUpdateCount != anOldUpdateCnt;
 	}
 
 	mUpdateAppDepth--;
@@ -2729,7 +2248,6 @@ bool SexyAppBase::InitGLInterface()
 	PreGLInterfaceInitHook();
 	DeleteNativeImageData();
 	const bool aResult = mGLInterface->Init();
-	DemoSyncRefreshRate();
 	if (aResult)
 	{
 		mScreenBounds.mX = ( mWidth - mGLInterface->mWidth ) / 2;
@@ -3288,20 +2806,6 @@ void SexyAppBase::Init()
 		Sexy::LogErrorLn("FATAL: Failed to create OpenGL interface.");
 		mShutdown = true;
 		return;
-	}
-
-	if (mPlayingDemoBuffer)
-	{
-		// Get video data
-
-		PrepareDemoCommand(true);
-		mDemoNeedsCommand = true;
-
-		DBG_ASSERTE(!mDemoIsShortCmd);
-		DBG_ASSERTE(mDemoCmdNum == DEMO_VIDEO_DATA);
-
-		mIsWindowed = mDemoBuffer.ReadBoolean();
-		mSyncRefreshRate = mDemoBuffer.ReadByte();
 	}
 
 	if (mSoundManager == nullptr)
@@ -3954,21 +3458,6 @@ bool SexyAppBase::Is3DAccelerationSupported()
 bool SexyAppBase::Is3DAccelerationRecommended()
 {
 	return true;
-}
-
-void SexyAppBase::DemoSyncRefreshRate()
-{
-	mSyncRefreshRate = mGLInterface->mRefreshRate;
-
-	if (mRecordingDemoBuffer)
-	{
-		WriteDemoTimingBlock();
-		mDemoBuffer.WriteNumBits(0, 1);
-		mDemoBuffer.WriteNumBits(DEMO_VIDEO_DATA, 5);
-		mDemoBuffer.WriteBoolean(mIsWindowed);
-		uint8_t aByte = static_cast<uint8_t>(mSyncRefreshRate);
-		mDemoBuffer.WriteByte(aByte);
-	}
 }
 
 void SexyAppBase::Set3DAcclerated([[maybe_unused]] bool is3D, [[maybe_unused]] bool reinit)

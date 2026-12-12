@@ -542,28 +542,6 @@ void WidgetContainer::UpdateAll(ModalFlags* theFlags)
 	mUpdateIteratorModified = true; // prevent incrementing iterator off the end of the list
 }
 
-void WidgetContainer::UpdateFAll(ModalFlags* theFlags, float theFrac)
-{
-	AutoModalFlags anAutoModalFlags(theFlags, mWidgetFlagsMod);
-
-	mUpdateIterator = mWidgets.begin();
-	while (mUpdateIterator != mWidgets.end())
-	{
-		mUpdateIteratorModified = false;
-
-		Widget* aWidget = *mUpdateIterator;
-		if (aWidget == mWidgetManager->mBaseModalWidget)
-			theFlags->mIsOver = true;
-
-		aWidget->UpdateFAll(theFlags, theFrac);
-
-		if (!mUpdateIteratorModified)
-			++mUpdateIterator;
-	}
-
-	mUpdateIteratorModified = true; // prevent incrementing iterator off the end of the list
-}
-
 void WidgetContainer::Draw(Graphics*){}
 
 void WidgetContainer::DrawAll(ModalFlags* theFlags, Graphics* g)

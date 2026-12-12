@@ -188,8 +188,6 @@ public:
 	int						mDisplayHeight;
 
 	Rect					mPresentationRect;
-	int						mRefreshRate;
-	int						mMillisecondsPerFrame;
 
 	std::unique_ptr<GLImage>	mScreenImage;
 
