@@ -352,6 +352,7 @@ protected:
 	void					ProcessSafeDeleteList();
 #ifdef __EMSCRIPTEN__
 	static void				EmscriptenMainLoopCallback();
+	void					EmscriptenNotifyExit();
 #endif
 	void					DoExit(int theCode);
 
@@ -550,6 +551,7 @@ public:
 	void					WriteDemoTimingBlock();
 	void					WriteDemoBuffer();
 	bool					ReadDemoBuffer(std::string &theError);
+	void					SetDemoPlaySpeed(double theSpeed);
 
 	// Registry access methods
 	bool					RegistryReadString(const std::string& theValueName, std::string* theString);

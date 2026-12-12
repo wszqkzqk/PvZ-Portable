@@ -36,7 +36,7 @@ EM_JS(void, WasmStartSoftKeyboard, (), {
 	var input = document.getElementById('pvz-soft-keyboard');
 	if (!input) return;
 
-	if (!Module.wasmSoftKeyboardState) {
+	if (!input.wasmSoftKeyboardState) {
 		var state = {
 			active: false,
 			pendingChars: [],
@@ -115,10 +115,10 @@ EM_JS(void, WasmStartSoftKeyboard, (), {
 			}
 		});
 
-		Module.wasmSoftKeyboardState = state;
+		input.wasmSoftKeyboardState = state;
 	}
 
-	var state = Module.wasmSoftKeyboardState;
+	var state = input.wasmSoftKeyboardState;
 	state.active = true;
 	state.pendingChars.length = 0;
 	state.pendingKeys.length = 0;
@@ -134,18 +134,17 @@ EM_JS(void, WasmStartSoftKeyboard, (), {
 
 EM_JS(void, WasmStopSoftKeyboard, (), {
 	var input = document.getElementById('pvz-soft-keyboard');
-	var state = Module.wasmSoftKeyboardState;
+	if (!input) return;
+	var state = input.wasmSoftKeyboardState;
 	if (state) {
 		state.active = false;
 		state.pendingChars.length = 0;
 		state.pendingKeys.length = 0;
 		state.lastValue = "";
 	}
-	if (input) {
-		input.value = "";
-		if (typeof input.blur === 'function') {
-			input.blur();
-		}
+	input.value = "";
+	if (typeof input.blur === 'function') {
+		input.blur();
 	}
 	if (Module.canvas && typeof Module.canvas.focus === 'function') {
 		Module.canvas.focus();
@@ -153,19 +152,22 @@ EM_JS(void, WasmStopSoftKeyboard, (), {
 });
 
 EM_JS(int, WasmPopSoftKeyboardChar, (), {
-	var state = Module.wasmSoftKeyboardState;
+	var input = document.getElementById('pvz-soft-keyboard');
+	var state = input && input.wasmSoftKeyboardState;
 	if (!state || state.pendingChars.length === 0) return 0;
 	return state.pendingChars.shift();
 });
 
 EM_JS(int, WasmPopSoftKeyboardKey, (), {
-	var state = Module.wasmSoftKeyboardState;
+	var input = document.getElementById('pvz-soft-keyboard');
+	var state = input && input.wasmSoftKeyboardState;
 	if (!state || state.pendingKeys.length === 0) return 0;
 	return state.pendingKeys.shift();
 });
 
 EM_JS(int, WasmHasSoftKeyboardEvents, (), {
-	var state = Module.wasmSoftKeyboardState;
+	var input = document.getElementById('pvz-soft-keyboard');
+	var state = input && input.wasmSoftKeyboardState;
 	if (!state) return 0;
 	return (state.pendingChars.length + state.pendingKeys.length) > 0 ? 1 : 0;
 });

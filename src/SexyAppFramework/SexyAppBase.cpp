@@ -501,6 +501,13 @@ bool SexyAppBase::ReadDemoBuffer(std::string &theError)
 	return true;
 }
 
+void SexyAppBase::SetDemoPlaySpeed(double theSpeed)
+{
+	mDemoPlaySpeed = theSpeed;
+	if (mPlayingDemoBuffer)
+		mUpdateMultiplier = theSpeed > 0.0 ? theSpeed : 1.0;
+}
+
 // Matches the reserved automatic naming pattern: theDemoPrefix + "-YYYYMMDD-HHMMSS[-N].dmo"
 static bool IsStampedDemoFileName(std::string_view theDemoPrefix, std::string_view theName)
 {
@@ -1237,18 +1244,22 @@ void SexyAppBase::Shutdown()
 			WriteToRegistry();
 
 #ifdef __EMSCRIPTEN__
+		WriteDemoBuffer();
 		// Exit browser fullscreen so the shell page returns to normal layout.
 		emscripten_exit_fullscreen();
-		EM_ASM(
-			if (typeof FS !== 'undefined' && FS.syncfs) {
-				FS.syncfs(false, function(err) {
-					if (err) console.warn('IDBFS sync error on shutdown:', err);
-				});
-			}
-		);
 #endif
 	}
 }
+
+#ifdef __EMSCRIPTEN__
+void SexyAppBase::EmscriptenNotifyExit()
+{
+	mMusicInterface.reset();
+	mSoundManager.reset();
+	SDL_Quit();
+	EM_ASM({ if (Module.onGameExit) Module.onGameExit(); });
+}
+#endif
 
 void SexyAppBase::DoExit([[maybe_unused]] int theCode)
 {
@@ -1260,9 +1271,7 @@ void SexyAppBase::DoExit([[maybe_unused]] int theCode)
 	else
 	{
 		Shutdown();
-		EM_ASM(
-			if (typeof window.onGameExit === 'function') window.onGameExit();
-		);
+		EmscriptenNotifyExit();
 	}
 #elif (defined(__ANDROID__) && !defined(__TERMUX__)) || defined(SDL_PLATFORM_IOS)
 	Shutdown();
@@ -1467,7 +1476,9 @@ void SexyAppBase::Popup(const std::string& theString)
 		ErrorApplicationConfig c;
 		errorApplicationCreate(&c, "Fatal error", theString.c_str());
 		errorApplicationShow(&c);
-#elif !defined(__EMSCRIPTEN__)
+#elif defined(__EMSCRIPTEN__)
+		EM_ASM({ if (Module.onGameError) Module.onGameError(UTF8ToString($0)); }, theString.c_str());
+#else
 		if (std::this_thread::get_id() == mPrimaryThreadId)
 			SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "FATAL ERROR", theString.c_str(), nullptr);
 #endif
@@ -2179,16 +2190,7 @@ void SexyAppBase::EmscriptenMainLoopCallback()
 		app->ProcessSafeDeleteList();
 		app->mRunning = false;
 		app->LogPerfStats();
-		EM_ASM(
-			if (typeof FS !== 'undefined' && FS.syncfs) {
-				FS.syncfs(false, function(err) {
-					if (err) console.warn('IDBFS sync error:', err);
-					if (typeof window.onGameExit === 'function') window.onGameExit();
-				});
-			} else {
-				if (typeof window.onGameExit === 'function') window.onGameExit();
-			}
-		);
+		app->EmscriptenNotifyExit();
 		return;
 	}
 	if (app->mExitToTop)
@@ -2205,6 +2207,27 @@ void SexyAppBase::EmscriptenMainLoopCallback()
 		if (!app->UpdateAppStep(&updated) || app->ShouldYieldWebFrame(aStartTick))
 			break;
 	}
+}
+
+extern "C" {
+
+EMSCRIPTEN_KEEPALIVE void PvzStopSession()
+{
+	SexyAppBase* app = Sexy::gSexyAppBase;
+	if (app == nullptr)
+		return;
+	if (app->mPlayingDemoBuffer)
+		app->mManualShutdown = true;
+	app->Shutdown();
+}
+
+EMSCRIPTEN_KEEPALIVE void PvzSetDemoPlaySpeed(double theSpeed)
+{
+	SexyAppBase* app = Sexy::gSexyAppBase;
+	if (app != nullptr && app->mPlayingDemoBuffer && std::isfinite(theSpeed) && theSpeed >= 0.0)
+		app->SetDemoPlaySpeed(theSpeed);
+}
+
 }
 #endif
 
@@ -2608,8 +2631,8 @@ void SexyAppBase::DoParseCmdLine()
 	else if (mRecordingDemoBuffer && !mHasCustomDemoFile)
 		mDemoFileName = GetTimestampedDemoFileName(mDemoPrefix);
 
-	if (mPlayingDemoBuffer && mDemoPlaySpeed > 0.0)
-		mUpdateMultiplier = mDemoPlaySpeed;
+	if (mPlayingDemoBuffer)
+		SetDemoPlaySpeed(mDemoPlaySpeed);
 
 	mCmdLineParsed = true;
 }

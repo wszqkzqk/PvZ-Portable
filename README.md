@@ -125,7 +125,7 @@ Download the unsigned IPA from [Releases](https://github.com/wszqkzqk/PvZ-Portab
 1. Open the [Online WebAssembly Player](https://wszqkzqk.github.io/PvZ-Portable/pvz-portable.html).
 2. Load your game assets from either a ZIP archive or a folder containing `main.pak` and `properties/`, then click **Start Game**.
    - All assets are processed locally in your browser and are never uploaded to any server.
-   - Saves are stored in browser IndexedDB and can be exported or imported as a ZIP archive using the on-screen controls.
+   - Saves are stored in browser IndexedDB; save import/export and `.dmo` replay recording/playback are available under **Advanced**.
 
 To self-host the WebAssembly build, download the WASM archive from [Releases](https://github.com/wszqkzqk/PvZ-Portable/releases) and serve it over HTTP (for example, `python3 -m http.server`). Opening the `.html` file directly via `file://` will not work due to browser security restrictions.
 
