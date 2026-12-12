@@ -586,8 +586,10 @@ bool FontData::HandleCommand(const ListDataElement& theParams)
 
 				if ((Image*)anImage != nullptr)
 				{
+#ifndef PVZP_LOW_MEMORY
 					if (isNew)
 						anImage->Palletize();
+#endif
 					aLayer->mImage = anImage;
 				}
 				else

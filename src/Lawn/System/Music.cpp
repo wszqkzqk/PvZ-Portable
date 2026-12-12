@@ -57,22 +57,28 @@ Music::Music()
 	mFadeOutDuration = 0;
 }
 
+static constexpr std::string_view MAIN_MUSIC_FILE = "sounds/mainmusic.mo3";
+static constexpr std::string_view CREDITS_MUSIC_FILE = "sounds/ZombiesOnYourLawn.ogg";
+static constexpr int MUSIC_LOADING_TASK_WEIGHT = 3500;
+
 struct MusicLoadEntry
 {
 	MusicFile					mMusicFile;
 	std::string_view			mFileName;
 };
 
-static constexpr int MUSIC_LOADING_TASK_WEIGHT = 3500;
 static constexpr MusicLoadEntry MUSIC_LOADING_FILES[] = {
-	{MusicFile::MUSIC_FILE_DRUMS, "sounds/mainmusic.mo3"},
-	{MusicFile::MUSIC_FILE_CREDITS_ZOMBIES_ON_YOUR_LAWN, "sounds/ZombiesOnYourLawn.ogg"}
+	{MusicFile::MUSIC_FILE_DRUMS, MAIN_MUSIC_FILE},
+	{MusicFile::MUSIC_FILE_CREDITS_ZOMBIES_ON_YOUR_LAWN, CREDITS_MUSIC_FILE}
 };
 
 const int Music::MUSIC_LOADING_TASKS = MUSIC_LOADING_TASK_WEIGHT * static_cast<int>(sizeof(MUSIC_LOADING_FILES) / sizeof(MUSIC_LOADING_FILES[0]));
 
 bool Music::PvzpLoadMusic(MusicFile theMusicFile, std::string_view theFileName)
 {
+	if (mMusicInterface->IsLoaded(theMusicFile))
+		return true;
+
 	std::string aFileName(theFileName);
 	std::string anExt;
 	const size_t aDot = aFileName.rfind('.');
@@ -161,22 +167,22 @@ void Music::LoadSong(MusicFile theMusicFile, std::string_view theFileName)
 
 void Music::MusicTitleScreenInit()
 {
-	LoadSong(MusicFile::MUSIC_FILE_MAIN_MUSIC, "sounds/mainmusic.mo3");
+	LoadSong(MusicFile::MUSIC_FILE_MAIN_MUSIC, MAIN_MUSIC_FILE);
 	MakeSureMusicIsPlaying(MusicTune::MUSIC_TUNE_TITLE_CRAZY_DAVE_MAIN_THEME);
 }
 
 void Music::MusicInit()
 {
+#ifdef PVZP_LOW_MEMORY
+	// Night drums and the credits song load on demand.
+	mApp->mCompletedLoadingThreadTasks += MUSIC_LOADING_TASKS;
+#else
 	for (const auto& aMusic : MUSIC_LOADING_FILES)
 	{
 		LoadSong(aMusic.mMusicFile, aMusic.mFileName);
 		mApp->mCompletedLoadingThreadTasks += MUSIC_LOADING_TASK_WEIGHT;
 	}
-}
-
-void Music::MusicCreditScreenInit()
-{
-	LoadSong(MusicFile::MUSIC_FILE_CREDITS_ZOMBIES_ON_YOUR_LAWN, "sounds/ZombiesOnYourLawn.ogg");
+#endif
 }
 
 void Music::StopAllMusic()
@@ -187,6 +193,12 @@ void Music::StopAllMusic()
 			mMusicInterface->StopMusic(mCurMusicFileMain);
 		if (mCurMusicFileDrums != MusicFile::MUSIC_FILE_NONE)
 			mMusicInterface->StopMusic(mCurMusicFileDrums);
+#ifdef PVZP_LOW_MEMORY
+		if (mCurMusicFileDrums != MusicFile::MUSIC_FILE_NONE)
+			mMusicInterface->UnloadMusic(mCurMusicFileDrums);
+		if (mCurMusicFileMain == MusicFile::MUSIC_FILE_CREDITS_ZOMBIES_ON_YOUR_LAWN)
+			mMusicInterface->UnloadMusic(mCurMusicFileMain);
+#endif
 	}
 
 	mCurMusicTune = MusicTune::MUSIC_TUNE_NONE;
@@ -221,6 +233,18 @@ void Music::PlayMusic(MusicTune theMusicTune, int theOffset, int theDrumsOffset)
 {
 	if (mMusicDisabled)
 		return;
+
+#ifdef PVZP_LOW_MEMORY
+	if (theMusicTune == MusicTune::MUSIC_TUNE_NIGHT_MOONGRAINS)
+		LoadSong(MusicFile::MUSIC_FILE_DRUMS, MAIN_MUSIC_FILE);
+	else if (theMusicTune == MusicTune::MUSIC_TUNE_CREDITS_ZOMBIES_ON_YOUR_LAWN)
+		LoadSong(MusicFile::MUSIC_FILE_CREDITS_ZOMBIES_ON_YOUR_LAWN, CREDITS_MUSIC_FILE);
+	if (mMusicDisabled)
+	{
+		StopAllMusic();
+		return;
+	}
+#endif
 
 	mCurMusicTune = theMusicTune;
 	mCurMusicFileMain = MusicFile::MUSIC_FILE_NONE;

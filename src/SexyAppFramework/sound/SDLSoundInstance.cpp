@@ -26,12 +26,12 @@
 
 using namespace Sexy;
 
-SDLSoundInstance::SDLSoundInstance(SDLSoundManager* theSoundManager, MIX_Audio* theAudio, int theDurationMs)
+SDLSoundInstance::SDLSoundInstance(SDLSoundManager* theSoundManager, intptr_t theSfxID)
 {
 	mSoundManagerP = theSoundManager;
-	mAudio = theAudio;
+	mSfxID = theSfxID;
 	mTrack = MIX_CreateTrack(theSoundManager->mMixer);
-	mDurationMs = theDurationMs;
+	mDurationMs = 0;
 	mReleased = false;
 	mAutoRelease = false;
 	mHasPlayed = false;
@@ -108,18 +108,15 @@ bool SDLSoundInstance::Play(bool looping, bool autoRelease)
 	mHasPlayed = true;
 	mAutoRelease = autoRelease;
 
+	if (!mSoundManagerP->AttachAudio(mSfxID, mTrack, mDurationMs))
+		return false;
+
 	if (gSexyAppBase->IsInDemoMode())
 	{
 		mDemoLooping = looping;
 		mDemoEndUpdateCount = gSexyAppBase->mUpdateCount +
 			static_cast<uint32_t>(mDurationMs / (10.0 * mPitch)) + 1;
 	}
-
-	if (mAudio == nullptr || mTrack == nullptr)
-		return false;
-
-	if (!MIX_SetTrackAudio(mTrack, mAudio))
-		return false;
 
 	RehupVolume();
 	MIX_SetTrackFrequencyRatio(mTrack, mPitch);
@@ -137,7 +134,10 @@ void SDLSoundInstance::Stop()
 {
 	mDemoEndUpdateCount = 0;
 	if (mTrack != nullptr)
+	{
 		MIX_StopTrack(mTrack, 0);
+		MIX_SetTrackAudio(mTrack, nullptr);
+	}
 	mAutoRelease = false;
 }
 
@@ -145,13 +145,13 @@ bool SDLSoundInstance::IsPlaying()
 {
 	if (gSexyAppBase->IsInDemoMode())
 	{
-		if (mAudio == nullptr || !mHasPlayed || mDemoEndUpdateCount == 0)
+		if (!mHasPlayed || mDemoEndUpdateCount == 0)
 			return false;
 		if (mDemoLooping)
 			return true;
 		return gSexyAppBase->mUpdateCount < mDemoEndUpdateCount;
 	}
-	return mAudio != nullptr && mHasPlayed && mTrack != nullptr && MIX_TrackPlaying(mTrack);
+	return mHasPlayed && mTrack != nullptr && MIX_TrackPlaying(mTrack);
 }
 
 bool SDLSoundInstance::IsReleased()

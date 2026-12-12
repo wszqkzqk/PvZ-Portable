@@ -27,6 +27,7 @@
 #include "PvzpCommon.h"
 #include "PvzpStringFile.h"
 #include "graphics/Font.h"
+#include "paklib/PakInterface.h"
 
 int gPvzpStringFormatCount;
 PvzpStringListFormat* gPvzpStringFormats;
@@ -146,7 +147,7 @@ bool PvzpStringListReadItems(const char* theFileText)
 bool PvzpStringListReadFile(const char* theFileName)
 {
 	std::string aFileContent;
-	if (!gSexyAppBase->ReadUTF8StringFromFile(theFileName, &aFileContent))
+	if (!Sexy::ReadAssetString(theFileName, &aFileContent))
 	{
 		PvzpLogLn("Failed to open '{}'", theFileName);
 		return false;

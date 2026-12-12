@@ -152,7 +152,7 @@ Image* GetPNGImage(const std::string& theFileName)
 	png_set_gray_to_rgb(png_ptr);
 
 	row_pointers = new png_bytep[height];
-	aBits = new uint32_t[width*height];
+	aBits = new uint32_t[static_cast<size_t>(width) * height + 1];
 	for (uint32_t i = 0; i < height; i++)
 	{
 		row_pointers[i] = (png_bytep)(aBits + i*width);
@@ -233,7 +233,7 @@ Image* GetTGAImage(const std::string& theFileName)
 
 	anImage->mWidth = anImageWidth;
 	anImage->mHeight = anImageHeight;
-	anImage->mBits = std::make_unique<uint32_t[]>(anImageWidth*anImageHeight);
+	anImage->mBits = std::make_unique<uint32_t[]>(static_cast<size_t>(anImageWidth) * anImageHeight + 1);
 
 	p_fread(anImage->mBits.get(), 4, anImage->mWidth*anImage->mHeight, aTGAFile.get());
 
@@ -516,7 +516,7 @@ constexpr const int NullCode = -1;
 		pass = 0;
 		top_stack = pixel_stack.get();
 
-		uint32_t* aBits = new uint32_t[width * height];
+		uint32_t* aBits = new uint32_t[static_cast<size_t>(width) * height + 1];
 
 		uint8_t* c = nullptr;
 
@@ -1061,7 +1061,7 @@ Image* GetJPEGImage(const std::string& theFileName)
 	uint8_t** buffer = (*cinfo.mem->alloc_sarray)
 		((j_common_ptr) &cinfo, JPOOL_IMAGE, row_stride, 1);
 
-	aBits = new uint32_t[cinfo.output_width*cinfo.output_height];
+	aBits = new uint32_t[static_cast<size_t>(cinfo.output_width) * cinfo.output_height + 1];
 	uint32_t* q = aBits;
 
 	if (cinfo.output_components==1)
@@ -1110,7 +1110,6 @@ Image* GetJPEGImage(const std::string& theFileName)
 	return anImage;
 }
 
-int ImageLib::gAlphaComposeColor = 0xFFFFFF;
 bool ImageLib::gAutoLoadAlpha = true;
 bool ImageLib::gIgnoreJPEG2000Alpha = true;
 
@@ -1208,7 +1207,7 @@ static void ApplyAlphaAsImage(Image* theImage, uint32_t theBaseColor)
 		aBits[i] = theBaseColor | ((aBits[i] & 0xFF) << 24);
 }
 
-Image* ImageLib::GetImage(const std::string& theFilename, bool lookForAlphaImage)
+Image* ImageLib::GetImage(const std::string& theFilename, bool lookForAlphaImage, uint32_t theAlphaComposeColor)
 {
 	if (!gAutoLoadAlpha)
 		lookForAlphaImage = false;
@@ -1260,7 +1259,7 @@ Image* ImageLib::GetImage(const std::string& theFilename, bool lookForAlphaImage
 		else
 		{
 			anImage = anAlphaImage.release();
-			ApplyAlphaAsImage(anImage, static_cast<uint32_t>(gAlphaComposeColor));
+			ApplyAlphaAsImage(anImage, theAlphaComposeColor);
 		}
 	}
 

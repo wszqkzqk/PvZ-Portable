@@ -505,6 +505,7 @@ void LawnApp::KillCreditScreen()
 {
 	if (mCreditScreen)
 	{
+		mEffectSystem->EffectSystemFreeAll();
 		mWidgetManager->RemoveWidget(mCreditScreen.get());
 		SafeDeleteWidget(mCreditScreen.release());
 	}
@@ -1187,7 +1188,7 @@ void LawnApp::Init()
 		return;
 	}
 
-	if (!PvzpLoadResources("Init"))
+	if (!mResourceManager->AcquireGroup("Init"))
 	{
 		return;
 	}
@@ -1641,7 +1642,7 @@ void LawnApp::LoadGroup(const char* theGroupName, int theGroupAveMsToLoad)
 
 void LawnApp::LoadingThreadProc()
 {
-	if (!PvzpLoadResources("LoaderBar"))
+	if (!mResourceManager->AcquireGroup("LoaderBar"))
 		return;
 
 	PvzpStringListLoad("Properties/LawnStrings.txt");
@@ -1728,6 +1729,7 @@ void LawnApp::FastLoad(GameMode theGameMode)
 
 void LawnApp::LoadingThreadCompleted()
 {
+	DiscardReloadableImageBits();
 }
 
 void LawnApp::LoadingCompleted()

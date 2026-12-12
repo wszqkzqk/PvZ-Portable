@@ -27,6 +27,7 @@
 #include <vector>
 #include "../ConstEnums.h"
 #include "misc/KeyCodes.h"
+#include "misc/ResourceGroupTracker.h"
 
 using namespace Sexy;
 class LawnApp;
@@ -61,7 +62,7 @@ public:
 	bool                        mUpsellHideBoard;                 // Whether to hide the board during upsell
 	std::unique_ptr<ChallengeScreen> mUpsellChallengeScreen;      // The challenge screen inserted during upsell
 	bool                        mPreUpdatingBoard;                // Whether the board is pre-updating during scene setup
-	std::vector<std::string> mLoadedResourceNames;
+	Sexy::ResourceGroupTracker mResourceGroups;
 
 public:
 	CutScene();

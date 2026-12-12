@@ -26,6 +26,7 @@
 #define PVZP_SEXYAPPFRAMEWORK_MISC_RESOURCEMANAGER_H
 
 #include "Common.h"
+#include "ResourceGroupTracker.h"
 #include "graphics/Image.h"
 #include "SexyAppBase.h"
 #include "XMLParser.h"
@@ -129,6 +130,9 @@ public: // TODO: revert to protected
 	typedef std::map<std::string,ResList,StringLessNoCase> ResGroupMap;
 
 	std::set<std::string,StringLessNoCase> mLoadedGroups;
+#ifdef PVZP_LOW_MEMORY
+	std::map<std::string, int, StringLessNoCase> mGroupRefCounts;
+#endif
 
 	ResMap					mImageMap;
 	ResMap					mSoundMap;
@@ -192,6 +196,8 @@ public:
 
 	virtual void			StartLoadResources(const std::string &theGroup);
 	virtual bool			LoadResources(const std::string &theGroup);
+	bool					AcquireGroup(const std::string& theGroup);
+	void					ReleaseGroup(const std::string& theGroup);
 
 	bool					ReplaceImage(const std::string &theId, Image *theImage);
 	bool					ReplaceSound(const std::string &theId, intptr_t theSound);
@@ -220,7 +226,6 @@ public:
 	void					SetAllowMissingProgramImages(bool allow);
 
 	virtual void			DeleteResources(const std::string &theGroup);
-	void					ReleaseTrackedResources(std::vector<std::string>& theNames);
 	void					DeleteExtraImageBuffers(const std::string &theGroup);
 
 	const ResList*			GetCurResGroupList()	{return mCurResGroupList;}

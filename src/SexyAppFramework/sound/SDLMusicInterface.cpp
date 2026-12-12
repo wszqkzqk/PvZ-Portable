@@ -108,6 +108,12 @@ bool SDLMusicInterface::LoadMusic(int theSongId, const std::string& theFileName)
 	return InsertMusic(mMixer, theSongId, std::move(aMusicInfo), mMusicMap, mGlobalVolume);
 }
 
+bool SDLMusicInterface::IsLoaded(int theSongId)
+{
+	std::scoped_lock anAutoCrit(mMusicMapMutex);
+	return mMusicMap.contains(theSongId);
+}
+
 bool SDLMusicInterface::LoadMusicFromMemory(int theSongId, const void* theData, size_t theSize, std::string_view theExtension)
 {
 	std::scoped_lock anAutoCrit(mMusicMapMutex);

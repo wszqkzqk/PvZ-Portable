@@ -342,8 +342,7 @@ CreditScreen::CreditScreen(LawnApp* theApp)
 
 	mApp->mEffectSystem->EffectSystemFreeAll();
 	mApp->mMusic->StopAllMusic();
-	mLoadedResourceNames.push_back("DelayLoad_Credits");
-	PvzpLoadResources("DelayLoad_Credits");
+	mResourceGroups.Acquire("DelayLoad_Credits");
 
 	mBrainPosX = 0.0f;
 	mBrainPosY = 0.0f;
@@ -399,15 +398,12 @@ void CreditScreen::RemovedFromManager(WidgetManager* theWidgetManager)
 void CreditScreen::PreLoadCredits()
 {
 	mPreloaded = true;
-	mLoadedResourceNames.push_back("DelayLoad_Background1");
-	mLoadedResourceNames.push_back("DelayLoad_Background2");
-	mLoadedResourceNames.push_back("DelayLoad_Background3");
-	mLoadedResourceNames.push_back("DelayLoad_Background4");
-	mLoadedResourceNames.push_back("DelayLoad_Background5");
-	mLoadedResourceNames.push_back("DelayLoad_Background6");
-
-	for (std::string& resource : mLoadedResourceNames)
-		PvzpLoadResources(resource.c_str());
+	mResourceGroups.Acquire("DelayLoad_Background1");
+	mResourceGroups.Acquire("DelayLoad_Background2");
+	mResourceGroups.Acquire("DelayLoad_Background3");
+	mResourceGroups.Acquire("DelayLoad_Background4");
+	mResourceGroups.Acquire("DelayLoad_Background5");
+	mResourceGroups.Acquire("DelayLoad_Background6");
 
 	ReanimatorEnsureDefinitionLoaded(ReanimationType::REANIM_CREDITS_MAIN, true);
 	ReanimationPreload(ReanimationType::REANIM_CREDITS_MAIN);

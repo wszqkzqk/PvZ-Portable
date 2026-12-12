@@ -125,8 +125,6 @@ CutScene::CutScene()
 CutScene::~CutScene()
 {
 	mApp->mMuteSoundsForCutscene = false;
-
-	mApp->mResourceManager->ReleaseTrackedResources(mLoadedResourceNames);
 }
 
 void CutScene::PlaceAZombie(ZombieType theZombieType, int theGridX, int theGridY)
@@ -342,8 +340,6 @@ void CutScene::PreloadResources()
 	}
 	mPreloaded = true;
 
-	mLoadedResourceNames.clear();
-
 	PerfTimer aTimer;
 	aTimer.Start();
 
@@ -441,10 +437,10 @@ void CutScene::PreloadResources()
 	}
 	if (mApp->mGameMode == GameMode::GAMEMODE_UPSELL)
 	{
-		mLoadedResourceNames.push_back("DelayLoad_Background3");
-		mLoadedResourceNames.push_back("DelayLoad_Background4");
-		mLoadedResourceNames.push_back("DelayLoad_Background5");
-		mLoadedResourceNames.push_back("DelayLoad_ChallengeScreen");
+		mResourceGroups.Acquire("DelayLoad_Background3");
+		mResourceGroups.Acquire("DelayLoad_Background4");
+		mResourceGroups.Acquire("DelayLoad_Background5");
+		mResourceGroups.Acquire("DelayLoad_ChallengeScreen");
 		Zombie::PreloadZombieResources(ZombieType::ZOMBIE_NORMAL);
 		Zombie::PreloadZombieResources(ZombieType::ZOMBIE_TRAFFIC_CONE);
 		Zombie::PreloadZombieResources(ZombieType::ZOMBIE_PAIL);
@@ -475,8 +471,8 @@ void CutScene::PreloadResources()
 	}
 	if (mApp->mGameMode == GameMode::GAMEMODE_INTRO)
 	{
-		mLoadedResourceNames.push_back("DelayLoad_Background3");
-		mLoadedResourceNames.push_back("DelayLoad_Credits");
+		mResourceGroups.Acquire("DelayLoad_Background3");
+		mResourceGroups.Acquire("DelayLoad_Credits");
 		Zombie::PreloadZombieResources(ZombieType::ZOMBIE_NORMAL);
 		Zombie::PreloadZombieResources(ZombieType::ZOMBIE_TRAFFIC_CONE);
 		Zombie::PreloadZombieResources(ZombieType::ZOMBIE_PAIL);
@@ -490,9 +486,6 @@ void CutScene::PreloadResources()
 		Plant::PreloadPlantResources(SeedType::SEED_SPIKEWEED);
 		Plant::PreloadPlantResources(SeedType::SEED_TANGLEKELP);
 	}
-
-	for (std::string& resource : mLoadedResourceNames)
-		PvzpLoadResources(resource.c_str());
 
 	PlaceStreetZombies();
 

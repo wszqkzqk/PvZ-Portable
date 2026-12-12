@@ -111,6 +111,7 @@ void                                ReanimationFreeDefinition(ReanimatorDefiniti
 void                                ReanimatorEnsureDefinitionLoaded(ReanimationType theReanimType, bool theIsPreloading);
 void                                ReanimatorLoadDefinitions(const ReanimationParams* theReanimationParamArray, int theReanimationParamArraySize);
 void                                ReanimatorFreeDefinitions();
+void                                ReanimatorFreeUnusedDefinitions();
 
 extern const ReanimationParams gLawnReanimationArray[static_cast<int>(ReanimationType::NUM_REANIMS)];
 

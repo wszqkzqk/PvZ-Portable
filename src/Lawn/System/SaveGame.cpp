@@ -2218,7 +2218,7 @@ static void FixBoardAfterLoad(Board* theBoard)
 static bool LawnLoadGameV4(Board* theBoard, const std::string& theFilePath)
 {
 	Buffer aBuffer;
-	if (!gSexyAppBase->ReadBufferFromFile(theFilePath, &aBuffer, false))
+	if (!gSexyAppBase->ReadBufferFromFile(theFilePath, &aBuffer))
 		return false;
 	if (static_cast<uint32_t>(aBuffer.GetDataLen()) < sizeof(SaveFileHeaderV4))
 		return false;
@@ -2740,7 +2740,7 @@ bool LawnLoadGame(Board* theBoard, const std::string& theFilePath)
 	SaveGameContext aContext;
 	aContext.mFailed = false;
 	aContext.mReading = true;
-	if (!gSexyAppBase->ReadBufferFromFile(theFilePath, &aContext.mBuffer, false))
+	if (!gSexyAppBase->ReadBufferFromFile(theFilePath, &aContext.mBuffer))
 	{
 		return false;
 	}

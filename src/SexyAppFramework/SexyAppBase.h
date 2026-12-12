@@ -486,11 +486,12 @@ public:
 	void					SetCursor(int theCursorNum);
 	int						GetCursor();
 	void					EnableCustomCursors(bool enabled);
-	virtual GLImage*		GetImage(const std::string& theFileName, bool commitBits = true);
+	virtual GLImage*		GetImage(const std::string& theFileName, bool commitBits = true, uint32_t theAlphaComposeColor = 0xFFFFFF);
 	virtual SharedImageRef	SetSharedImage(const std::string& theFileName, const std::string& theVariant, GLImage* theImage, bool* isNew);
-	virtual SharedImageRef	GetSharedImage(const std::string& theFileName, const std::string& theVariant = "", bool* isNew = nullptr);
+	virtual SharedImageRef	GetSharedImage(const std::string& theFileName, const std::string& theVariant = "", bool* isNew = nullptr, uint32_t theAlphaComposeColor = 0xFFFFFF);
 
 	void					CleanSharedImages();
+	void					DiscardReloadableImageBits();
 	void					PrecacheAdditive(MemoryImage* theImage);
 	void					PrecacheAlpha(MemoryImage* theImage);
 	void					PrecacheNative(MemoryImage* theImage);
@@ -601,9 +602,8 @@ public:
 	bool					RegistryEraseKey(const std::string& theKeyName);
 	void					RegistryEraseValue(const std::string& theValueName);
 
-	// File access methods
-	bool					ReadBufferFromFile(const std::string& theFileName, Buffer* theBuffer, bool dontWriteToDemo = false);
-	bool					ReadUTF8StringFromFile(const std::string& theFileName, std::string* theString);
+	// User-data file access (recorded in demos); static game assets use ReadAssetFile/ReadAssetString
+	bool					ReadBufferFromFile(const std::string& theFileName, Buffer* theBuffer);
 	bool					WriteBytesToFile(const std::string& theFileName, const void *theData, size_t theDataLen);
 	bool					FileExists(const std::string& theFileName);
 	bool					EraseFile(const std::string& theFileName);

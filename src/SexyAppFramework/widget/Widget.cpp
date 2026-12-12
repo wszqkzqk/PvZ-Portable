@@ -51,10 +51,7 @@ Widget::Widget()
 	mTabNext = nullptr;
 }
 
-Widget::~Widget()
-{
-	gSexyAppBase->mResourceManager->ReleaseTrackedResources(mLoadedResourceNames);
-}
+Widget::~Widget() = default;
 
 void Widget::WidgetRemovedHelper()
 {

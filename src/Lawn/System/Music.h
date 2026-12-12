@@ -124,7 +124,6 @@ public:
 	void				FadeOut(int theFadeOutDuration);
 	void						SetupVolumeForTune(MusicTune theMusicTune, float theDrumsVolume, float theHihatsVolume);
 	int				GetMusicOrder(MusicFile theMusicFile);
-	void						MusicCreditScreenInit();
 };
 
 #endif

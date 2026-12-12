@@ -108,6 +108,12 @@ void ResourceManager::DeleteResources(const std::string &theGroup)
 	DeleteResources(mImageMap,theGroup);
 	DeleteResources(mSoundMap,theGroup);
 	DeleteResources(mFontMap,theGroup);
+#ifdef PVZP_LOW_MEMORY
+	if (theGroup.empty())
+		mGroupRefCounts.clear();
+	else
+		mGroupRefCounts.erase(theGroup);
+#endif
 	mLoadedGroups.erase(theGroup);
 }
 
@@ -116,13 +122,55 @@ void ResourceManager::DeleteSound(const std::string &theName)
 	ReplaceSound(theName, -1);
 }
 
-void ResourceManager::ReleaseTrackedResources(std::vector<std::string>& theNames)
+bool ResourceManager::AcquireGroup(const std::string& theGroup)
 {
 #ifdef PVZP_LOW_MEMORY
-	for (const std::string& aName : theNames)
-		DeleteResources(aName);
+	if (IsGroupLoaded(theGroup))
+	{
+		auto anItr = mGroupRefCounts.find(theGroup);
+		if (anItr != mGroupRefCounts.end() && anItr->second > 0)
+			++anItr->second;
+		return true;
+	}
+#else
+	if (IsGroupLoaded(theGroup))
+		return true;
 #endif
-	theNames.clear();
+	if (!LoadResources(theGroup))
+		return false;
+#ifdef PVZP_LOW_MEMORY
+	mGroupRefCounts[theGroup] = 1;
+#endif
+	return true;
+}
+
+void ResourceManager::ReleaseGroup(const std::string& theGroup)
+{
+#ifdef PVZP_LOW_MEMORY
+	auto anItr = mGroupRefCounts.find(theGroup);
+	if (anItr != mGroupRefCounts.end() && anItr->second > 0 && --anItr->second == 0)
+		DeleteResources(theGroup);
+#endif
+}
+
+bool ResourceGroupTracker::Acquire(const std::string& theGroup)
+{
+	for (const std::string& aHeld : mGroups)
+		if (Sexy::StrEqualsIgnoreCase(aHeld, theGroup))
+			return true;
+	if (gSexyAppBase == nullptr || gSexyAppBase->mResourceManager == nullptr ||
+		!gSexyAppBase->mResourceManager->AcquireGroup(theGroup))
+		return false;
+	mGroups.push_back(theGroup);
+	return true;
+}
+
+void ResourceGroupTracker::Release()
+{
+	if (gSexyAppBase != nullptr && gSexyAppBase->mResourceManager != nullptr)
+		for (const std::string& aGroup : mGroups)
+			gSexyAppBase->mResourceManager->ReleaseGroup(aGroup);
+	mGroups.clear();
 }
 
 void ResourceManager::DeleteExtraImageBuffers(const std::string &theGroup)
@@ -622,7 +670,7 @@ bool ResourceManager::LoadAlphaGridImage(ImageRes *theRes, GLImage *theImage)
 	if (anAlphaImage->mWidth!=aCelWidth || anAlphaImage->mHeight!=aCelHeight)
 		return Fail(std::format("GridAlphaImage size mismatch between {} and {}", theRes->mPath, theRes->mAlphaGridImage));
 
-	uint32_t *aMasterRowPtr = theImage->mBits.get();
+	uint32_t *aMasterRowPtr = theImage->GetBits();
 	for (int i=0; i < aNumRows; i++)
 	{
 		uint32_t *aMasterColPtr = aMasterRowPtr;
@@ -665,7 +713,7 @@ bool ResourceManager::LoadAlphaImage(ImageRes *theRes, GLImage *theImage)
 	if (anAlphaImage->mWidth!=theImage->mWidth || anAlphaImage->mHeight!=theImage->mHeight)
 		return Fail(std::format("AlphaImage size mismatch between {} and {}", theRes->mPath, theRes->mAlphaImage));
 
-	uint32_t* aBits1 = theImage->mBits.get();
+	uint32_t* aBits1 = theImage->GetBits();
 	uint32_t* aBits2 = anAlphaImage->mBits.get();
 	int aSize = theImage->mWidth*theImage->mHeight;
 
@@ -690,9 +738,7 @@ bool ResourceManager::DoLoadImage(ImageRes *theRes)
 	//SEXY_PERF_END("ResourceManager:GetImage");
 
 	bool isNew;
-	ImageLib::gAlphaComposeColor = theRes->mAlphaColor;
-	SharedImageRef aSharedImageRef = gSexyAppBase->GetSharedImage(theRes->mPath, theRes->mVariant, &isNew);
-	ImageLib::gAlphaComposeColor = 0xFFFFFF;
+	SharedImageRef aSharedImageRef = gSexyAppBase->GetSharedImage(theRes->mPath, theRes->mVariant, &isNew, theRes->mAlphaColor);
 
 	GLImage* aGLImage = (GLImage*) aSharedImageRef;
 
