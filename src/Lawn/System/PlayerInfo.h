@@ -77,6 +77,7 @@ public:
 	uint32_t            mFinishedAdventure;                 //+0x2C
 	uint32_t            mChallengeRecords[100];             //+0x30
 	uint32_t            mPurchases[80];                     //+0x1C0
+	uint32_t            mRandomUnlockedSeeds[NUM_SEEDS_IN_CHOOSER];
 	uint32_t            mPlayTimeActivePlayer;              //+0x300
 	uint32_t            mPlayTimeInactivePlayer;            //+0x304
 	int32_t             mHasUsedCheatKeys;                  //+0x308

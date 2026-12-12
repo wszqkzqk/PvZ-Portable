@@ -207,6 +207,7 @@ public:
 	int32_t							mFlagRaiseCounter;
 	int32_t							mIceTrapCounter;
 	int32_t							mBoardRandSeed;
+	ZombieType						mZombieRandomizerMap[NUM_ZOMBIE_TYPES];
 	ParticleSystemID				mPoolSparklyParticleID;
 	ReanimationID					mFwooshID[MAX_GRID_SIZE_Y][12];
 	int32_t							mFwooshCountDown;
@@ -253,6 +254,8 @@ public:
 	Board(LawnApp* theApp);
 	~Board() override;
 
+	void							InitLevelRandomizers();
+	ZombieType						GetRandomizedZombieType(ZombieType theZombieType);
 	void							DisposeBoard();
 	int								CountSunBeingCollected();
 	void							DrawGameObjects(Graphics* g);

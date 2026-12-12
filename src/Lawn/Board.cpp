@@ -108,6 +108,10 @@ Board::Board(LawnApp* theApp)
 	}
 	mCoinBankFadeCount = 0;
 	mLevel = 0;
+	for (int i = ZOMBIE_NORMAL; i < NUM_ZOMBIE_TYPES; i++)
+	{
+		mZombieRandomizerMap[i] = (ZombieType)i == ZOMBIE_BOSS ? ZOMBIE_NORMAL : (ZombieType)i;
+	}
 	mCursorObject = std::make_unique<CursorObject>();
 	mCursorPreview = std::make_unique<CursorPreview>();
 	mSeedBank = std::make_unique<SeedBank>();
@@ -255,6 +259,50 @@ Board::Board(LawnApp* theApp)
 }
 
 Board::~Board() = default;
+
+void Board::InitLevelRandomizers()
+{
+	MTRand aLevelRNG(GetLevelRandSeed());
+
+	for (int i = 0; i < NUM_ZOMBIE_TYPES; i++)
+	{
+		mZombieRandomizerMap[i] = ZOMBIE_NORMAL;
+	}
+
+	int aZombiePoolCount = 0;
+	ZombieType aZombiePool[NUM_ZOMBIE_TYPES];
+	for (int i = ZOMBIE_NORMAL; i < NUM_ZOMBIE_TYPES; i++)
+	{
+		ZombieType aZombieType = (ZombieType)i;
+		if (aZombieType != ZOMBIE_BOSS)
+		{
+			aZombiePool[aZombiePoolCount++] = aZombieType;
+		}
+	}
+
+	for (int i = ZOMBIE_NORMAL; i < NUM_ZOMBIE_TYPES; i++)
+	{
+		ZombieType aSource = (ZombieType)i;
+		if (aSource == ZOMBIE_BOSS)
+		{
+			mZombieRandomizerMap[i] = ZOMBIE_NORMAL;
+		}
+		else
+		{
+			mZombieRandomizerMap[i] = aZombiePool[aLevelRNG.Next((uint32_t)aZombiePoolCount)];
+		}
+	}
+
+}
+
+ZombieType Board::GetRandomizedZombieType(ZombieType theZombieType)
+{
+	if (theZombieType < ZOMBIE_NORMAL || theZombieType >= NUM_ZOMBIE_TYPES)
+	{
+		return ZOMBIE_NORMAL;
+	}
+	return mZombieRandomizerMap[theZombieType];
+}
 
 void BoardInitForPlayer()
 {
@@ -1362,6 +1410,7 @@ void Board::InitLevel()
 		mApp->mMusic->StopAllMusic();
 	}
 	mLevel = mApp->IsAdventureMode() ? mApp->mPlayerInfo->mLevel : 0;
+	InitLevelRandomizers();
 	PickBackground();
 	InitZombieWaves();
 	if (aGameMode == GameMode::GAMEMODE_CHALLENGE_BEGHOULED || aGameMode == GameMode::GAMEMODE_CHALLENGE_BEGHOULED_TWIST ||
@@ -2642,15 +2691,38 @@ Zombie* Board::AddZombieInRow(ZombieType theZombieType, int theRow, int theFromW
 		return nullptr;
 	}
 
-	if (theZombieType == ZombieType::ZOMBIE_YETI) {
+	ZombieType aRandomZombieType = GetRandomizedZombieType(theZombieType);
+	if (aRandomZombieType == ZOMBIE_BOSS)
+	{
+		aRandomZombieType = ZOMBIE_NORMAL;
+	}
+	if (theRow < 0 || !RowCanHaveZombieType(theRow, aRandomZombieType))
+	{
+		int aSafeRow = PickRowForNewZombie(aRandomZombieType);
+		if (aSafeRow >= 0)
+		{
+			theRow = aSafeRow;
+		}
+		else
+		{
+			aRandomZombieType = ZOMBIE_NORMAL;
+			aSafeRow = PickRowForNewZombie(aRandomZombieType);
+			if (aSafeRow >= 0)
+			{
+				theRow = aSafeRow;
+			}
+		}
+	}
+
+	if (aRandomZombieType == ZombieType::ZOMBIE_YETI) {
 		if (mApp->IsAdventureMode() && mLevel == 40 && theFromWave >= 0)
 			ReportAchievement::GiveAchievement(mApp, Zombologist, true);
 	}
 
 	bool aVariant = !Rand(5);
 	Zombie* aZombie = mZombies.DataArrayAlloc();
-	aZombie->ZombieInitialize(theRow, theZombieType, aVariant, nullptr, theFromWave);
-	if (theZombieType == ZombieType::ZOMBIE_BOBSLED && aZombie->IsOnBoard())
+	aZombie->ZombieInitialize(theRow, aRandomZombieType, aVariant, nullptr, theFromWave);
+	if (aRandomZombieType == ZombieType::ZOMBIE_BOBSLED && aZombie->IsOnBoard())
 	{
 		for (int _i = 0; _i < 3; _i++)
 		{

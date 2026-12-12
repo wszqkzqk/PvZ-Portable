@@ -34,6 +34,7 @@
 #include "Lawn/Board.h"
 #include "Lawn/Plant.h"
 #include "Lawn/Zombie.h"
+#include "misc/MTRand.h"
 #include "Lawn/Cutscene.h"
 #include "GameConstants.h"
 #include "ProjectVersion.h"
@@ -1305,6 +1306,25 @@ bool LawnApp::UpdatePlayerProfileForFinishingLevel()
 
 	if (IsAdventureMode())
 	{
+		SeedType aAwardSeed = GetAwardSeedForLevel(mBoard->mLevel);
+		if (aAwardSeed >= SEED_PEASHOOTER && aAwardSeed < NUM_SEEDS_IN_CHOOSER)
+		{
+			mPlayerInfo->mRandomUnlockedSeeds[aAwardSeed] = 1;
+		}
+		switch (aAwardSeed)
+		{
+		case SEED_GATLINGPEA: mPlayerInfo->mPurchases[STORE_ITEM_PLANT_GATLINGPEA] = 1; break;
+		case SEED_TWINSUNFLOWER: mPlayerInfo->mPurchases[STORE_ITEM_PLANT_TWINSUNFLOWER] = 1; break;
+		case SEED_GLOOMSHROOM: mPlayerInfo->mPurchases[STORE_ITEM_PLANT_GLOOMSHROOM] = 1; break;
+		case SEED_CATTAIL: mPlayerInfo->mPurchases[STORE_ITEM_PLANT_CATTAIL] = 1; break;
+		case SEED_WINTERMELON: mPlayerInfo->mPurchases[STORE_ITEM_PLANT_WINTERMELON] = 1; break;
+		case SEED_GOLD_MAGNET: mPlayerInfo->mPurchases[STORE_ITEM_PLANT_GOLD_MAGNET] = 1; break;
+		case SEED_SPIKEROCK: mPlayerInfo->mPurchases[STORE_ITEM_PLANT_SPIKEROCK] = 1; break;
+		case SEED_COBCANNON: mPlayerInfo->mPurchases[STORE_ITEM_PLANT_COBCANNON] = 1; break;
+		case SEED_IMITATER: mPlayerInfo->mPurchases[STORE_ITEM_PLANT_IMITATER] = 1; break;
+		default: break;
+		}
+
 		if (mBoard->mLevel == FINAL_LEVEL)
 		{
 			mPlayerInfo->SetLevel(1);
@@ -2241,23 +2261,9 @@ void LawnApp::CloseRequestAsync()
 
 SeedType LawnApp::GetAwardSeedForLevel(int theLevel)
 {
-	int aArea = (theLevel - 1) / LEVELS_PER_AREA + 1;
-	int aSub = (theLevel - 1) % LEVELS_PER_AREA + 1;
-	int aSeedsHasGot = (aArea - 1) * 8 + aSub;  // in general, each area awards 8 plants and each level awards 1
-	if (aSub >= 10)
-	{
-		aSeedsHasGot -= 2;  // 2 levels in this area don't award a new plant
-	}
-	else if (aSub >= 5)
-	{
-		aSeedsHasGot -= 1;  // 1 level in this area doesn't award a new plant
-	}
-	if (aSeedsHasGot > 40)
-	{
-		aSeedsHasGot = 40;
-	}
-
-	return (SeedType)aSeedsHasGot;
+	int aSeed = mAppRandSeed + mPlayerInfo->mId * 1009 + theLevel * 9176;
+	MTRand aLevelRNG(aSeed);
+	return (SeedType)aLevelRNG.Next((uint32_t)NUM_SEEDS_IN_CHOOSER);
 }
 
 int LawnApp::GetSeedsAvailable()
@@ -2268,19 +2274,23 @@ int LawnApp::GetSeedsAvailable()
 		return 49;
 	}
 
-	SeedType aSeedTypeMax = GetAwardSeedForLevel(aLevel);
-	return std::min(NUM_SEEDS_IN_CHOOSER, aSeedTypeMax);
+	int aArea = (aLevel - 1) / LEVELS_PER_AREA + 1;
+	int aSub = (aLevel - 1) % LEVELS_PER_AREA + 1;
+	int aSeedsHasGot = (aArea - 1) * 8 + aSub;
+	if (aSub >= 10)
+		aSeedsHasGot -= 2;
+	else if (aSub >= 5)
+		aSeedsHasGot -= 1;
+	return std::clamp(aSeedsHasGot, 0, 40);
 }
 
 bool LawnApp::HasSeedType(SeedType theSeedType)
 {
-	if (IsTrialStageLocked() && theSeedType >= SeedType::SEED_JALAPENO)
-		return false;
-
-	/*  optimization
-	if (theSeedType >= SeedType::SEED_GATLINGPEA && theSeedType <= SeedType::SEED_IMITATER)
-		return mPlayerInfo->mPurchases[theSeedType - SeedType::SEED_GATLINGPEA];
-	*/
+	if (theSeedType >= SeedType::SEED_PEASHOOTER && theSeedType < SeedType::NUM_SEEDS_IN_CHOOSER &&
+		mPlayerInfo->mRandomUnlockedSeeds[theSeedType] > 0)
+	{
+		return true;
+	}
 
 	switch (theSeedType)
 	{
@@ -2303,6 +2313,8 @@ bool LawnApp::HasSeedType(SeedType theSeedType)
 	case SeedType::SEED_IMITATER:
 		return mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_PLANT_IMITATER] > 0;
 	default:
+		if (IsTrialStageLocked() && theSeedType >= SeedType::SEED_JALAPENO)
+			return false;
 		return theSeedType < GetSeedsAvailable();
 	}
 }

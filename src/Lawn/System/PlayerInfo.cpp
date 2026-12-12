@@ -34,7 +34,7 @@
 #include "misc/Buffer.h"
 #include "../../SexyAppFramework/SexyAppBase.h"
 
-static int gUserVersion = 12;
+static int gUserVersion = 13;
 
 // Convert PottedPlant between little-endian file format and native byte order.
 // No-op on little-endian machines (entire function optimized away at compile time).
@@ -85,7 +85,7 @@ void PlayerInfo::SyncDetails(DataSync& theSync)
 	int aVersion = gUserVersion;
 	theSync.SyncUInt32(aVersion);
 	theSync.SetVersion(aVersion);
-	if (aVersion != gUserVersion)
+	if (aVersion != gUserVersion && aVersion != 12)
 	{
 		return;
 	}
@@ -100,6 +100,13 @@ void PlayerInfo::SyncDetails(DataSync& theSync)
 	for (int i = 0; i < 80; i++)
 	{
 		theSync.SyncUInt32(mPurchases[i]);
+	}
+	if (aVersion >= 13)
+	{
+		for (int i = 0; i < NUM_SEEDS_IN_CHOOSER; i++)
+		{
+			theSync.SyncUInt32(mRandomUnlockedSeeds[i]);
+		}
 	}
 	theSync.SyncUInt32(mPlayTimeActivePlayer);
 	theSync.SyncUInt32(mPlayTimeInactivePlayer);
@@ -270,6 +277,7 @@ void PlayerInfo::Reset()
 	mFinishedAdventure = 0;
 	memset(mChallengeRecords, 0, sizeof(mChallengeRecords));
 	memset(mPurchases, 0, sizeof(mPurchases));
+	memset(mRandomUnlockedSeeds, 0, sizeof(mRandomUnlockedSeeds));
 	mPlayTimeActivePlayer = 0;
 	mPlayTimeInactivePlayer = 0;
 	mHasUsedCheatKeys = 0;
