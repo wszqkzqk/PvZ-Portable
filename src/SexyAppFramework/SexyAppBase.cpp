@@ -85,7 +85,7 @@ using namespace Sexy;
 
 constexpr int DEMO_FILE_ID = 0x42BEEF78;
 constexpr int DEMO_VERSION = 8; // v8: drop unused VSync/video-data, sync/assert, marker, and registry-erase records
-constexpr uint32_t DEMO_DRAW_INTERVAL_MS = 100; // 10 Hz redraw cadence, matching the 10-tick (100 ms) interval at 1x
+constexpr uint32_t DEMO_DRAW_INTERVAL_MS = 100; // 10 Hz wall-clock redraw cadence during demo playback
 
 SexyAppBase* Sexy::gSexyAppBase = nullptr;
 
@@ -335,6 +335,7 @@ SexyAppBase::SexyAppBase()
 	mDemoRecordFileLimit = 0;
 	mDemoPlayIndex = 0;
 	mDemoPlaySpeed = 1.0;
+	mDemoLastDrawTick = 0;
 	mPlayingDemoBuffer = false;
 	mManualShutdown = false;
 	mRecordingDemoBuffer = false;
@@ -2057,7 +2058,7 @@ bool SexyAppBase::Process(bool allowSleep)
 
 		if (mUpdateAppState == UPDATESTATE_PROCESS_1)
 		{
-			const bool aSkipDraw = aUncappedDemo
+			const bool aSkipDraw = mPlayingDemoBuffer
 				? (aStartTime - mDemoLastDrawTick < DEMO_DRAW_INTERVAL_MS)
 				: (++mNonDrawCount < 10.0 * mUpdateMultiplier || !mLoaded);
 			if (aSkipDraw)
@@ -2066,7 +2067,19 @@ bool SexyAppBase::Process(bool allowSleep)
 				{
 					bool hadRealUpdate = DoUpdateFrames();
 					if (hadRealUpdate)
+					{
 						mUpdateAppState = UPDATESTATE_PROCESS_2;
+					}
+					else if (mPlayingDemoBuffer && !mShutdown)
+					{
+						// Waiting for the loading thread to catch up with the demo stream; don't busy-spin
+						if (!allowSleep)
+							return false;
+#ifndef __EMSCRIPTEN__
+						SDL_DelayNS(static_cast<Uint64>(mFrameTime) * 1000000ULL);
+						aCumSleepTime += mFrameTime;
+#endif
+					}
 
 					mHasPendingDraw = true;
 					didUpdate = true;
@@ -2092,7 +2105,7 @@ bool SexyAppBase::Process(bool allowSleep)
 			mUpdateAppState = UPDATESTATE_PROCESS_DONE;
 
 			mNonDrawCount = 0;
-			if (aUncappedDemo)
+			if (mPlayingDemoBuffer)
 				mDemoLastDrawTick = aStartTime;
 
 			if (mHasPendingDraw)
@@ -2146,6 +2159,13 @@ bool SexyAppBase::Process(bool allowSleep)
 }
 
 #ifdef __EMSCRIPTEN__
+bool SexyAppBase::ShouldYieldWebFrame(uint32_t theStartTick) const
+{
+	// Bound per-rAF demo catch-up work so uncapped playback doesn't block the browser main thread
+	return mPlayingDemoBuffer &&
+		static_cast<uint32_t>(SDL_GetTicks()) - theStartTick >= static_cast<uint32_t>(mFrameTime);
+}
+
 void SexyAppBase::EmscriptenMainLoopCallback()
 {
 	SexyAppBase* app = Sexy::gSexyAppBase;
@@ -2180,9 +2200,10 @@ void SexyAppBase::EmscriptenMainLoopCallback()
 		return;
 
 	// Prevent web FPS drop and input lag: complete all pending stages and process all events in one rAF.
+	const uint32_t aStartTick = static_cast<uint32_t>(SDL_GetTicks());
 	while (app->mUpdateAppState != UPDATESTATE_PROCESS_DONE || app->mHasPendingDraw)
 	{
-		if (!app->UpdateAppStep(&updated))
+		if (!app->UpdateAppStep(&updated) || app->ShouldYieldWebFrame(aStartTick))
 			break;
 	}
 }
@@ -2625,8 +2646,13 @@ void SexyAppBase::HandleCmdLineParam(std::string_view theParamName, std::string_
 		const std::string aValue(theParamValue);
 		char* aEnd = nullptr;
 		const double aSpeed = std::strtod(aValue.c_str(), &aEnd);
-		if (!aValue.empty() && aEnd == aValue.c_str() + aValue.size() && std::isfinite(aSpeed) && aSpeed >= 0.0)
-			mDemoPlaySpeed = aSpeed;
+		if (aValue.empty() || aEnd != aValue.c_str() + aValue.size() || !std::isfinite(aSpeed) || aSpeed < 0.0)
+		{
+			Popup("Invalid -playspeed value (expected a non-negative number): " + aValue);
+			DoExit(1);
+			return;
+		}
+		mDemoPlaySpeed = aSpeed;
 	}
 	else if (theParamName == "-record" || theParamName == "-recnum")
 	{
