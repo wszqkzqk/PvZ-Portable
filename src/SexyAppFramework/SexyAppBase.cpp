@@ -228,7 +228,6 @@ SexyAppBase::SexyAppBase()
 	mIsDrawing = false;
 	mLastTimeCheck = 0;
 	mUpdateMultiplier = 1;
-	mPaused = false;
 	mCustomCursor = nullptr;
 	mCustomCursorImage = nullptr;
 	mCustomCursorImageNum = -1;
@@ -335,6 +334,8 @@ SexyAppBase::SexyAppBase()
 	mDemoRecordFileLimit = 0;
 	mDemoPlayIndex = 0;
 	mDemoPlaySpeed = 1.0;
+	mDemoPlayPaused = false;
+	mDemoStepCountdown = 0;
 	mDemoLastDrawTick = 0;
 	mPlayingDemoBuffer = false;
 	mManualShutdown = false;
@@ -501,11 +502,58 @@ bool SexyAppBase::ReadDemoBuffer(std::string &theError)
 	return true;
 }
 
+void SexyAppBase::UpdateDemoWindowTitle()
+{
+#ifndef __SWITCH__
+	if (!mWindow)
+		return;
+
+	const std::string aState = mDemoPlayPaused ? "Paused" : (mDemoPlaySpeed > 0.0 ? std::format("{:g}x", mDemoPlaySpeed) : "Max");
+	SDL_SetWindowTitle(mWindow.get(), std::format("{}: Replay [{}]", mTitle, aState).c_str());
+#endif
+}
+
 void SexyAppBase::SetDemoPlaySpeed(double theSpeed)
 {
 	mDemoPlaySpeed = theSpeed;
 	if (mPlayingDemoBuffer)
+	{
 		mUpdateMultiplier = theSpeed > 0.0 ? theSpeed : 1.0;
+		mUpdateFTimeAcc = 0.0;
+		mLastTimeCheck = static_cast<uint32_t>(SDL_GetTicks());
+		UpdateDemoWindowTitle();
+#ifdef __EMSCRIPTEN__
+		EM_ASM({ if (Module.onDemoSpeedChange) Module.onDemoSpeedChange($0); }, theSpeed);
+#endif
+	}
+}
+
+void SexyAppBase::SetDemoPlayPaused(bool thePaused)
+{
+	if (!mPlayingDemoBuffer || mDemoPlayPaused == thePaused)
+		return;
+
+	mDemoPlayPaused = thePaused;
+	mDemoStepCountdown = 0;
+	mUpdateFTimeAcc = 0.0;
+	mLastTimeCheck = static_cast<uint32_t>(SDL_GetTicks());
+	mHasPendingDraw = true;
+	if (MIX_Mixer* aMixer = mSoundManager ? static_cast<SDLSoundManager*>(mSoundManager.get())->GetMixer() : nullptr)
+	{
+		const auto aDevice = static_cast<SDL_AudioDeviceID>(
+			SDL_GetNumberProperty(MIX_GetMixerProperties(aMixer), MIX_PROP_MIXER_DEVICE_NUMBER, 0));
+		if (aDevice)
+		{
+			if (thePaused)
+				SDL_PauseAudioDevice(aDevice);
+			else
+				SDL_ResumeAudioDevice(aDevice);
+		}
+	}
+	UpdateDemoWindowTitle();
+#ifdef __EMSCRIPTEN__
+	EM_ASM({ if (Module.onDemoPauseChange) Module.onDemoPauseChange($0); }, thePaused ? 1 : 0);
+#endif
 }
 
 // Matches the reserved automatic naming pattern: theDemoPrefix + "-YYYYMMDD-HHMMSS[-N].dmo"
@@ -1895,8 +1943,10 @@ void SexyAppBase::SwitchScreenMode(bool wantWindowed, bool is3d, bool force)
 	if (mForceFullscreen)
 		wantWindowed = false;
 
-	if (mIsWindowed == wantWindowed && !force)
+	const bool aIsWindowed = !IsFullscreen();
+	if (aIsWindowed == wantWindowed && !force)
 	{
+		mIsWindowed = aIsWindowed;
 		Set3DAcclerated(is3d);
 		return;
 	}
@@ -2042,7 +2092,8 @@ void SexyAppBase::UpdateFTimeAcc()
 	{
 		int aDeltaTime = static_cast<int>(aCurTime - mLastTimeCheck);
 
-		mUpdateFTimeAcc = std::min(mUpdateFTimeAcc + aDeltaTime, 200.0);
+		const double aMaxAcc = mPlayingDemoBuffer ? std::max(200.0, mFrameTime / mUpdateMultiplier) : 200.0;
+		mUpdateFTimeAcc = std::min(mUpdateFTimeAcc + aDeltaTime, aMaxAcc);
 
 		if (mRelaxUpdateBacklogCount > 0)
 			mRelaxUpdateBacklogCount = std::max(mRelaxUpdateBacklogCount - aDeltaTime, 0);
@@ -2056,10 +2107,27 @@ bool SexyAppBase::Process(bool allowSleep)
 	if (mLoadingFailed)
 		Shutdown();
 
-	const double aFrameFTime = (mPlayingDemoBuffer && mDemoPlaySpeed == 0.0) ? 0.0 : mFrameTime / mUpdateMultiplier;
+	const bool aSteppingDemo = mPlayingDemoBuffer && mDemoPlayPaused && mDemoStepCountdown > 0;
+	if (mPlayingDemoBuffer && mDemoPlayPaused && !aSteppingDemo && mUpdateAppState != UPDATESTATE_PROCESS_2)
+	{
+		mUpdateAppState = UPDATESTATE_PROCESS_DONE;
+		mLastTimeCheck = static_cast<uint32_t>(SDL_GetTicks());
+		mUpdateFTimeAcc = 0.0;
+		if (mHasPendingDraw)
+		{
+			DrawDirtyStuff();
+			mDemoLastDrawTick = mLastTimeCheck;
+		}
+#ifndef __EMSCRIPTEN__
+		else
+			SDL_DelayNS(static_cast<Uint64>(mFrameTime) * 1000000ULL);
+#endif
+		return true;
+	}
 
-	// Make sure we're not paused
-	if ((!mPaused) && (mUpdateMultiplier > 0))
+	const double aFrameFTime = (mPlayingDemoBuffer && (mDemoPlaySpeed == 0.0 || aSteppingDemo)) ? 0.0 : mFrameTime / mUpdateMultiplier;
+
+	if (mUpdateMultiplier > 0)
 	{
 		uint32_t aStartTime = static_cast<uint32_t>(SDL_GetTicks());
 
@@ -2099,7 +2167,7 @@ bool SexyAppBase::Process(bool allowSleep)
 					}
 
 					mHasPendingDraw = true;
-					didUpdate = true;
+					didUpdate = hadRealUpdate || !aSteppingDemo;
 				}
 			}
 		}
@@ -2108,6 +2176,8 @@ bool SexyAppBase::Process(bool allowSleep)
 			mUpdateAppState = UPDATESTATE_PROCESS_DONE;
 
 			ProcessSafeDeleteList();
+			if (aSteppingDemo)
+				mDemoStepCountdown--;
 
 			mUpdateFTimeAcc -= aFrameFTime;
 
@@ -2132,7 +2202,7 @@ bool SexyAppBase::Process(bool allowSleep)
 			else
 			{
 				// Let us take into account the time it took to draw dirty stuff
-				int aTimeToNextFrame = static_cast<int>(aFrameFTime - mUpdateFTimeAcc);
+				int aTimeToNextFrame = static_cast<int>(std::min(aFrameFTime - mUpdateFTimeAcc, static_cast<double>(mFrameTime)));
 				if (aTimeToNextFrame > 0)
 				{
 					if (!allowSleep)
@@ -2233,6 +2303,13 @@ EMSCRIPTEN_KEEPALIVE void PvzSetDemoPlaySpeed(double theSpeed)
 	SexyAppBase* app = Sexy::gSexyAppBase;
 	if (app != nullptr && app->mPlayingDemoBuffer && std::isfinite(theSpeed) && theSpeed >= 0.0)
 		app->SetDemoPlaySpeed(theSpeed);
+}
+
+EMSCRIPTEN_KEEPALIVE void PvzToggleDemoPause()
+{
+	SexyAppBase* app = Sexy::gSexyAppBase;
+	if (app != nullptr)
+		app->SetDemoPlayPaused(!app->mDemoPlayPaused);
 }
 
 }
@@ -2638,8 +2715,7 @@ void SexyAppBase::DoParseCmdLine()
 	else if (mRecordingDemoBuffer && !mHasCustomDemoFile)
 		mDemoFileName = GetTimestampedDemoFileName(mDemoPrefix);
 
-	if (mPlayingDemoBuffer)
-		SetDemoPlaySpeed(mDemoPlaySpeed);
+	SetDemoPlaySpeed(mDemoPlaySpeed);
 
 	mCmdLineParsed = true;
 }
@@ -2881,6 +2957,9 @@ void SexyAppBase::Init()
 		mShutdown = true;
 		return;
 	}
+
+	if (mPlayingDemoBuffer)
+		UpdateDemoWindowTitle();
 
 	if (mSoundManager == nullptr)
 		mSoundManager = std::make_unique<SDLSoundManager>();

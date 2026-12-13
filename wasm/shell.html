@@ -317,6 +317,7 @@ canvas#canvas {
     <div id="game-toolbar" hidden>
         <span id="hud-rec-indicator" class="hud-badge" hidden>● REC</span>
         <span id="hud-replay-name" class="hud-badge" hidden></span>
+        <button id="hud-pause-btn" type="button" title="Pause replay (Space)" hidden>⏸</button>
         <input type="number" id="hud-replay-speed" list="speed-presets" min="0" step="any" value="1" title="Playback speed multiplier (0 = uncapped)" aria-label="Playback speed" hidden>
         <button id="save-export-btn" type="button" title="Export saves as ZIP">💾 Saves</button>
         <button id="session-stop-btn" type="button" title="Exit to launcher">✕ Exit</button>
@@ -344,6 +345,7 @@ const REPLAY_INPUT_PATH = '/tmp/pvz-replay.dmo';
 const RECORD_OUTPUT_PATH = '/tmp/pvz-record.dmo';
 
 const isEmbedded = new URLSearchParams(location.search).has('embed');
+const baseTitle = document.title;
 const collectedFiles = new Map();
 let selectedReplayFile = null;
 let launcherRuntimePromise = null;
@@ -386,6 +388,7 @@ const saveExportBtn = document.getElementById('save-export-btn');
 const sessionStopBtn = document.getElementById('session-stop-btn');
 const hudRecIndicator = document.getElementById('hud-rec-indicator');
 const hudReplayName = document.getElementById('hud-replay-name');
+const hudPauseBtn = document.getElementById('hud-pause-btn');
 const hudReplaySpeed = document.getElementById('hud-replay-speed');
 
 function speedLabel(speed) {
@@ -721,6 +724,7 @@ async function endEmbeddedSession(session) {
     if (!session || session.ended) return;
     session.ended = true;
     gameToolbar.hidden = true;
+    document.title = baseTitle;
     stopSaveAutosync(session);
 
     if (session.mode === 'record' && session.mod) {
@@ -762,6 +766,16 @@ async function runEmbeddedSession(payload, rt, canvas) {
     activeSession = session;
     session.mod.onGameExit = () => { void endEmbeddedSession(session); };
     session.mod.onGameError = msg => { session.errorMessage = String(msg); };
+    session.mod.onDemoSpeedChange = speed => {
+        session.speed = speed;
+        if (document.activeElement !== hudReplaySpeed) {
+            hudReplaySpeed.value = String(speed);
+        }
+    };
+    session.mod.onDemoPauseChange = paused => {
+        hudPauseBtn.textContent = paused ? '▶' : '⏸';
+        hudPauseBtn.title = paused ? 'Resume replay (Space)' : 'Pause replay (Space)';
+    };
     session.mod.onAbort = what => {
         session.errorMessage = 'Runtime aborted: ' + String(what);
         void endEmbeddedSession(session);
@@ -818,11 +832,14 @@ async function runEmbeddedSession(payload, rt, canvas) {
 
         hudRecIndicator.hidden = mode !== 'record';
         hudReplayName.hidden = mode !== 'replay';
+        hudPauseBtn.hidden = mode !== 'replay';
         hudReplaySpeed.hidden = mode !== 'replay';
         saveExportBtn.hidden = mode === 'replay';
         if (mode === 'replay') {
             hudReplayName.textContent = `▶ ${replayFile.name}`;
             hudReplayName.title = replayFile.name;
+            hudPauseBtn.textContent = '⏸';
+            hudPauseBtn.title = 'Pause replay (Space)';
             hudReplaySpeed.value = String(payload.speed);
             sessionStopBtn.textContent = '⏹ Stop';
             sessionStopBtn.title = 'Stop replay and return to launcher';
@@ -864,18 +881,43 @@ async function bootEmbeddedFrame() {
 
     window.addEventListener('resize', resizeCanvas);
     window.addEventListener('fullscreenchange', resizeCanvas);
+    // SDL3 Emscripten only tracks modifier key events, not KeyboardEvent flags; keep browser/OS shortcuts out of replay controls.
+    window.addEventListener('keydown', e => {
+        if (activeSession && !activeSession.ended && activeSession.mode === 'replay' &&
+            e.key !== 'Alt' && (e.ctrlKey || e.metaKey || (e.altKey && e.key !== 'Enter'))) {
+            e.stopImmediatePropagation();
+        }
+    }, true);
+    for (const type of ['keydown', 'keypress']) {
+        gameToolbar.addEventListener(type, e => e.stopPropagation());
+    }
     saveExportBtn.addEventListener('click', () => {
-        if (activeSession && !activeSession.ended) void exportSaves(activeSession, saveExportBtn);
+        if (!activeSession || activeSession.ended) return;
+        saveExportBtn.blur();
+        void exportSaves(activeSession, saveExportBtn);
+    });
+    hudPauseBtn.addEventListener('click', () => {
+        if (!activeSession || activeSession.ended) return;
+        hudPauseBtn.blur();
+        activeSession.mod.ccall('PvzToggleDemoPause', null, [], []);
+    });
+    hudReplaySpeed.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+            hudReplaySpeed.blur();
+        } else if (e.key === 'Escape') {
+            e.preventDefault();
+            if (activeSession) hudReplaySpeed.value = String(activeSession.speed);
+            hudReplaySpeed.blur();
+        }
     });
     hudReplaySpeed.addEventListener('change', () => {
         if (!activeSession || activeSession.ended) return;
         const speed = readSpeedInput(hudReplaySpeed);
         if (speed === null) {
-            hudReplaySpeed.reportValidity();
             hudReplaySpeed.value = String(activeSession.speed);
             return;
         }
-        activeSession.speed = speed;
+        hudReplaySpeed.blur();
         activeSession.mod.ccall('PvzSetDemoPlaySpeed', null, ['number'], [speed]);
     });
     sessionStopBtn.addEventListener('click', () => {
