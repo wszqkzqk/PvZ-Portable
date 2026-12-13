@@ -2235,6 +2235,7 @@ bool LawnApp::UpdateApp()
 
 void LawnApp::CloseRequestAsync()
 {
+	SexyAppBase::CloseRequestAsync();
 	mExitToTop = true;
 	mCloseRequest = true;
 }

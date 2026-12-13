@@ -1263,6 +1263,9 @@ void SexyAppBase::EmscriptenNotifyExit()
 
 void SexyAppBase::DoExit([[maybe_unused]] int theCode)
 {
+	if (mPlayingDemoBuffer)
+		mManualShutdown = true;
+
 #if defined(__EMSCRIPTEN__)
 	if (mRunning)
 	{
@@ -1597,6 +1600,7 @@ void SexyAppBase::ProcessDemo()
 	{
 		if (mDemoBuffer.AtEnd()) // a recording that didn't end with DEMO_CLOSE: treat stream end as end of demo
 		{
+			mManualShutdown = true;
 			Shutdown();
 			return;
 		}
@@ -1736,6 +1740,7 @@ void SexyAppBase::ProcessDemo()
 					case DEMO_FILE_WRITE:
 						if (mDemoCommandQueued && mUpdateCount != mDemoQueuedSince) // queued across a tick with no claim: the replay has diverged
 						{
+							mManualShutdown = true;
 							Shutdown();
 							return;
 						}
@@ -1767,6 +1772,8 @@ bool SexyAppBase::DebugKeyDown([[maybe_unused]] int theKey)
 
 void SexyAppBase::CloseRequestAsync()
 {
+	if (mPlayingDemoBuffer)
+		mManualShutdown = true;
 }
 
 void SexyAppBase::Done3dTesting()
