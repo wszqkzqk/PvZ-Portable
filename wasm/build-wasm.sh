@@ -7,13 +7,14 @@
 #   ./wasm/build-wasm.sh --deps     # also build libopenmpt and fetch SDL3_mixer
 #
 # Output:
-#   build-wasm/pvz-portable.html  — the main page
+#   build-wasm/index.html         — entry page (copy of pvz-portable.html)
 #   build-wasm/pvz-portable.js    — Emscripten glue
 #   build-wasm/pvz-portable.wasm  — WebAssembly binary
+#   build-wasm/sw.js, manifest.webmanifest, shell.js, zip.js, icons/ — PWA app shell
 #
 # To serve locally:
 #   python3 -m http.server 8080 --directory build-wasm
-#   Then open http://localhost:8080/pvz-portable.html
+#   Then open http://localhost:8080/
 
 set -euo pipefail
 
@@ -97,10 +98,11 @@ cmake --build "${BUILD_DIR}" -j"${NPROC}"
 
 echo ""
 echo "Build complete! Output files:"
-echo "  ${BUILD_DIR}/pvz-portable.html"
+echo "  ${BUILD_DIR}/index.html"
 echo "  ${BUILD_DIR}/pvz-portable.js"
 echo "  ${BUILD_DIR}/pvz-portable.wasm"
+echo "  ${BUILD_DIR}/sw.js"
 echo ""
 echo "To test locally:"
 echo "  python3 -m http.server 8080 --directory ${BUILD_DIR}"
-echo "  Then open http://localhost:8080/pvz-portable.html"
+echo "  Then open http://localhost:8080/"
