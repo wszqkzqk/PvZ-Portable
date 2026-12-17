@@ -32,6 +32,15 @@
 
 using namespace Sexy;
 
+bool SexyAppBase::IsFullscreen() const
+{
+	return true;
+}
+
+void SexyAppBase::SetFullscreen([[maybe_unused]] bool theFullscreen)
+{
+}
+
 void SexyAppBase::MakeWindow()
 {
 	// Connect to the EGL default display

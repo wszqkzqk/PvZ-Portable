@@ -117,10 +117,6 @@ void SexyApp::InitPropertiesHook()
 #if !defined(SDL_PLATFORM_IOS) && (!defined(__ANDROID__) || defined(__TERMUX__)) && !defined(__SWITCH__) && !defined(__EMSCRIPTEN__)
 	mIsWindowed = GetBoolean("DefaultWindowed", mIsWindowed);
 #endif
-
-	std::string aNewTitle = GetString("Title", "");
-	if (aNewTitle.length() > 0)
-		mTitle = aNewTitle + " " + mProductVersion;
 }
 
 void SexyApp::Init()

@@ -34,15 +34,26 @@
 
 using namespace Sexy;
 
+bool SexyAppBase::IsFullscreen() const
+{
+	EmscriptenFullscreenChangeEvent aStatus{};
+	return emscripten_get_fullscreen_status(&aStatus) == EMSCRIPTEN_RESULT_SUCCESS && aStatus.isFullscreen != 0;
+}
+
+void SexyAppBase::SetFullscreen(bool theFullscreen)
+{
+	// Use the browser Fullscreen API; SDL_SetWindowFullscreen has no effect on Emscripten.
+	if (theFullscreen)
+		emscripten_request_fullscreen("#canvas-container", EM_FALSE);
+	else
+		emscripten_exit_fullscreen();
+}
+
 void SexyAppBase::MakeWindow()
 {
 	if (mWindow)
 	{
-		// Use the browser Fullscreen API; SDL_SetWindowFullscreen has no effect on Emscripten.
-		if (!mIsWindowed)
-			emscripten_request_fullscreen("#canvas-container", EM_FALSE);
-		else
-			emscripten_exit_fullscreen();
+		SetFullscreen(!mIsWindowed);
 	}
 	else
 	{

@@ -167,16 +167,27 @@ python3 scripts/pvzp-v4-converter.py import level.yaml ~/.local/share/io.github.
 Both `-flag <value>` and `-flag=<value>` syntaxes are supported:
 
 ### Path Overrides
+
 - `-resdir <path>`: Set the directory where read-only game assets (`main.pak` and `properties/`) are located.
 - `-savedir <path>`: Override the directory used for writable data (saves, caches, settings, and screenshots).
 
 ### Recording and Playing Back Gameplay
+
 Demo files (`.dmo`) record deterministic input and RNG state for debugging and regression testing. Automatically named recordings are written to the current working directory:
+
 - `-record [<path>]`: Record the session to `pvzp-YYYYMMDD-HHMMSS[-N].dmo`, or to `<path>` if specified.
 - `-recnum <N>`: Record a new session and retain only the `N` most recent auto-named `pvzp-*.dmo` files (custom-named files are untouched).
 - `-play [<path>]`: Replay the most recent `pvzp-*.dmo` file, or `<path>` if specified.
 - `-playnum <N>`: Replay the `N`-th most recent auto-named `pvzp-*.dmo` recording (`1` is the latest).
 - `-playspeed <N>`: Set demo playback speed to `N`× real time (`1` is default; `0` runs uncapped, recommended for regression testing).
+
+During replay, the following viewer controls are available:
+
+- `Space`: Pause or resume playback.
+- `-` / `=` (or `[` / `]`): Halve or double playback speed.
+- `0`: Toggle uncapped speed (press again to return to `1`×).
+- `→` (or `.`, while paused): Advance one tick.
+- `Alt+Enter`: Toggle fullscreen.
 
 ---
 

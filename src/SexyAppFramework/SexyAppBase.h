@@ -236,7 +236,6 @@ public:
 	int						mUpdateAppState;
 	int						mUpdateAppDepth;
 	double					mUpdateMultiplier;
-	bool					mPaused;
 	uint32_t				mLastDrawTick;
 	uint32_t				mNextDrawTick;
 
@@ -284,6 +283,8 @@ public:
 	uint32_t				mDemoRecordFileLimit;
 	size_t					mDemoPlayIndex; // -playnum: index into the timestamp/name-ordered recording list
 	double					mDemoPlaySpeed; // -playspeed: demo playback speed multiplier; 0 runs uncapped
+	bool					mDemoPlayPaused;
+	int						mDemoStepCountdown;
 	uint32_t				mDemoLastDrawTick;
 	Buffer					mDemoBuffer;
 	int						mLastDemoMouseX;
@@ -488,6 +489,8 @@ public:
 	virtual void			SwitchScreenMode();
 	virtual void			SwitchScreenMode(bool wantWindowed);
 	virtual void			SwitchScreenMode(bool wantWindowed, bool is3d, bool force = false);
+	bool					IsFullscreen() const;
+	void					SetFullscreen(bool theFullscreen);
 	virtual void			SetAlphaDisabled(bool isDisabled);
 
 	virtual Dialog*			DoDialog(int theDialogId, bool isModal, const std::string& theDialogHeader, const std::string& theDialogLines, const std::string& theDialogFooter, int theButtonMode);
@@ -552,6 +555,8 @@ public:
 	void					WriteDemoBuffer();
 	bool					ReadDemoBuffer(std::string &theError);
 	void					SetDemoPlaySpeed(double theSpeed);
+	void					SetDemoPlayPaused(bool thePaused);
+	void					UpdateDemoWindowTitle();
 
 	// Registry access methods
 	bool					RegistryReadString(const std::string& theValueName, std::string* theString);
