@@ -78,22 +78,23 @@ void GLImage::PurgeBits()
 	MemoryImage::PurgeBits();
 }
 
+// GLImage draws always target the back buffer; offscreen composition must use MemoryImage.
 void GLImage::FillRect(const Rect& theRect, const Color& theColor, int theDrawMode)
 {
+	DBG_ASSERTE(this == mGLInterface->GetScreenImage());
 	mGLInterface->FillRect(theRect,theColor,theDrawMode);
 }
 
 void GLImage::DrawLine(double theStartX, double theStartY, double theEndX, double theEndY, const Color& theColor, int theDrawMode)
 {
+	DBG_ASSERTE(this == mGLInterface->GetScreenImage());
 	mGLInterface->DrawLine(theStartX,theStartY,theEndX,theEndY,theColor,theDrawMode);
 }
 
 void GLImage::Blt(Image* theImage, int theX, int theY, const Rect& theSrcRect, const Color& theColor, int theDrawMode, bool linearFilter)
 {
+	DBG_ASSERTE(this == mGLInterface->GetScreenImage());
 	theImage->mDrawn = true;
-
-	//if (gDebug)
-	//	mApp->CopyToClipboard("+DDImage::Blt");
 
 	DBG_ASSERTE((theColor.mRed >= 0) && (theColor.mRed <= 255));
 	DBG_ASSERTE((theColor.mGreen >= 0) && (theColor.mGreen <= 255));
@@ -107,6 +108,7 @@ void GLImage::Blt(Image* theImage, int theX, int theY, const Rect& theSrcRect, c
 
 void GLImage::BltF(Image* theImage, float theX, float theY, const Rect& theSrcRect, const Rect &theClipRect, const Color& theColor, int theDrawMode)
 {
+	DBG_ASSERTE(this == mGLInterface->GetScreenImage());
 	theImage->mDrawn = true;
 
 	FRect aClipRect(theClipRect.mX,theClipRect.mY,theClipRect.mWidth,theClipRect.mHeight);
@@ -124,6 +126,7 @@ void GLImage::BltF(Image* theImage, float theX, float theY, const Rect& theSrcRe
 
 void GLImage::BltRotated(Image* theImage, float theX, float theY, const Rect &theSrcRect, const Rect& theClipRect, const Color& theColor, int theDrawMode, double theRot, float theRotCenterX, float theRotCenterY)
 {
+	DBG_ASSERTE(this == mGLInterface->GetScreenImage());
 	theImage->mDrawn = true;
 
 	CommitBits();
@@ -133,6 +136,7 @@ void GLImage::BltRotated(Image* theImage, float theX, float theY, const Rect &th
 
 void GLImage::StretchBlt(Image* theImage, const Rect& theDestRect, const Rect& theSrcRect, const Rect& theClipRect, const Color& theColor, int theDrawMode, bool fastStretch)
 {
+	DBG_ASSERTE(this == mGLInterface->GetScreenImage());
 	theImage->mDrawn = true;
 
 	CommitBits();
@@ -140,22 +144,39 @@ void GLImage::StretchBlt(Image* theImage, const Rect& theDestRect, const Rect& t
 	mGLInterface->StretchBlt(theImage,theDestRect,theSrcRect,&theClipRect,theColor,theDrawMode,fastStretch);
 }
 
-void GLImage::BltMatrix(Image* theImage, float x, float y, const SexyMatrix3 &theMatrix, const Rect& theClipRect, const Color& theColor, int theDrawMode, const Rect &theSrcRect, bool blend)
+void GLImage::BltMatrix(Image* theImage, float x, float y, const SexyMatrix3 &theMatrix, const Rect* theClipRect, const Color& theColor, int theDrawMode, const Rect &theSrcRect, bool blend)
 {
+	DBG_ASSERTE(this == mGLInterface->GetScreenImage());
 	theImage->mDrawn = true;
 
-	mGLInterface->BltTransformed(theImage,&theClipRect,theColor,theDrawMode,theSrcRect,theMatrix,blend,x,y,true);
+	mGLInterface->BltTransformed(theImage,theClipRect,theColor,theDrawMode,theSrcRect,theMatrix,blend,x,y,true);
 }
 
 void GLImage::BltTrianglesTex(Image *theTexture, const TriVertex theVertices[][3], int theNumTriangles, [[maybe_unused]] const Rect& theClipRect, const Color &theColor, int theDrawMode, float tx, float ty, bool blend)
 {
+	DBG_ASSERTE(this == mGLInterface->GetScreenImage());
 	theTexture->mDrawn = true;
 
 	mGLInterface->DrawTrianglesTex(theVertices,theNumTriangles,theColor,theDrawMode,theTexture,tx,ty,blend);
 }
 
+void GLImage::BltTrianglesTexMixed(Image *theTexture, const TriVertex theVertices[][3], int theNumTriangles, [[maybe_unused]] const Rect& theClipRect, const Color &theColor, const uint8_t* theDrawModes, float tx, float ty, bool blend)
+{
+	DBG_ASSERTE(this == mGLInterface->GetScreenImage());
+	theTexture->mDrawn = true;
+
+	mGLInterface->DrawTrianglesTexMixed(theVertices,theNumTriangles,theColor,theTexture,theDrawModes,tx,ty,blend);
+}
+
+bool GLImage::CanMixBlendModes()
+{
+	// Mixed blending preserves screen RGB but not destination alpha, so it is limited to the screen target.
+	return this == mGLInterface->GetScreenImage();
+}
+
 void GLImage::BltMirror(Image* theImage, int theX, int theY, const Rect& theSrcRect, const Color& theColor, int theDrawMode, bool linearFilter)
 {
+	DBG_ASSERTE(this == mGLInterface->GetScreenImage());
 	DBG_ASSERTE((theColor.mRed >= 0) && (theColor.mRed <= 255));
 	DBG_ASSERTE((theColor.mGreen >= 0) && (theColor.mGreen <= 255));
 	DBG_ASSERTE((theColor.mBlue >= 0) && (theColor.mBlue <= 255));
@@ -168,6 +189,7 @@ void GLImage::BltMirror(Image* theImage, int theX, int theY, const Rect& theSrcR
 
 void GLImage::StretchBltMirror(Image* theImage, const Rect& theDestRectOrig, const Rect& theSrcRect, const Rect& theClipRect, const Color& theColor, int theDrawMode, bool fastStretch)
 {
+	DBG_ASSERTE(this == mGLInterface->GetScreenImage());
 	theImage->mDrawn = true;
 
 	CommitBits();

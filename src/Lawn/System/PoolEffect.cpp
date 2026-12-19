@@ -20,13 +20,14 @@
  */
 
 #include <memory>
+#include <math.h>
 #include "PoolEffect.h"
 #include "../../LawnApp.h"
 #include "../../Resources.h"
 #include "../../GameConstants.h"
 #include "../../PvzpLib/PvzpDebug.h"
 #include "graphics/Graphics.h"
-#include "graphics/GLInterface.h"
+#include "graphics/MemoryImage.h"
 
 constexpr const int CAUSTIC_IMAGE_WIDTH = 128;
 constexpr const int CAUSTIC_IMAGE_HEIGHT = 64;

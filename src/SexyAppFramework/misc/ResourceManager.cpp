@@ -34,7 +34,6 @@
 #include "XMLParser.h"
 #include "sound/SoundManager.h"
 #include "graphics/GLImage.h"
-#include "graphics/GLInterface.h"
 #include "graphics/ImageFont.h"
 #include "imagelib/ImageLib.h"
 //#define SEXY_PERF_ENABLED

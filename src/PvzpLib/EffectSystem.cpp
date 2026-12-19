@@ -28,8 +28,6 @@
 #include "PvzpParticle.h"
 #include "EffectSystem.h"
 #include "../GameConstants.h"
-#include "graphics/GLImage.h"
-#include "graphics/GLInterface.h"
 #include "graphics/Graphics.h"
 
 EffectSystem* gEffectSystem = nullptr;
@@ -358,13 +356,9 @@ bool gPvzpTriangleDrawAdditive = false;
 
 #include "PvzpDrawTriangleInc.inc"
 
-// Mixed blending preserves screen RGB but not destination alpha. Offscreen targets may be sampled later.
 static bool CanMixTriangleDrawModes(Graphics* g)
 {
-	if (!GLImage::Check3D(g->mDestImage))
-		return false;
-	GLImage* anImage = (GLImage*)g->mDestImage;
-	return anImage == anImage->mGLInterface->GetScreenImage();
+	return g->mDestImage->CanMixBlendModes();
 }
 
 PvzpTriangleGroup::PvzpTriangleGroup()
@@ -395,14 +389,9 @@ void PvzpTriangleGroup::DrawGroup(Graphics* g)
 			gPvzpTriangleDrawAdditive = true;
 		PvzpSandImageIfNeeded(mImage);
 
-		if (GLImage::Check3D(g->mDestImage))
+		if (mHasMixedDrawModes && g->mDestImage->CanMixBlendModes())
 		{
-			GLImage* anImage = (GLImage*)g->mDestImage;
-			mImage->mDrawn = true;
-			if (mHasMixedDrawModes)
-				anImage->mGLInterface->DrawTrianglesTexMixed(mVertArray, mTriangleCount, Color::White, mImage, mTriangleDrawModes, 0.0f, 0.0f, g->mLinearBlend);
-			else
-				anImage->mGLInterface->DrawTrianglesTex(mVertArray, mTriangleCount, Color::White, mDrawMode, mImage, 0.0f, 0.0f, g->mLinearBlend);
+			g->mDestImage->BltTrianglesTexMixed(mImage, mVertArray, mTriangleCount, Rect(0, 0, BOARD_WIDTH, BOARD_HEIGHT), Color::White, mTriangleDrawModes, 0.0f, 0.0f, g->mLinearBlend);
 		}
 		else
 		{
