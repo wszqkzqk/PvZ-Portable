@@ -182,9 +182,33 @@ target_link_libraries(pvz-portable PRIVATE
 )
 
 if(EMSCRIPTEN)
-	set_property(TARGET pvz-portable APPEND PROPERTY LINK_DEPENDS
-		"${CMAKE_CURRENT_SOURCE_DIR}/wasm/shell.html"
+	set(PVZP_WEB_STATIC_FILES
+		shell.js
+		zip.js
+		manifest.webmanifest
+		icons/icon-192.png
+		icons/icon-512.png
+		icons/icon-maskable-192.png
+		icons/icon-maskable-512.png
+		icons/apple-touch-icon.png
 	)
+	set(PVZP_WEB_SHELL_FILES
+		pvz-portable.html
+		pvz-portable.js
+		pvz-portable.wasm
+		${PVZP_WEB_STATIC_FILES}
+	)
+	file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/icons")
+	set(_web_link_depends
+		"${CMAKE_CURRENT_SOURCE_DIR}/wasm/shell.html"
+		"${CMAKE_CURRENT_SOURCE_DIR}/wasm/sw.js.in"
+		"${CMAKE_CURRENT_SOURCE_DIR}/CMake/GenerateServiceWorker.cmake"
+	)
+	foreach(_file IN LISTS PVZP_WEB_STATIC_FILES)
+		configure_file("${CMAKE_CURRENT_SOURCE_DIR}/wasm/${_file}" "${CMAKE_CURRENT_BINARY_DIR}/${_file}" COPYONLY)
+		list(APPEND _web_link_depends "${CMAKE_CURRENT_SOURCE_DIR}/wasm/${_file}")
+	endforeach()
+	set_property(TARGET pvz-portable APPEND PROPERTY LINK_DEPENDS ${_web_link_depends})
 	target_link_options(pvz-portable PRIVATE
 		"SHELL:-sUSE_ZLIB=1"
 		"SHELL:-sUSE_LIBPNG=1"
@@ -205,6 +229,20 @@ if(EMSCRIPTEN)
 		"SHELL:--shell-file ${CMAKE_CURRENT_SOURCE_DIR}/wasm/shell.html"
 	)
 	set_target_properties(pvz-portable PROPERTIES SUFFIX ".html")
+	add_custom_command(TARGET pvz-portable POST_BUILD
+		BYPRODUCTS
+			"${CMAKE_CURRENT_BINARY_DIR}/index.html"
+			"${CMAKE_CURRENT_BINARY_DIR}/sw.js"
+		COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+			"$<TARGET_FILE:pvz-portable>" "${CMAKE_CURRENT_BINARY_DIR}/index.html"
+		COMMAND "${CMAKE_COMMAND}"
+			"-DBINARY_DIR=${CMAKE_CURRENT_BINARY_DIR}"
+			"-DPVZP_VERSION=${PVZP_VERSION}"
+			"-DTEMPLATE=${CMAKE_CURRENT_SOURCE_DIR}/wasm/sw.js.in"
+			"-DSHELL_FILES=${PVZP_WEB_SHELL_FILES}"
+			-P "${CMAKE_CURRENT_SOURCE_DIR}/CMake/GenerateServiceWorker.cmake"
+		VERBATIM
+	)
 else()
 	target_link_libraries(pvz-portable PRIVATE
 		PNG::PNG

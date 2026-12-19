@@ -10,7 +10,7 @@
 
 📦 **Native Builds:** Prebuilt packages for Windows, Linux, macOS, Android, iOS, and Nintendo Switch are available on the [Releases](https://github.com/wszqkzqk/PvZ-Portable/releases) page.
 
-🌐 **Don't want to install?** [Try the WebAssembly build directly in your browser](https://wszqkzqk.github.io/PvZ-Portable/pvz-portable.html) (you still need your own game data files).
+🌐 **Don't want to install?** [Try the WebAssembly build directly in your browser](https://wszqkzqk.github.io/PvZ-Portable/) (you still need your own game data files).
 
 > **Important Notice**
 > - **Game Assets Required:** This repository does not contain any copyrighted assets (graphics, audio, or fonts) owned by PopCap Games or Electronic Arts. To play, you must supply `main.pak` and the `properties/` folder from a legally purchased copy of *Plants vs. Zombies: GOTY Edition* ([Steam](https://store.steampowered.com/app/3590/Plants_vs_Zombies_GOTY_Edition/) / [EA](https://www.ea.com/games/plants-vs-zombies/plants-vs-zombies)).
@@ -122,10 +122,11 @@ Download the unsigned IPA from [Releases](https://github.com/wszqkzqk/PvZ-Portab
 
 ### Web (Browser / WebAssembly)
 
-1. Open the [Online WebAssembly Player](https://wszqkzqk.github.io/PvZ-Portable/pvz-portable.html).
+1. Open the [Online WebAssembly Player](https://wszqkzqk.github.io/PvZ-Portable/).
 2. Load your game assets from either a ZIP archive or a folder containing `main.pak` and `properties/`, then click **Start Game**.
    - All assets are processed locally in your browser and are never uploaded to any server.
    - Saves are stored in browser IndexedDB; save import/export and `.dmo` replay recording/playback are available under **Advanced**.
+   - The player is an installable PWA (on HTTPS or `localhost`): the app shell is cached for offline use after the first load, and installing it or adding it to the home screen launches it without browser UI. On touch devices whose browser supports it, starting a game enters fullscreen and locks landscape; leaving fullscreen (from the in-game option, Alt+Enter, or ending the session) unlocks it.
 
 To self-host the WebAssembly build, download the WASM archive from [Releases](https://github.com/wszqkzqk/PvZ-Portable/releases) and serve it over HTTP (for example, `python3 -m http.server`). Opening the `.html` file directly via `file://` will not work due to browser security restrictions.
 
