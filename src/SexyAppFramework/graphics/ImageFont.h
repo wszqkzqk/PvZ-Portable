@@ -80,7 +80,6 @@ public:
 	int						mDefaultHeight; // Max height of font character image rects
 	int						mLineSpacingOffset; // This plus height should get added between lines
 	int						mBaseOrder;
-	bool					mUseAlphaCorrection;
 
 public:
 	FontLayer(FontData* theFontData);
@@ -155,7 +154,6 @@ public:
 	int						mSrc[4];
 	int						mMode;
 	Color					mColor;
-	bool					mUseAlphaCorrection;
 	RenderCommand*			mNext;
 };
 
