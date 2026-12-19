@@ -28,7 +28,7 @@
 #include <mutex>
 #include <set>
 #include "Common.h"
-#include "graphics/GLPlatform.h"
+#include "graphics/GLRenderer.h"
 #include "graphics/MemoryImage.h"
 #include "graphics/NativeDisplay.h"
 #include "misc/Rect.h"
@@ -41,27 +41,11 @@ namespace Sexy
 
 class SexyAppBase;
 class GLImage;
+class GLInterface;
 class SexyMatrix3;
 class TriVertex;
 
 typedef std::set<GLImage*> GLImageSet;
-
-enum RenderImageFlags
-{
-	RenderImageFlag_MinimizeNumSubdivisions	=			0x0001,		// legacy flag; images already use a single NPOT page up to GL_MAX_TEXTURE_SIZE
-	RenderImageFlag_Use64By64Subdivisions	=			0x0002,		// good to use with image strips so the entire texture isn't pulled in when drawing just a piece
-	RenderImageFlag_UseA4R4G4B4				=			0x0004,		// images with not too many color gradients work well in this format
-	RenderImageFlag_UseA8R8G8B8				=			0x0008,		// non-alpha images will be stored as R5G6B5 by default so use this option if you want a 32-bit non-alpha image
-	RenderImageFlag_Repeat					=			0x0010,		// use GL_REPEAT sampling for this texture
-	RenderImageFlag_TextureMask				=			0x001F		// mask for flags that affect texture state/layout (excludes transient flags like sanding)
-};
-
-struct TextureDataPiece
-{
-	GLuint mTexture;
-	int mWidth,mHeight;
-	GLint mFilter;	// last GL_TEXTURE_*_FILTER applied to mTexture; 0 = unset
-};
 
 enum PixelFormat
 {
@@ -72,24 +56,12 @@ enum PixelFormat
 	PixelFormat_Palette8			=			0x0008
 };
 
-struct GLVertex
-{
-	float sx;
-	float sy;
-	float sz;
-	uint32_t color;
-	float tu;
-	float tv;
-	uint16_t uvBounds[4];
-};
-
-static_assert(sizeof(GLVertex) == 32, "GLVertex must stay tightly packed with no padding bytes");
-
 struct TextureData
 {
 public:
 	typedef std::vector<TextureDataPiece> TextureVector;
 
+	GLInterface* mGLInterface;
 	TextureVector mTextures;
 
 	int mWidth,mHeight;
@@ -101,7 +73,7 @@ public:
 	PixelFormat mPixelFormat;
 	uint32_t mImageFlags;
 
-	TextureData();
+	explicit TextureData(GLInterface* theInterface);
 	~TextureData();
 
 	void ReleaseTextures();
@@ -139,6 +111,12 @@ public:
 	typedef std::set<MemoryImage*> ImageSet;
 	ImageSet mImageSet;
 	GLImageSet				mGLImageSet;
+
+	std::unique_ptr<GLRenderer> mRenderer;
+	int						mMaxTextureSize = 0;
+	int						mSupportedPixelFormats = 0;
+	std::vector<uint32_t>	mUploadCache32;
+	std::vector<uint16_t>	mUploadCache16;
 
 	void					SetDrawMode(int theDrawMode);
 
