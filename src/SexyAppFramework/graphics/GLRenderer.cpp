@@ -265,7 +265,7 @@ void GLRenderer::ApplyCommand(const DrawCommand& cmd)
 	for (int i = 0; i < cmd.numPieces; ++i)
 	{
 		TextureDataPiece* piece = cmd.pieces[i];
-		if (!mBoundPiecesValid || mBoundPieces[i] != piece)
+		if (mBoundPieces[i] != piece)
 		{
 			SelectUnit(i);
 			glBindTexture(GL_TEXTURE_2D, piece->mTexture);
@@ -279,7 +279,6 @@ void GLRenderer::ApplyCommand(const DrawCommand& cmd)
 			piece->mFilter = cmd.filter;
 		}
 	}
-	mBoundPiecesValid = true;
 }
 
 void GLRenderer::Submit()

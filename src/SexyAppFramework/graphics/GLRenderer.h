@@ -200,7 +200,6 @@ private:
 	GLenum mAppliedBlendDst = GL_ONE_MINUS_SRC_ALPHA;
 	bool mAppliedBlendValid = false;
 	std::array<TextureDataPiece*, MAX_TEXTURE_SLOTS> mBoundPieces = {};
-	bool mBoundPiecesValid = false;
 	int mActiveTexUnit = 0;
 
 	void SelectUnit(int unit);
@@ -222,7 +221,7 @@ public:
 	void BeginDraw() { mBatchState = {}; }
 	void SetBlendFunc(GLenum src, GLenum dst) { mBatchState.blendSrc = src; mBatchState.blendDst = dst; }
 	void SetLinearFilter(bool linear) { mBatchState.filter = linear ? GL_LINEAR : GL_NEAREST; }
-	void InvalidateTextures() { mBoundPiecesValid = false; }
+	void InvalidateTextures() { mBoundPieces.fill(nullptr); }
 	void Flush() { Submit(); }
 
 	void EmitQuad(const GLVertex v[4], TextureDataPiece* piece, uint8_t clampUv = 1);
