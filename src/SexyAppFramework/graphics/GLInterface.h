@@ -48,7 +48,7 @@ typedef std::set<GLImage*> GLImageSet;
 
 enum RenderImageFlags
 {
-	RenderImageFlag_MinimizeNumSubdivisions	=			0x0001,		// subdivide image into fewest possible textures (may use more memory)
+	RenderImageFlag_MinimizeNumSubdivisions	=			0x0001,		// legacy flag; images already use a single NPOT page up to GL_MAX_TEXTURE_SIZE
 	RenderImageFlag_Use64By64Subdivisions	=			0x0002,		// good to use with image strips so the entire texture isn't pulled in when drawing just a piece
 	RenderImageFlag_UseA4R4G4B4				=			0x0004,		// images with not too many color gradients work well in this format
 	RenderImageFlag_UseA8R8G8B8				=			0x0008,		// non-alpha images will be stored as R5G6B5 by default so use this option if you want a 32-bit non-alpha image
@@ -60,6 +60,7 @@ struct TextureDataPiece
 {
 	GLuint mTexture;
 	int mWidth,mHeight;
+	GLint mFilter;	// last GL_TEXTURE_*_FILTER applied to mTexture; 0 = unset
 };
 
 enum PixelFormat
@@ -79,70 +80,10 @@ struct GLVertex
 	uint32_t color;
 	float tu;
 	float tv;
+	uint16_t uvBounds[4];
 };
 
-struct VertexList
-{
-	enum { MAX_STACK_VERTS = 100 };
-	GLVertex mStackVerts[MAX_STACK_VERTS];
-	GLVertex* mVerts;
-	int mSize;
-	int mCapacity;
-
-	typedef int size_type;
-
-	VertexList() : mVerts(mStackVerts), mSize(0), mCapacity(MAX_STACK_VERTS) { }
-	VertexList(const VertexList& theList) : mVerts(mStackVerts), mSize(0), mCapacity(MAX_STACK_VERTS)
-	{
-		reserve(theList.mSize);
-		mSize = theList.mSize;
-		memcpy(mVerts, theList.mVerts, mSize * sizeof(mVerts[0]));
-	}
-
-	~VertexList()
-	{
-		if (mVerts != mStackVerts)
-			delete[] mVerts;
-	}
-
-	void reserve(int theCapacity)
-	{
-		if (mCapacity < theCapacity)
-		{
-			mCapacity = theCapacity;
-			GLVertex* aNewList = new GLVertex[theCapacity];
-			memcpy(aNewList, mVerts, mSize * sizeof(mVerts[0]));
-			if (mVerts != mStackVerts)
-				delete[] mVerts;
-
-			mVerts = aNewList;
-		}
-	}
-
-	void push_back(const GLVertex& theVert)
-	{
-		if (mSize == mCapacity)
-			reserve(mCapacity * 2);
-
-		mVerts[mSize++] = theVert;
-	}
-
-	void operator=(const VertexList& theList)
-	{
-		reserve(theList.mSize);
-		mSize = theList.mSize;
-		memcpy(mVerts, theList.mVerts, mSize * sizeof(mVerts[0]));
-	}
-
-
-	GLVertex& operator[](int thePos)
-	{
-		return mVerts[thePos];
-	}
-
-	int size() { return mSize; }
-	void clear() { mSize = 0; }
-};
+static_assert(sizeof(GLVertex) == 32, "GLVertex must stay tightly packed with no padding bytes");
 
 struct TextureData
 {
@@ -168,8 +109,7 @@ public:
 	void CreateTextureDimensions(MemoryImage *theImage);
 	void CreateTextures(MemoryImage *theImage);
 	void CheckCreateTextures(MemoryImage *theImage);
-	GLuint& GetTexture(int x, int y, int &width, int &height, float &u1, float &v1, float &u2, float &v2, float *uvBounds);
-	GLuint& GetTextureF(float x, float y, float &width, float &height, float &u1, float &v1, float &u2, float &v2, float *uvBounds);
+	TextureDataPiece& GetTexture(int x, int y, int &width, int &height, float &u1, float &v1, float &u2, float &v2, float *uvBounds);
 
 	void Blt(float theX, float theY, const Rect& theSrcRect, const Color& theColor);
 	void BltTransformed(const SexyMatrix3 &theTrans, const Rect& theSrcRect, const Color& theColor, const Rect *theClipRect = nullptr, float theX = 0, float theY = 0, bool center = false);
@@ -200,9 +140,6 @@ public:
 	ImageSet mImageSet;
 	GLImageSet				mGLImageSet;
 
-	typedef std::list<SexyMatrix3> TransformStack;
-	TransformStack mTransformStack;
-
 	void					SetDrawMode(int theDrawMode);
 
 public:
@@ -223,9 +160,6 @@ public:
 	void					SetCursorPos(int theCursorX, int theCursorY);
 
 public:
-	void					PushTransform(const SexyMatrix3 &theTransform, bool concatenate = true);
-	void					PopTransform();
-
 	bool					PreDraw();
 	void					Flush();
 
@@ -239,11 +173,8 @@ public:
 	void					BltTransformed(Image* theImage, const Rect* theClipRect, const Color& theColor, int theDrawMode, const Rect &theSrcRect, const SexyMatrix3 &theTransform, bool linearFilter, float theX = 0, float theY = 0, bool center = false);
 	void					DrawLine(double theStartX, double theStartY, double theEndX, double theEndY, const Color& theColor, int theDrawMode);
 	void					FillRect(const Rect& theRect, const Color& theColor, int theDrawMode);
-	void					DrawTriangle(const TriVertex &p1, const TriVertex &p2, const TriVertex &p3, const Color &theColor, int theDrawMode);
-	void					DrawTriangleTex(const TriVertex &p1, const TriVertex &p2, const TriVertex &p3, const Color &theColor, int theDrawMode, Image *theTexture, bool blend = true);
 	void					DrawTrianglesTex(const TriVertex theVertices[][3], int theNumTriangles, const Color &theColor, int theDrawMode, Image *theTexture, float tx = 0, float ty = 0, bool blend = true);
 	void					DrawTrianglesTexMixed(const TriVertex theVertices[][3], int theNumTriangles, const Color &theColor, Image *theTexture, const uint8_t* theDrawModes, float tx = 0, float ty = 0, bool blend = true);
-	void					DrawTrianglesTexStrip(const TriVertex theVertices[], int theNumTriangles, const Color &theColor, int theDrawMode, Image *theTexture, float tx = 0, float ty = 0, bool blend = true);
 };
 
 }
