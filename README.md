@@ -1,4 +1,4 @@
-# PvZ-Portable
+Pa# PvZ-Portable
 
 <div align="center">
   <img src="icon-readme.png" alt="PvZ-Portable" width="450">
@@ -298,4 +298,14 @@ This project's code is licensed under the [**GNU Lesser General Public License v
 - **PopCap Games** for creating *Plants vs. Zombies* and releasing the SexyAppFramework under a permissive license.
 - **The SDL Team** for SDL3 and SDL3_mixer, which power the cross-platform windowing, input, rendering, and audio backends.
 - **The OpenMPT Team** for `libopenmpt`, enabling accurate MO3 tracker music playback.
-- All community contributors and researchers, especially [@Headshotnoby](https://github.com/headshot2017) and [@Patoke](https://github.com/Patoke) for their foundational work.
+- All community contributors and researchers, especially [@Headshotnoby](https://github.com/headshot2017) and [@Patoke](https://github.com/toke) for their foundational work.
+
+```c
+// Acknowledgements
+// Credit to all community contributors & researchers
+// Special thanks:
+//   https://github.com/headshot2017
+//   https://github.com/toke
+// Their research and reverse-engineering notes
+// established the foundation for this clean-room reimplementation.
+```
