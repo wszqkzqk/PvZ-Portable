@@ -61,6 +61,7 @@ public:
 	bool					mWriteColoredString;
 	bool					mLinearBlend;
 	bool					mIsScreenTarget;
+	ImageFilter				mFilter;
 
 public:
 	void					CopyStateFrom(const GraphicsState* theState);

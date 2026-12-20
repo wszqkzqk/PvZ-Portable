@@ -236,13 +236,13 @@ void Image::DrawRect(const Rect& theRect, const Color& theColor, int theDrawMode
 }
 
 void Image::DrawLine(double, double, double, double, const Color&, int){}
-void Image::Blt(Image*, int, int, const Rect&, const Color&, int, bool){}
-void Image::BltF(Image*, float, float, const Rect&, const Rect&, const Color&, int){}
-void Image::BltRotated(Image*, float, float, const Rect &, const Rect&, const Color&, int, double, float, float){}
-void Image::StretchBlt(Image*, const Rect&, const Rect&, const Rect&, const Color&, int, bool){}
-void Image::BltMatrix(Image*, float, float, const SexyMatrix3&, const Rect*, const Color&, int, const Rect&, bool){}
-void Image::BltTrianglesTex(Image*, const TriVertex (*)[3], int, const Rect&, const Color &, int, float, float, bool){}
-void Image::BltTrianglesTexMixed(Image*, const TriVertex (*)[3], int, const Rect&, const Color &, const uint8_t*, float, float, bool){}
+void Image::Blt(Image*, int, int, const Rect&, const Color&, int, bool, ImageFilter){}
+void Image::BltF(Image*, float, float, const Rect&, const Rect&, const Color&, int, ImageFilter){}
+void Image::BltRotated(Image*, float, float, const Rect &, const Rect&, const Color&, int, double, float, float, ImageFilter){}
+void Image::StretchBlt(Image*, const Rect&, const Rect&, const Rect&, const Color&, int, bool, ImageFilter){}
+void Image::BltMatrix(Image*, float, float, const SexyMatrix3&, const Rect*, const Color&, int, const Rect&, bool, ImageFilter){}
+void Image::BltTrianglesTex(Image*, const TriVertex (*)[3], int, const Rect&, const Color &, int, float, float, bool, ImageFilter){}
+void Image::BltTrianglesTexMixed(Image*, const TriVertex (*)[3], int, const Rect&, const Color &, const uint8_t*, float, float, bool, ImageFilter){}
 bool Image::CanMixBlendModes() { return false; }
-void Image::BltMirror(Image*, int, int, const Rect&, const Color&, int, bool){}
-void Image::StretchBltMirror(Image*, const Rect&, const Rect&, const Rect&, const Color&, int, bool){}
+void Image::BltMirror(Image*, int, int, const Rect&, const Color&, int, bool, ImageFilter){}
+void Image::StretchBltMirror(Image*, const Rect&, const Rect&, const Rect&, const Color&, int, bool, ImageFilter){}

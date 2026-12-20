@@ -29,6 +29,7 @@
 #include "../GameConstants.h"
 #include "../SexyAppFramework/Common.h"
 #include "graphics/Color.h"
+#include "graphics/Image.h"
 #include "PvzpDebug.h"
 #include "misc/ResourceManager.h"
 
@@ -160,7 +161,7 @@ void					PvzpDrawImageCelF(Graphics* g, Image* theImageStrip, float thePosX, flo
 void					PvzpDrawImageCelScaled(Graphics* g, Image* theImageStrip, int thePosX, int thePosY, int theCelCol, int theCelRow, float theScaleX, float theScaleY);
 void					PvzpDrawImageCelScaledF(Graphics* g, Image* theImageStrip, float thePosX, float thePosY, int theCelCol, int theCelRow, float theScaleX, float theScaleY);
 void					PvzpDrawImageCelCenterScaledF(Graphics* g, Image* theImageStrip, float thePosX, float thePosY, int theCelCol, float theScaleX, float theScaleY);
-void					PvzpBltMatrix(Graphics* g, Image* theImage, const SexyMatrix3& theTransform, const Rect& theClipRect, const Color& theColor, int theDrawMode, const Rect& theSrcRect);
+void					PvzpBltMatrix(Graphics* g, Image* theImage, const SexyMatrix3& theTransform, const Rect& theClipRect, const Color& theColor, int theDrawMode, const Rect& theSrcRect, ImageFilter theFilter = ImageFilter::None);
 void					PvzpMarkImageForSanding(Image* theImage);
 void					PvzpSandImageIfNeeded(Image* theImage);
 void					FixPixelsOnAlphaEdgeForBlending(Image* theImage);

@@ -270,7 +270,6 @@ void ReanimationFreeDefinition(ReanimatorDefinition* theDefinition)
 	// free the atlas
 	if (theDefinition->mReanimAtlas != nullptr)
 	{
-		FilterEffectRemoveImage(theDefinition->mReanimAtlas->mMemoryImage.get());
 		delete theDefinition->mReanimAtlas;
 		theDefinition->mReanimAtlas = nullptr;
 	}
@@ -613,7 +612,7 @@ void Reanimation::MatrixFromTransform(const ReanimatorTransform& theTransform, S
 	theMatrix.m22 = 1.0f;
 }
 
-void Reanimation::ReanimBltMatrix(Graphics* g, Image* theImage, SexyMatrix3& theTransform, const Rect& theClipRect, const Color& theColor, int theDrawMode, const Rect& theSrcRect)
+void Reanimation::ReanimBltMatrix(Graphics* g, Image* theImage, SexyMatrix3& theTransform, const Rect& theClipRect, const Color& theColor, int theDrawMode, const Rect& theSrcRect, ImageFilter theFilter)
 {
 	if (!gSexyAppBase->Is3DAccelerated() &&
 		TestBit(gReanimationParamArray[mReanimationType].mReanimParamFlags, static_cast<int>(ReanimFlags::REANIM_FAST_DRAW_IN_SW_MODE)) &&
@@ -644,7 +643,7 @@ void Reanimation::ReanimBltMatrix(Graphics* g, Image* theImage, SexyMatrix3& the
 		g->SetClipRect(aOldClipRect);
 	}
 	else
-		PvzpBltMatrix(g, theImage, theTransform, theClipRect, theColor, theDrawMode, theSrcRect);
+		PvzpBltMatrix(g, theImage, theTransform, theClipRect, theColor, theDrawMode, theSrcRect, theFilter);
 }
 
 bool Reanimation::DrawTrack(Graphics* g, int theTrackIndex, [[maybe_unused]] int theRenderGroup, PvzpTriangleGroup* theTriangleGroup, ReanimatorFrameTime* theFrameTime)
@@ -764,32 +763,23 @@ bool Reanimation::DrawTrack(Graphics* g, int theTrackIndex, [[maybe_unused]] int
 	SexyMatrix3Multiply(aMatrix, mOverlayMatrix, aMatrix);  // apply the overlay matrix
 	SexyMatrix3Translation(aMatrix, aTrackInstance->mShakeX + g->mTransX, aTrackInstance->mShakeY + g->mTransY);  // apply track shake and g's translation
 
+	const ImageFilter aFilter = ToImageFilter(mFilterEffect);
 	if (aAtlasImage != nullptr)  // atlas exists, the frame has an image, and no override is set
 	{
 		Rect aSrcRect(aAtlasImage->mX, aAtlasImage->mY, aAtlasImage->mWidth, aAtlasImage->mHeight);
 		aImage = mDefinition->mReanimAtlas->mMemoryImage.get();
-		if (mFilterEffect != FilterEffect::FILTER_EFFECT_NONE)
-		{
-			aImage = FilterEffectGetImage(aImage, mFilterEffect);
-		}
-		theTriangleGroup->AddTriangle(g, aImage, aMatrix, aClipRect, aColor, g->mDrawMode, aSrcRect);
+		theTriangleGroup->AddTriangle(g, aImage, aMatrix, aClipRect, aColor, g->mDrawMode, aSrcRect, aFilter);
 		if (mEnableExtraAdditiveDraw && !aTrackInstance->mIgnoreExtraAdditiveColor)
 		{
-			theTriangleGroup->AddTriangle(g, aImage, aMatrix, aClipRect, aExtraAdditiveColor, Graphics::DRAWMODE_ADDITIVE, aSrcRect);
+			theTriangleGroup->AddTriangle(g, aImage, aMatrix, aClipRect, aExtraAdditiveColor, Graphics::DRAWMODE_ADDITIVE, aSrcRect, aFilter);
 		}
 		if (mEnableExtraOverlayDraw)
 		{
-			theTriangleGroup->AddTriangle(
-				g, FilterEffectGetImage(aImage, FilterEffect::FILTER_EFFECT_WHITE), aMatrix, aClipRect, aExtraOverlayColor, Graphics::DRAWMODE_NORMAL, aSrcRect);
+			theTriangleGroup->AddTriangle(g, aImage, aMatrix, aClipRect, aExtraOverlayColor, Graphics::DRAWMODE_NORMAL, aSrcRect, ImageFilter::White);
 		}
 	}
 	else if (aImage != nullptr)
 	{
-		if (mFilterEffect != FilterEffect::FILTER_EFFECT_NONE)
-		{
-			aImage = FilterEffectGetImage(aImage, mFilterEffect);
-		}
-
 		while (aImageFrame >= aImage->mNumCols)
 		{
 			aImageFrame -= aImage->mNumCols;
@@ -797,15 +787,14 @@ bool Reanimation::DrawTrack(Graphics* g, int theTrackIndex, [[maybe_unused]] int
 
 		int aCelWidth = aImage->GetCelWidth();
 		Rect aSrcRect(aImageFrame * aCelWidth, 0, aCelWidth, aImage->GetCelHeight());
-		ReanimBltMatrix(g, aImage, aMatrix, aClipRect, aColor, g->mDrawMode, aSrcRect);
+		ReanimBltMatrix(g, aImage, aMatrix, aClipRect, aColor, g->mDrawMode, aSrcRect, aFilter);
 		if (mEnableExtraAdditiveDraw)
 		{
-			ReanimBltMatrix(g, aImage, aMatrix, aClipRect, aExtraAdditiveColor, Graphics::DRAWMODE_ADDITIVE, aSrcRect);
+			ReanimBltMatrix(g, aImage, aMatrix, aClipRect, aExtraAdditiveColor, Graphics::DRAWMODE_ADDITIVE, aSrcRect, aFilter);
 		}
 		if (mEnableExtraOverlayDraw)
 		{
-			Image* aOverlayImage = FilterEffectGetImage(aImage, FilterEffect::FILTER_EFFECT_WHITE);
-			ReanimBltMatrix(g, aOverlayImage, aMatrix, aClipRect, aExtraOverlayColor, Graphics::DRAWMODE_NORMAL, aSrcRect);
+			ReanimBltMatrix(g, aImage, aMatrix, aClipRect, aExtraOverlayColor, Graphics::DRAWMODE_NORMAL, aSrcRect, ImageFilter::White);
 		}
 	}
 	else if (aTransform.mFont != nullptr && *aTransform.mText != '\0')

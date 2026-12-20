@@ -45,7 +45,7 @@ void GLImage::DrawLine(double theStartX, double theStartY, double theEndX, doubl
 	mGLInterface->DrawLine(theStartX,theStartY,theEndX,theEndY,theColor,theDrawMode);
 }
 
-void GLImage::Blt(Image* theImage, int theX, int theY, const Rect& theSrcRect, const Color& theColor, int theDrawMode, bool linearFilter)
+void GLImage::Blt(Image* theImage, int theX, int theY, const Rect& theSrcRect, const Color& theColor, int theDrawMode, bool linearFilter, ImageFilter theFilter)
 {
 	theImage->mDrawn = true;
 
@@ -56,10 +56,10 @@ void GLImage::Blt(Image* theImage, int theX, int theY, const Rect& theSrcRect, c
 
 	CommitBits();
 
-	mGLInterface->Blt(theImage,theX,theY,theSrcRect,theColor,theDrawMode,linearFilter);
+	mGLInterface->Blt(theImage,theX,theY,theSrcRect,theColor,theDrawMode,linearFilter,theFilter);
 }
 
-void GLImage::BltF(Image* theImage, float theX, float theY, const Rect& theSrcRect, const Rect &theClipRect, const Color& theColor, int theDrawMode)
+void GLImage::BltF(Image* theImage, float theX, float theY, const Rect& theSrcRect, const Rect &theClipRect, const Color& theColor, int theDrawMode, ImageFilter theFilter)
 {
 	theImage->mDrawn = true;
 
@@ -70,49 +70,49 @@ void GLImage::BltF(Image* theImage, float theX, float theY, const Rect& theSrcRe
 	if (anIntersect.mWidth!=aDestRect.mWidth || anIntersect.mHeight!=aDestRect.mHeight)
 	{
 		if (anIntersect.mWidth!=0 && anIntersect.mHeight!=0)
-			mGLInterface->BltClipF(theImage,theX,theY,theSrcRect,&theClipRect,theColor,theDrawMode);
+			mGLInterface->BltClipF(theImage,theX,theY,theSrcRect,&theClipRect,theColor,theDrawMode,true,theFilter);
 	}
 	else
-		mGLInterface->Blt(theImage,theX,theY,theSrcRect,theColor,theDrawMode,true);
+		mGLInterface->Blt(theImage,theX,theY,theSrcRect,theColor,theDrawMode,true,theFilter);
 }
 
-void GLImage::BltRotated(Image* theImage, float theX, float theY, const Rect &theSrcRect, const Rect& theClipRect, const Color& theColor, int theDrawMode, double theRot, float theRotCenterX, float theRotCenterY)
+void GLImage::BltRotated(Image* theImage, float theX, float theY, const Rect &theSrcRect, const Rect& theClipRect, const Color& theColor, int theDrawMode, double theRot, float theRotCenterX, float theRotCenterY, ImageFilter theFilter)
 {
 	theImage->mDrawn = true;
 
 	CommitBits();
 
-	mGLInterface->BltRotated(theImage,theX,theY,&theClipRect,theColor,theDrawMode,theRot,theRotCenterX,theRotCenterY,theSrcRect);
+	mGLInterface->BltRotated(theImage,theX,theY,&theClipRect,theColor,theDrawMode,theRot,theRotCenterX,theRotCenterY,theSrcRect,theFilter);
 }
 
-void GLImage::StretchBlt(Image* theImage, const Rect& theDestRect, const Rect& theSrcRect, const Rect& theClipRect, const Color& theColor, int theDrawMode, bool fastStretch)
+void GLImage::StretchBlt(Image* theImage, const Rect& theDestRect, const Rect& theSrcRect, const Rect& theClipRect, const Color& theColor, int theDrawMode, bool fastStretch, ImageFilter theFilter)
 {
 	theImage->mDrawn = true;
 
 	CommitBits();
 
-	mGLInterface->StretchBlt(theImage,theDestRect,theSrcRect,&theClipRect,theColor,theDrawMode,fastStretch);
+	mGLInterface->StretchBlt(theImage,theDestRect,theSrcRect,&theClipRect,theColor,theDrawMode,fastStretch,false,theFilter);
 }
 
-void GLImage::BltMatrix(Image* theImage, float x, float y, const SexyMatrix3 &theMatrix, const Rect* theClipRect, const Color& theColor, int theDrawMode, const Rect &theSrcRect, bool blend)
+void GLImage::BltMatrix(Image* theImage, float x, float y, const SexyMatrix3 &theMatrix, const Rect* theClipRect, const Color& theColor, int theDrawMode, const Rect &theSrcRect, bool blend, ImageFilter theFilter)
 {
 	theImage->mDrawn = true;
 
-	mGLInterface->BltTransformed(theImage,theClipRect,theColor,theDrawMode,theSrcRect,theMatrix,blend,x,y,true);
+	mGLInterface->BltTransformed(theImage,theClipRect,theColor,theDrawMode,theSrcRect,theMatrix,blend,x,y,true,theFilter);
 }
 
-void GLImage::BltTrianglesTex(Image *theTexture, const TriVertex theVertices[][3], int theNumTriangles, [[maybe_unused]] const Rect& theClipRect, const Color &theColor, int theDrawMode, float tx, float ty, bool blend)
+void GLImage::BltTrianglesTex(Image *theTexture, const TriVertex theVertices[][3], int theNumTriangles, [[maybe_unused]] const Rect& theClipRect, const Color &theColor, int theDrawMode, float tx, float ty, bool blend, ImageFilter theFilter)
 {
 	theTexture->mDrawn = true;
 
-	mGLInterface->DrawTrianglesTex(theVertices,theNumTriangles,theColor,theDrawMode,theTexture,tx,ty,blend);
+	mGLInterface->DrawTrianglesTex(theVertices,theNumTriangles,theColor,theDrawMode,theTexture,tx,ty,blend,theFilter);
 }
 
-void GLImage::BltTrianglesTexMixed(Image *theTexture, const TriVertex theVertices[][3], int theNumTriangles, [[maybe_unused]] const Rect& theClipRect, const Color &theColor, const uint8_t* theDrawModes, float tx, float ty, bool blend)
+void GLImage::BltTrianglesTexMixed(Image *theTexture, const TriVertex theVertices[][3], int theNumTriangles, [[maybe_unused]] const Rect& theClipRect, const Color &theColor, const uint8_t* theDrawModes, float tx, float ty, bool blend, ImageFilter theFilter)
 {
 	theTexture->mDrawn = true;
 
-	mGLInterface->DrawTrianglesTexMixed(theVertices,theNumTriangles,theColor,theTexture,theDrawModes,tx,ty,blend);
+	mGLInterface->DrawTrianglesTexMixed(theVertices,theNumTriangles,theColor,theTexture,theDrawModes,tx,ty,blend,theFilter);
 }
 
 bool GLImage::CanMixBlendModes()
@@ -121,7 +121,7 @@ bool GLImage::CanMixBlendModes()
 	return this == mGLInterface->GetScreenImage();
 }
 
-void GLImage::BltMirror(Image* theImage, int theX, int theY, const Rect& theSrcRect, const Color& theColor, int theDrawMode, bool linearFilter)
+void GLImage::BltMirror(Image* theImage, int theX, int theY, const Rect& theSrcRect, const Color& theColor, int theDrawMode, bool linearFilter, ImageFilter theFilter)
 {
 	DBG_ASSERTE((theColor.mRed >= 0) && (theColor.mRed <= 255));
 	DBG_ASSERTE((theColor.mGreen >= 0) && (theColor.mGreen <= 255));
@@ -130,14 +130,14 @@ void GLImage::BltMirror(Image* theImage, int theX, int theY, const Rect& theSrcR
 
 	CommitBits();
 
-	mGLInterface->BltMirror(theImage,theX,theY,theSrcRect,theColor,theDrawMode,linearFilter);
+	mGLInterface->BltMirror(theImage,theX,theY,theSrcRect,theColor,theDrawMode,linearFilter,theFilter);
 }
 
-void GLImage::StretchBltMirror(Image* theImage, const Rect& theDestRectOrig, const Rect& theSrcRect, const Rect& theClipRect, const Color& theColor, int theDrawMode, bool fastStretch)
+void GLImage::StretchBltMirror(Image* theImage, const Rect& theDestRectOrig, const Rect& theSrcRect, const Rect& theClipRect, const Color& theColor, int theDrawMode, bool fastStretch, ImageFilter theFilter)
 {
 	theImage->mDrawn = true;
 
 	CommitBits();
 
-	mGLInterface->StretchBlt(theImage,theDestRectOrig,theSrcRect,&theClipRect,theColor,theDrawMode,fastStretch,true);
+	mGLInterface->StretchBlt(theImage,theDestRectOrig,theSrcRect,&theClipRect,theColor,theDrawMode,fastStretch,true,theFilter);
 }

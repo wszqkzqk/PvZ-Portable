@@ -29,6 +29,7 @@
 #include "graphics/Color.h"
 #include "../../PvzpLib/Reanimator.h"
 #include "graphics/Graphics.h"
+#include "graphics/Image.h"
 #include "graphics/MemoryImage.h"
 
 void ReanimatorCache::UpdateReanimationForVariation(Reanimation* theReanim, DrawVariation theDrawVariation)
@@ -57,12 +58,6 @@ void ReanimatorCache::UpdateReanimationForVariation(Reanimation* theReanim, Draw
 	{
 		switch (theDrawVariation)
 		{
-		case DrawVariation::VARIATION_IMITATER:
-			theReanim->mFilterEffect = FilterEffect::FILTER_EFFECT_WASHED_OUT;
-			break;
-		case DrawVariation::VARIATION_IMITATER_LESS:
-			theReanim->mFilterEffect = FilterEffect::FILTER_EFFECT_LESS_WASHED_OUT;
-			break;
 		case DrawVariation::VARIATION_ZEN_GARDEN:
 			theReanim->SetFramesForLayer("anim_zengarden");
 			break;
@@ -360,13 +355,21 @@ void ReanimatorCache::DrawCachedPlant(Graphics* g, float thePosX, float thePosY,
 {
 	PVZP_ASSERT(theSeedType >= 0 && theSeedType < SeedType::NUM_SEED_TYPES);
 
+	DrawVariation aCacheVariation = theDrawVariation;
+	ImageFilter aFilter = ImageFilter::None;
+	if (theDrawVariation == DrawVariation::VARIATION_IMITATER || theDrawVariation == DrawVariation::VARIATION_IMITATER_LESS)
+	{
+		aCacheVariation = DrawVariation::VARIATION_NORMAL;
+		aFilter = (theDrawVariation == DrawVariation::VARIATION_IMITATER) ? ImageFilter::WashedOut : ImageFilter::LessWashedOut;
+	}
+
 	MemoryImage* aImage = nullptr;
-	if (theDrawVariation != DrawVariation::VARIATION_NORMAL)
+	if (aCacheVariation != DrawVariation::VARIATION_NORMAL)
 	{
 		for (PvzpListNode<ReanimCacheImageVariation>* aNode = mImageVariationList.mHead; aNode != nullptr; aNode = aNode->mNext)
 		{
 			ReanimCacheImageVariation& aImageVariation = aNode->mValue;
-			if (aImageVariation.mSeedType == theSeedType && aImageVariation.mDrawVariation == theDrawVariation)
+			if (aImageVariation.mSeedType == theSeedType && aImageVariation.mDrawVariation == aCacheVariation)
 			{
 				aImage = aImageVariation.mImage;
 				break;
@@ -377,8 +380,8 @@ void ReanimatorCache::DrawCachedPlant(Graphics* g, float thePosX, float thePosY,
 		{
 			ReanimCacheImageVariation aNewImageVariation;
 			aNewImageVariation.mSeedType = theSeedType;
-			aNewImageVariation.mDrawVariation = theDrawVariation;
-			aNewImageVariation.mImage = MakeCachedPlantFrame(theSeedType, theDrawVariation).release();
+			aNewImageVariation.mDrawVariation = aCacheVariation;
+			aNewImageVariation.mImage = MakeCachedPlantFrame(theSeedType, aCacheVariation).release();
 			aImage = aNewImageVariation.mImage;
 			mImageVariationList.AddHead(aNewImageVariation);
 		}
@@ -395,6 +398,9 @@ void ReanimatorCache::DrawCachedPlant(Graphics* g, float thePosX, float thePosY,
 
 	int aOffsetX, aOffsetY, aWidth, aHeight;
 	GetPlantImageSize(theSeedType, aOffsetX, aOffsetY, aWidth, aHeight);
+	GraphicsStateGuard aFilterGuard(*g);
+	if (aFilter != ImageFilter::None)
+		g->mFilter = aFilter;
 	if (!mApp->Is3DAccelerated() && g->mScaleX == 1.0f && g->mScaleY == 1.0f)
 		g->DrawImage(aImage, thePosX + aOffsetX, thePosY + aOffsetY);
 	else

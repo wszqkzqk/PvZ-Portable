@@ -25,6 +25,7 @@
 #include <cstdint>
 #include <memory>
 
+#include "graphics/Image.h"
 #include "graphics/SWTri.h"
 #include "graphics/TriVertex.h"
 #include "misc/Rect.h"
@@ -48,10 +49,11 @@ public:
 	int                         mTriangleCount;
 	int                         mDrawMode;
 	bool                        mHasMixedDrawModes;
+	ImageFilter                 mFilter;
 
 	PvzpTriangleGroup();
 	void                        DrawGroup(Graphics* g);
-	void                        AddTriangle(Graphics* g, Image* theImage, const SexyMatrix3& theMatrix, const Rect& theClipRect, const Color& theColor, int theDrawMode, const Rect& theSrcRect);
+	void                        AddTriangle(Graphics* g, Image* theImage, const SexyMatrix3& theMatrix, const Rect& theClipRect, const Color& theColor, int theDrawMode, const Rect& theSrcRect, ImageFilter theFilter = ImageFilter::None);
 	int                         AppendTriangleDrawMode(int theDrawMode);
 };
 

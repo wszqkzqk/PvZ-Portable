@@ -22,17 +22,10 @@
 #ifndef PVZP_PVZPLIB_FILTEREFFECT_H
 #define PVZP_PVZPLIB_FILTEREFFECT_H
 
+#include "graphics/Image.h"
 #include <cstdint>
-#include <map>
-#include <memory>
 
-namespace Sexy
-{
-class Image;
-class MemoryImage;
-}
-using namespace Sexy;
-
+// Values are serialized in save games (Reanimation::mFilterEffect); do not renumber.
 enum FilterEffect : int32_t
 {
 	FILTER_EFFECT_NONE = -1,
@@ -42,17 +35,15 @@ enum FilterEffect : int32_t
 	NUM_FILTER_EFFECTS
 };
 
-typedef std::map<Image*, std::unique_ptr<Image>> ImageFilterMap;
-extern ImageFilterMap gFilterMap[FilterEffect::NUM_FILTER_EFFECTS];
+inline Sexy::ImageFilter ToImageFilter(FilterEffect theEffect)
+{
+	switch (theEffect)
+	{
+	case FILTER_EFFECT_WASHED_OUT:		return Sexy::ImageFilter::WashedOut;
+	case FILTER_EFFECT_LESS_WASHED_OUT:	return Sexy::ImageFilter::LessWashedOut;
+	case FILTER_EFFECT_WHITE:			return Sexy::ImageFilter::White;
+	default:							return Sexy::ImageFilter::None;
+	}
+}
 
-void                FilterEffectInitForApp();
-void                FilterEffectDisposeForApp();
-void                FilterEffectDoLumSat(MemoryImage* theImage, float theLum, float theSat);
-void     FilterEffectDoWashedOut(MemoryImage* theImage);
-void     FilterEffectDoLessWashedOut(MemoryImage* theImage);
-void                FilterEffectDoWhite(MemoryImage* theImage);
-MemoryImage*        FilterEffectCreateImage(Image* theImage, FilterEffect theFilterEffect);
-Image*              FilterEffectGetImage(Image* theImage, FilterEffect theFilterEffect);
-void                FilterEffectRemoveImage(Image* theImage);
-
-#endif
+#endif //PVZP_PVZPLIB_FILTEREFFECT_H

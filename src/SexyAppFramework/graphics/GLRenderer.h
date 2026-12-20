@@ -24,6 +24,7 @@
 
 #include "Common.h"
 #include "graphics/GLPlatform.h"
+#include "graphics/Image.h"
 #include "graphics/TriVertex.h"
 #include <algorithm>
 #include <array>
@@ -52,7 +53,7 @@ struct GLVertex
 	float tv;
 	uint16_t uvBounds[4];
 	uint8_t texSlot;	// 0..GLRenderer::MAX_TEXTURE_SLOTS-1
-	uint8_t useTexture;	// 0 or 1
+	uint8_t texMode;	// 0 = untextured; textured = 1 + 2 * ImageFilter
 	uint8_t clampUv;	// 0 or 1
 	uint8_t blendMode;	// GLVertexBlend_*
 };
@@ -167,6 +168,7 @@ public:
 		GLenum blendSrc = GL_SRC_ALPHA;
 		GLenum blendDst = GL_ONE_MINUS_SRC_ALPHA;
 		GLint filter = GL_NEAREST;
+		uint8_t imageFilter = 0; // per-vertex, does not split batches
 	};
 
 	struct DrawCommand
@@ -210,6 +212,7 @@ public:
 	void BeginDraw() { mBatchState = {}; }
 	void SetBlendFunc(GLenum src, GLenum dst) { mBatchState.blendSrc = src; mBatchState.blendDst = dst; }
 	void SetLinearFilter(bool linear) { mBatchState.filter = linear ? GL_LINEAR : GL_NEAREST; }
+	void SetImageFilter(ImageFilter theFilter) { mBatchState.imageFilter = static_cast<uint8_t>(theFilter); }
 	void InvalidateTextures() { mBoundPieces.fill(nullptr); }
 	void Flush() { Submit(); }
 

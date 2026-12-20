@@ -672,7 +672,8 @@ void DrawDisco(Graphics* g, float aCenterX, float aCenterY, float theTime)
 		g->mDrawMode,
 		0.0f,
 		0.0f,
-		g->mLinearBlend
+		g->mLinearBlend,
+		g->mFilter
 	);
 }
 

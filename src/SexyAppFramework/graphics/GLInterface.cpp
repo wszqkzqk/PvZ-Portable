@@ -874,7 +874,7 @@ bool GLInterface::RecoverBits(MemoryImage* theImage)
 }
 
 void GLInterface::Blt(Image* theImage, float theX, float theY,
-	const Rect& theSrcRect, const Color& theColor, int theDrawMode, bool linearFilter)
+	const Rect& theSrcRect, const Color& theColor, int theDrawMode, bool linearFilter, ImageFilter theFilter)
 {
 	if (!PreDraw()) return;
 
@@ -883,30 +883,31 @@ void GLInterface::Blt(Image* theImage, float theX, float theY,
 
 	SetDrawMode(theDrawMode);
 	mRenderer->SetLinearFilter(linearFilter);
+	mRenderer->SetImageFilter(theFilter);
 	mem->mRenderData->Blt(theX, theY, theSrcRect, theColor);
 }
 
 void GLInterface::BltClipF(Image* theImage, float theX, float theY,
-	const Rect& theSrcRect, const Rect *theClipRect, const Color& theColor, int theDrawMode, bool linearFilter)
+	const Rect& theSrcRect, const Rect *theClipRect, const Color& theColor, int theDrawMode, bool linearFilter, ImageFilter theFilter)
 {
 	SexyTransform2D t;
 	t.Translate(theX, theY);
-	BltTransformed(theImage, theClipRect, theColor, theDrawMode, theSrcRect, t, linearFilter);
+	BltTransformed(theImage, theClipRect, theColor, theDrawMode, theSrcRect, t, linearFilter, 0, 0, false, theFilter);
 }
 
 void GLInterface::BltMirror(Image* theImage, float theX, float theY,
-	const Rect& theSrcRect, const Color& theColor, int theDrawMode, bool linearFilter)
+	const Rect& theSrcRect, const Color& theColor, int theDrawMode, bool linearFilter, ImageFilter theFilter)
 {
 	SexyTransform2D t;
 	t.Translate(-theSrcRect.mWidth, 0);
 	t.Scale(-1, 1);
 	t.Translate(theX, theY);
-	BltTransformed(theImage, nullptr, theColor, theDrawMode, theSrcRect, t, linearFilter);
+	BltTransformed(theImage, nullptr, theColor, theDrawMode, theSrcRect, t, linearFilter, 0, 0, false, theFilter);
 }
 
 void GLInterface::StretchBlt(Image* theImage, const Rect& theDestRect,
 	const Rect& theSrcRect, const Rect* theClipRect, const Color &theColor,
-	int theDrawMode, bool fastStretch, bool mirror)
+	int theDrawMode, bool fastStretch, bool mirror, ImageFilter theFilter)
 {
 	float xs = (float)theDestRect.mWidth  / theSrcRect.mWidth;
 	float ys = (float)theDestRect.mHeight / theSrcRect.mHeight;
@@ -921,23 +922,23 @@ void GLInterface::StretchBlt(Image* theImage, const Rect& theDestRect,
 		t.Scale(xs, ys);
 
 	t.Translate(theDestRect.mX, theDestRect.mY);
-	BltTransformed(theImage, theClipRect, theColor, theDrawMode, theSrcRect, t, !fastStretch);
+	BltTransformed(theImage, theClipRect, theColor, theDrawMode, theSrcRect, t, !fastStretch, 0, 0, false, theFilter);
 }
 
 void GLInterface::BltRotated(Image* theImage, float theX, float theY,
 	const Rect* theClipRect, const Color& theColor, int theDrawMode,
-	double theRot, float theRotCenterX, float theRotCenterY, const Rect& theSrcRect)
+	double theRot, float theRotCenterX, float theRotCenterY, const Rect& theSrcRect, ImageFilter theFilter)
 {
 	SexyTransform2D t;
 	t.Translate(-theRotCenterX, -theRotCenterY);
 	t.RotateRad(theRot);
 	t.Translate(theX + theRotCenterX, theY + theRotCenterY);
-	BltTransformed(theImage, theClipRect, theColor, theDrawMode, theSrcRect, t, true);
+	BltTransformed(theImage, theClipRect, theColor, theDrawMode, theSrcRect, t, true, 0, 0, false, theFilter);
 }
 
 void GLInterface::BltTransformed(Image* theImage, const Rect* theClipRect,
 	const Color& theColor, int theDrawMode, const Rect &theSrcRect,
-	const SexyMatrix3 &theTransform, bool linearFilter, float theX, float theY, bool center)
+	const SexyMatrix3 &theTransform, bool linearFilter, float theX, float theY, bool center, ImageFilter theFilter)
 {
 	if (!PreDraw()) return;
 
@@ -946,6 +947,7 @@ void GLInterface::BltTransformed(Image* theImage, const Rect* theClipRect,
 
 	SetDrawMode(theDrawMode);
 	mRenderer->SetLinearFilter(linearFilter);
+	mRenderer->SetImageFilter(theFilter);
 	mem->mRenderData->BltTransformed(theTransform, theSrcRect, theColor, theClipRect, theX, theY, center);
 }
 
@@ -987,7 +989,7 @@ void GLInterface::FillRect(const Rect& theRect, const Color& theColor, int theDr
 }
 
 void GLInterface::DrawTrianglesTex(const TriVertex theVertices[][3], int theNumTriangles,
-	const Color &theColor, int theDrawMode, Image *theTexture, float tx, float ty, bool blend)
+	const Color &theColor, int theDrawMode, Image *theTexture, float tx, float ty, bool blend, ImageFilter theFilter)
 {
 	if (!PreDraw()) return;
 
@@ -996,6 +998,7 @@ void GLInterface::DrawTrianglesTex(const TriVertex theVertices[][3], int theNumT
 
 	SetDrawMode(theDrawMode);
 	mRenderer->SetLinearFilter(blend);
+	mRenderer->SetImageFilter(theFilter);
 
 	uint32_t c = theColor.ToGLColor();
 	bool clampUv = (mem->mRenderFlags & RenderImageFlag_Repeat) == 0;
@@ -1003,7 +1006,7 @@ void GLInterface::DrawTrianglesTex(const TriVertex theVertices[][3], int theNumT
 }
 
 void GLInterface::DrawTrianglesTexMixed(const TriVertex theVertices[][3], int theNumTriangles,
-	const Color &theColor, Image *theTexture, const uint8_t* theDrawModes, float tx, float ty, bool blend)
+	const Color &theColor, Image *theTexture, const uint8_t* theDrawModes, float tx, float ty, bool blend, ImageFilter theFilter)
 {
 	if (!PreDraw()) return;
 
@@ -1012,6 +1015,7 @@ void GLInterface::DrawTrianglesTexMixed(const TriVertex theVertices[][3], int th
 
 	mRenderer->SetBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
 	mRenderer->SetLinearFilter(blend);
+	mRenderer->SetImageFilter(theFilter);
 
 	uint32_t c = theColor.ToGLColor();
 	bool clampUv = (mem->mRenderFlags & RenderImageFlag_Repeat) == 0;
