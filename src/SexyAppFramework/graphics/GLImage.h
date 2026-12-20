@@ -39,11 +39,11 @@ class GLImage : public MemoryImage
 {
 	friend class			GLInterface;
 
-	GLInterface*			mGLInterface;
-
 	explicit GLImage(GLInterface* theGLInterface);
 
 public:
+	GLInterface*			mGLInterface;
+
 	~GLImage() override = default;
 
 	void					FillRect(const Rect& theRect, const Color& theColor, int theDrawMode) override;

@@ -164,7 +164,6 @@ public:
 	// SHADER_CODE declares exactly 4 samplers (u_tex0..u_tex3).
 	static constexpr int MAX_TEXTURE_SLOTS = 4;
 
-private:
 	struct BatchState
 	{
 		GLenum blendSrc = GL_SRC_ALPHA;
@@ -202,14 +201,6 @@ private:
 	std::array<TextureDataPiece*, MAX_TEXTURE_SLOTS> mBoundPieces = {};
 	int mActiveTexUnit = 0;
 
-	void SelectUnit(int unit);
-	void ApplyCommand(const DrawCommand& cmd);
-	void Submit();
-	uint8_t AcquireSlot(GLenum mode, TextureDataPiece* piece);
-	void EnsureSpace(int additionalVertices);
-	GLVertex* BeginEmit(GLenum mode, int vertexCount, int indexCount, TextureDataPiece* piece, uint8_t& slot);
-
-public:
 	GLRenderer();
 	~GLRenderer() = default;
 
@@ -223,6 +214,13 @@ public:
 	void SetLinearFilter(bool linear) { mBatchState.filter = linear ? GL_LINEAR : GL_NEAREST; }
 	void InvalidateTextures() { mBoundPieces.fill(nullptr); }
 	void Flush() { Submit(); }
+
+	void SelectUnit(int unit);
+	void ApplyCommand(const DrawCommand& cmd);
+	void Submit();
+	uint8_t AcquireSlot(GLenum mode, TextureDataPiece* piece);
+	void EnsureSpace(int additionalVertices);
+	GLVertex* BeginEmit(GLenum mode, int vertexCount, int indexCount, TextureDataPiece* piece, uint8_t& slot);
 
 	void EmitQuad(const GLVertex v[4], TextureDataPiece* piece, uint8_t clampUv = 1);
 	void EmitFan(const GLVertex* poly, int count, TextureDataPiece& piece, uint8_t clampUv, uint8_t blendMode);
