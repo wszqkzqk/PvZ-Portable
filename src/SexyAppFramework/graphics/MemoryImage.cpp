@@ -24,7 +24,6 @@
 
 #include "MemoryImage.h"
 
-#include "GLImage.h"
 #include "graphics/GLInterface.h"
 #include "SexyAppBase.h"
 #include "Graphics.h"

@@ -673,18 +673,6 @@ void GLInterface::SetDrawMode(int theDrawMode)
 		mRenderer->SetBlendFunc(GL_SRC_ALPHA, GL_ONE);
 }
 
-void GLInterface::AddGLImage(GLImage* theGLImage)
-{
-	std::scoped_lock lk(mCritSect);
-	mGLImageSet.insert(theGLImage);
-}
-
-void GLInterface::RemoveGLImage(GLImage* theGLImage)
-{
-	std::scoped_lock lk(mCritSect);
-	mGLImageSet.erase(theGLImage);
-}
-
 void GLInterface::Remove3DData(MemoryImage* theImage)
 {
 	if (theImage->mRenderData)
@@ -771,7 +759,7 @@ bool GLInterface::Redraw(Rect*)
 
 void GLInterface::SetVideoOnlyDraw(bool)
 {
-	mScreenImage = std::make_unique<GLImage>(this);
+	mScreenImage = std::unique_ptr<GLImage>(new GLImage(this));
 	mScreenImage->mWidth  = mWidth;
 	mScreenImage->mHeight = mHeight;
 	mScreenImage->SetImageMode(false, false);

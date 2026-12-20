@@ -32,25 +32,21 @@ namespace Sexy
 {
 
 class GLInterface;
-class SysFont;
 
+// GPU back-buffer render target owned exclusively by GLInterface. Every other image is a
+// MemoryImage: drawing into it runs on the CPU, and it is uploaded lazily as a texture when drawn.
 class GLImage : public MemoryImage
 {
-protected:
-	friend class			SysFont;
+	friend class			GLInterface;
 
-public:
 	GLInterface*			mGLInterface;
+
+	explicit GLImage(GLInterface* theGLInterface);
 
 public:
 	static bool				Check3D(Image *theImage);
 
-public:
-	GLImage();
-	GLImage(GLInterface* theGLInterface);
-	~GLImage() override;
-
-	void					Create(int theWidth, int theHeight) override;
+	~GLImage() override = default;
 
 	void					FillRect(const Rect& theRect, const Color& theColor, int theDrawMode) override;
 	void					DrawLine(double theStartX, double theStartY, double theEndX, double theEndY, const Color& theColor, int theDrawMode) override;
@@ -65,8 +61,6 @@ public:
 
 	void					BltMirror(Image* theImage, int theX, int theY, const Rect& theSrcRect, const Color& theColor, int theDrawMode, bool linearFilter = true) override;
 	void					StretchBltMirror(Image* theImage, const Rect& theDestRectOrig, const Rect& theSrcRect, const Rect& theClipRect, const Color& theColor, int theDrawMode, bool fastStretch) override;
-
-	void					PurgeBits() override;
 };
 
 }

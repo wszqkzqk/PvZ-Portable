@@ -23,7 +23,7 @@
  */
 
 #include "SharedImage.h"
-#include "graphics/GLImage.h"
+#include "graphics/MemoryImage.h"
 #include "SexyAppBase.h"
 
 using namespace Sexy;
@@ -129,13 +129,7 @@ SharedImageRef::operator MemoryImage*()
 {
 	if (mUnsharedImage != nullptr)
 		return mUnsharedImage;
-	else
-		return (GLImage*) *this;
-}
-
-SharedImageRef::operator GLImage*()
-{
-	if (mSharedImage != nullptr)
+	else if (mSharedImage != nullptr)
 		return mSharedImage->mImage;
 	else
 		return nullptr;

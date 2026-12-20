@@ -45,8 +45,6 @@ class GLInterface;
 class SexyMatrix3;
 class TriVertex;
 
-typedef std::set<GLImage*> GLImageSet;
-
 enum PixelFormat
 {
 	PixelFormat_Unknown				=			0x0000,
@@ -110,7 +108,6 @@ public:
 
 	typedef std::set<MemoryImage*> ImageSet;
 	ImageSet mImageSet;
-	GLImageSet				mGLImageSet;
 
 	std::unique_ptr<GLRenderer> mRenderer;
 	int						mMaxTextureSize = 0;
@@ -121,8 +118,6 @@ public:
 	void					SetDrawMode(int theDrawMode);
 
 public:
-	void					AddGLImage(GLImage* theDDImage);
-	void					RemoveGLImage(GLImage* theDDImage);
 	void					Remove3DData(MemoryImage* theImage);
 
 public:
