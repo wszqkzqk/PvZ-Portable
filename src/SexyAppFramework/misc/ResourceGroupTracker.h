@@ -30,9 +30,9 @@ namespace Sexy
 
 class ResourceGroupTracker
 {
+public:
 	std::vector<std::string> mGroups;
 
-public:
 	ResourceGroupTracker() = default;
 	~ResourceGroupTracker() { Release(); }
 	ResourceGroupTracker(const ResourceGroupTracker&) = delete;
