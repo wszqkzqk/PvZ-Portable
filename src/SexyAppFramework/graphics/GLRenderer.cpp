@@ -235,6 +235,7 @@ bool GLRenderer::Init(int theWidth, int theHeight)
 	glDisable(GL_CULL_FACE);
 	glDisable(GL_FRAMEBUFFER_SRGB); // Prevent double gamma correction (already sRGB passthrough)
 	glGetError(); // clear GL_INVALID_ENUM on pure GLES implementations
+	glActiveTexture(GL_TEXTURE0);
 
 	mBatchState = {};
 	mAppliedBlendValid = false;
