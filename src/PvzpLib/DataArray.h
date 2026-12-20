@@ -118,10 +118,10 @@ public:
 	// The item address is resolved on dereference, so freeing it mid-loop is safe.
 	class Iterator
 	{
+	public:
 		const DataArray*	mArray;
 		unsigned int		mIndex;
 
-	public:
 		Iterator(const DataArray* theArray, unsigned int theIndex) : mArray(theArray), mIndex(theIndex) {}
 
 		T* operator*() const
