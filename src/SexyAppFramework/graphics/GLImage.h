@@ -33,8 +33,7 @@ namespace Sexy
 
 class GLInterface;
 
-// GPU back-buffer render target owned exclusively by GLInterface. Every other image is a
-// MemoryImage: drawing into it runs on the CPU, and it is uploaded lazily as a texture when drawn.
+// Back-buffer render target created only by GLInterface; all other images are MemoryImage.
 class GLImage : public MemoryImage
 {
 	friend class			GLInterface;

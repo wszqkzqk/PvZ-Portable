@@ -151,8 +151,7 @@ using UniqueGLProgram = UniqueGLObject<detail::DeleteGLProgram>;
 using UniqueGLBuffer = UniqueGLObject<detail::DeleteGLBuffer>;
 using UniqueGLFramebuffer = UniqueGLObject<detail::DeleteGLFramebuffer>;
 
-// Owns all GLES 2.0 batching state for one GLInterface: shader program, VBO/IBO, staging arrays,
-// queued draw commands and cached GL state. Must be destroyed while its GL context is current.
+// Releases its GL objects on destruction, so it must not outlive its GL context.
 class GLRenderer
 {
 public:
@@ -160,8 +159,7 @@ public:
 	static constexpr int MAX_VERTICES = 32768;
 	static constexpr int MAX_INDICES = MAX_VERTICES * 3; // fan/triangle emission never exceeds 3 indices per vertex
 	static constexpr int MAX_CLIP_VERTS = 32;            // convex quad clipped to a rect yields at most 8 vertices
-	// GLES 2.0 guarantees at least 8 fragment texture units; 4 slots merge most z-interleaved sprites.
-	// SHADER_CODE declares exactly 4 samplers (u_tex0..u_tex3).
+	// Must match the 4 samplers (u_tex0..u_tex3) in SHADER_CODE; GLES 2.0 guarantees at least 8 units.
 	static constexpr int MAX_TEXTURE_SLOTS = 4;
 
 	struct BatchState

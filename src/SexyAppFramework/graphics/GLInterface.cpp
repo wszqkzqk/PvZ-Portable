@@ -353,13 +353,27 @@ TextureDataPiece& TextureData::GetTexture(int x, int y, int &width, int &height,
 	return p;
 }
 
+static inline bool ClampSrcRectToImage(const Rect& theSrcRect, int theImgWidth, int theImgHeight,
+									   int& srcLeft, int& srcTop, int& srcRight, int& srcBottom,
+									   float& theOffsetX, float& theOffsetY)
+{
+	srcLeft   = std::max(theSrcRect.mX, 0);
+	srcTop    = std::max(theSrcRect.mY, 0);
+	srcRight  = std::min(theSrcRect.mX + theSrcRect.mWidth, theImgWidth);
+	srcBottom = std::min(theSrcRect.mY + theSrcRect.mHeight, theImgHeight);
+	if (srcLeft >= srcRight || srcTop >= srcBottom)
+		return false;
+	theOffsetX = static_cast<float>(srcLeft - theSrcRect.mX);
+	theOffsetY = static_cast<float>(srcTop - theSrcRect.mY);
+	return true;
+}
+
 void TextureData::Blt(float theX, float theY, const Rect& theSrcRect, const Color& theColor)
 {
-	int srcLeft   = theSrcRect.mX;
-	int srcTop    = theSrcRect.mY;
-	int srcRight  = srcLeft + theSrcRect.mWidth;
-	int srcBottom = srcTop  + theSrcRect.mHeight;
-	if (srcLeft >= srcRight || srcTop >= srcBottom) return;
+	int srcLeft, srcTop, srcRight, srcBottom;
+	float anOffsetX, anOffsetY;
+	if (!ClampSrcRectToImage(theSrcRect, mWidth, mHeight, srcLeft, srcTop, srcRight, srcBottom, anOffsetX, anOffsetY))
+		return;
 
 	uint32_t aColor = theColor.ToGLColor();
 	GLRenderer* aRenderer = mGLInterface->mRenderer.get();
@@ -371,10 +385,10 @@ void TextureData::Blt(float theX, float theY, const Rect& theSrcRect, const Colo
 	float uvb[4];
 	uint16_t packedUvBounds[4];
 
-	srcY = srcTop; dstY = theY;
+	srcY = srcTop; dstY = theY + anOffsetY;
 	while (srcY < srcBottom)
 	{
-		srcX = srcLeft; dstX = theX;
+		srcX = srcLeft; dstX = theX + anOffsetX;
 		while (srcX < srcRight)
 		{
 			w = srcRight - srcX; h = srcBottom - srcY;
@@ -474,18 +488,13 @@ static int ClipPolygonToRect(const GLVertex* poly, int polyCount, int xCoord, in
 void TextureData::BltTransformed(const SexyMatrix3 &theTrans, const Rect& theSrcRect,
 	const Color& theColor, const Rect *theClipRect, float theX, float theY, bool center)
 {
-	int srcLeft   = theSrcRect.mX;
-	int srcTop    = theSrcRect.mY;
-	int srcRight  = srcLeft + theSrcRect.mWidth;
-	int srcBottom = srcTop  + theSrcRect.mHeight;
-	if (srcLeft >= srcRight || srcTop >= srcBottom) return;
+	int srcLeft, srcTop, srcRight, srcBottom;
+	float anOffsetX, anOffsetY;
+	if (!ClampSrcRectToImage(theSrcRect, mWidth, mHeight, srcLeft, srcTop, srcRight, srcBottom, anOffsetX, anOffsetY))
+		return;
 
-	float startx = 0, starty = 0;
-	if (center)
-	{
-		startx = -theSrcRect.mWidth  / 2.0f;
-		starty = -theSrcRect.mHeight / 2.0f;
-	}
+	const float startx = (center ? -theSrcRect.mWidth  / 2.0f : 0.0f) + anOffsetX;
+	const float starty = (center ? -theSrcRect.mHeight / 2.0f : 0.0f) + anOffsetY;
 
 	uint32_t aColor = theColor.ToGLColor();
 	GLRenderer* aRenderer = mGLInterface->mRenderer.get();

@@ -60,7 +60,7 @@ public:
 	bool					mFastStretch;
 	bool					mWriteColoredString;
 	bool					mLinearBlend;
-	bool					mIsScreenTarget;	// true when drawing to the GPU back buffer (GLImage), false for CPU-composed MemoryImage targets
+	bool					mIsScreenTarget;
 
 public:
 	void					CopyStateFrom(const GraphicsState* theState);
