@@ -34,11 +34,6 @@ GLImage::GLImage(GLInterface *theGLInterface)
 {
 }
 
-bool GLImage::Check3D(Image *theImage)
-{
-	return dynamic_cast<GLImage*>(theImage) != nullptr;
-}
-
 void GLImage::FillRect(const Rect& theRect, const Color& theColor, int theDrawMode)
 {
 	mGLInterface->FillRect(theRect,theColor,theDrawMode);

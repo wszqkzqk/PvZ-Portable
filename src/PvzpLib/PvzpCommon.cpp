@@ -689,7 +689,7 @@ void PvzpBltMatrix(Graphics* g, Image* theImage, const SexyMatrix3& theTransform
 	{
 		g->mDestImage->BltMatrix(theImage, aOffsetX, aOffsetY, theTransform, &theClipRect, theColor, theDrawMode, theSrcRect, g->mLinearBlend);
 	}
-	else if (g->mIs3D)
+	else if (g->mIsScreenTarget)
 	{
 		g->mDestImage->BltMatrix(theImage, aOffsetX, aOffsetY, theTransform, nullptr, theColor, theDrawMode, theSrcRect, g->mLinearBlend);
 	}

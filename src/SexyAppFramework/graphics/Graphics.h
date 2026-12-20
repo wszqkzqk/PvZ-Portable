@@ -59,7 +59,7 @@ public:
 	bool					mFastStretch;
 	bool					mWriteColoredString;
 	bool					mLinearBlend;
-	bool					mIs3D;
+	bool					mIsScreenTarget;	// true when drawing to the GPU back buffer (GLImage), false for CPU-composed MemoryImage targets
 
 public:
 	void					CopyStateFrom(const GraphicsState* theState);
@@ -175,7 +175,7 @@ public:
 	int						DrawStringWordWrapped(std::string_view theLine, int theX, int theY, int theWrapWidth = 10000000, int theLineSpacing = -1, int theJustification = -1, int *theMaxWidth = nullptr); //works like DrawString but also word wraps
 	int						GetWordWrappedHeight(int theWidth, std::string_view theLine, int theLineSpacing = -1, int *theMaxWidth = nullptr);
 
-	bool					Is3D() { return mIs3D; }
+	bool					IsScreenTarget() const { return mIsScreenTarget; }
 };
 
 class GraphicsStateGuard

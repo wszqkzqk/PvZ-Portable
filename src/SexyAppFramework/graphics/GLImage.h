@@ -44,8 +44,6 @@ class GLImage : public MemoryImage
 	explicit GLImage(GLInterface* theGLInterface);
 
 public:
-	static bool				Check3D(Image *theImage);
-
 	~GLImage() override = default;
 
 	void					FillRect(const Rect& theRect, const Color& theColor, int theDrawMode) override;
@@ -58,6 +56,7 @@ public:
 	void					BltTrianglesTex(Image *theTexture, const TriVertex theVertices[][3], int theNumTriangles, const Rect& theClipRect, const Color &theColor, int theDrawMode, float tx, float ty, bool blend) override;
 	void					BltTrianglesTexMixed(Image *theTexture, const TriVertex theVertices[][3], int theNumTriangles, const Rect& theClipRect, const Color &theColor, const uint8_t* theDrawModes, float tx, float ty, bool blend) override;
 	bool					CanMixBlendModes() override;
+	bool					IsScreenTarget() const override { return true; }
 
 	void					BltMirror(Image* theImage, int theX, int theY, const Rect& theSrcRect, const Color& theColor, int theDrawMode, bool linearFilter = true) override;
 	void					StretchBltMirror(Image* theImage, const Rect& theDestRectOrig, const Rect& theSrcRect, const Rect& theClipRect, const Color& theColor, int theDrawMode, bool fastStretch) override;
