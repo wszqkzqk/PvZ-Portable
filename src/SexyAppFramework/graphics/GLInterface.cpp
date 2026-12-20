@@ -25,7 +25,9 @@
 #include "graphics/GLImage.h"
 #include "graphics/Graphics.h"
 #include "graphics/MemoryImage.h"
+#include "graphics/TriVertex.h"
 #include "SexyAppBase.h"
+#include "misc/SexyMatrix.h"
 #include <algorithm>
 #include <array>
 #include <bit>

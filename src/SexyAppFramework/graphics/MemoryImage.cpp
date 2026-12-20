@@ -32,7 +32,9 @@
 #include "misc/Log.h"
 #include "Quantize.h"
 #include "SWTri.h"
+#include "TriVertex.h"
 #include "imagelib/ImageLib.h"
+#include "misc/SexyMatrix.h"
 
 #include <math.h>
 #include <memory>

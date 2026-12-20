@@ -25,6 +25,7 @@
 #ifndef PVZP_SEXYAPPFRAMEWORK_GRAPHICS_GRAPHICS_H
 #define PVZP_SEXYAPPFRAMEWORK_GRAPHICS_GRAPHICS_H
 
+#include <list>
 #include "Common.h"
 #include "misc/Rect.h"
 #include "Color.h"

@@ -26,8 +26,12 @@
 #include "graphics/Graphics.h"
 #include "graphics/TriVertex.h"
 #include "misc/Log.h"
+#include <algorithm>
 #include <cstddef>
+#include <cstdint>
 #include <cstdlib>
+#include <cstring>
+#include <vector>
 
 #ifndef GL_FRAMEBUFFER_SRGB
 #define GL_FRAMEBUFFER_SRGB 0x8DB9 // Not in GLES 2.0 headers, but needed to disable sRGB on Windows.

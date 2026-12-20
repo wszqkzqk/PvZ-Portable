@@ -29,6 +29,7 @@
 #include "Color.h"
 #include "misc/Rect.h"
 #include "misc/Point.h"
+#include <cstdint>
 #include <memory>
 
 namespace Sexy

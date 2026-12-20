@@ -24,6 +24,7 @@
 
 #include "GLImage.h"
 #include "misc/Debug.h"
+#include "misc/Rect.h"
 #include "graphics/GLInterface.h"
 #include "Image.h"
 

@@ -25,23 +25,25 @@
 #ifndef PVZP_SEXYAPPFRAMEWORK_GRAPHICS_GLINTERFACE_H
 #define PVZP_SEXYAPPFRAMEWORK_GRAPHICS_GLINTERFACE_H
 
+#include <cstdint>
+#include <memory>
 #include <mutex>
 #include <set>
+#include <vector>
 #include "Common.h"
 #include "graphics/GLRenderer.h"
-#include "graphics/MemoryImage.h"
 #include "graphics/NativeDisplay.h"
 #include "misc/Rect.h"
-#include "misc/Ratio.h"
-#include "misc/SexyMatrix.h"
-#include <memory>
 
 namespace Sexy
 {
 
+class Color;
+class Image;
 class SexyAppBase;
 class GLImage;
 class GLInterface;
+class MemoryImage;
 class SexyMatrix3;
 class TriVertex;
 

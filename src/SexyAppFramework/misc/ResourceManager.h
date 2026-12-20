@@ -45,6 +45,7 @@ namespace Sexy
 class XMLParser;
 class XMLElement;
 class Image;
+class MemoryImage;
 class SoundInstance;
 class SexyAppBase;
 class _Font;
