@@ -149,8 +149,8 @@ void PoolEffect::PoolEffectDraw(Sexy::Graphics* g, bool theIsNight)
 	float aGridSquareX = IMAGE_POOL->GetWidth() / 15.0f;
 	float aGridSquareY = IMAGE_POOL->GetHeight() / 5.0f;
 
-	constexpr unsigned int POOL_PHASE_PERIOD = 316800u; // LCM of all sin wave effective periods (1600, 300, 1800, 220, 3200/3, 200, 720, 640, 88)
-	float aPoolPhase = (mPoolCounter % POOL_PHASE_PERIOD) * PI; //speed, * 2 is default
+	constexpr unsigned int POOL_PHASE_PERIOD = 158400u; // LCM of all sin wave effective periods (800, 150, 900, 110, 1600/3, 100, 360, 320, 44)
+	float aPoolPhase = (mPoolCounter % POOL_PHASE_PERIOD) * (2 * PI);
 	float aWaveTime1 = aPoolPhase / 800.0;
 	float aWaveTime2 = aPoolPhase / 150.0;
 	float aWaveTime3 = aPoolPhase / 900.0;
