@@ -45,6 +45,7 @@ namespace Sexy
 class XMLParser;
 class XMLElement;
 class Image;
+class MemoryImage;
 class SoundInstance;
 class SexyAppBase;
 class _Font;
@@ -167,8 +168,8 @@ public: // TODO: revert to protected
 	void					DeleteMap(ResMap &theMap);
 	virtual void			DeleteResources(ResMap &theMap, const std::string &theGroup);
 
-	bool					LoadAlphaGridImage(ImageRes *theRes, GLImage *theImage);
-	bool					LoadAlphaImage(ImageRes *theRes, GLImage *theImage);
+	bool					LoadAlphaGridImage(ImageRes *theRes, MemoryImage *theImage);
+	bool					LoadAlphaImage(ImageRes *theRes, MemoryImage *theImage);
 	virtual bool			DoLoadImage(ImageRes *theRes);
 	virtual bool			DoLoadFont(FontRes* theRes);
 	virtual bool			DoLoadSound(SoundRes* theRes);

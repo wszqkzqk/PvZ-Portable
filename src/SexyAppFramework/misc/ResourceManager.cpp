@@ -33,8 +33,7 @@
 #include "FileSystem.h"
 #include "XMLParser.h"
 #include "sound/SoundManager.h"
-#include "graphics/GLImage.h"
-#include "graphics/GLInterface.h"
+#include "graphics/MemoryImage.h"
 #include "graphics/ImageFont.h"
 #include "imagelib/ImageLib.h"
 //#define SEXY_PERF_ENABLED
@@ -652,7 +651,7 @@ bool ResourceManager::ReparseResourcesFile(const std::string& theFilename)
 	return aResult;
 }
 
-bool ResourceManager::LoadAlphaGridImage(ImageRes *theRes, GLImage *theImage)
+bool ResourceManager::LoadAlphaGridImage(ImageRes *theRes, MemoryImage *theImage)
 {
 	ImageLib::Image* anAlphaImage = ImageLib::GetImage(theRes->mAlphaGridImage,true);
 	if (anAlphaImage==nullptr)
@@ -699,7 +698,7 @@ bool ResourceManager::LoadAlphaGridImage(ImageRes *theRes, GLImage *theImage)
 	return true;
 }
 
-bool ResourceManager::LoadAlphaImage(ImageRes *theRes, GLImage *theImage)
+bool ResourceManager::LoadAlphaImage(ImageRes *theRes, MemoryImage *theImage)
 {
 	SEXY_PERF_BEGIN("ResourceManager::GetImage");
 	ImageLib::Image* anAlphaImage = ImageLib::GetImage(theRes->mAlphaImage,true);
@@ -740,63 +739,63 @@ bool ResourceManager::DoLoadImage(ImageRes *theRes)
 	bool isNew;
 	SharedImageRef aSharedImageRef = gSexyAppBase->GetSharedImage(theRes->mPath, theRes->mVariant, &isNew, theRes->mAlphaColor);
 
-	GLImage* aGLImage = (GLImage*) aSharedImageRef;
+	MemoryImage* aMemoryImage = aSharedImageRef;
 
-	if (aGLImage == nullptr)
+	if (aMemoryImage == nullptr)
 		return Fail(std::format("Failed to load image: {}", theRes->mPath));
 
 	if (isNew)
 	{
 		if (!theRes->mAlphaImage.empty())
 		{
-			if (!LoadAlphaImage(theRes, aSharedImageRef))
+			if (!LoadAlphaImage(theRes, aMemoryImage))
 				return false;
 		}
 
 		if (!theRes->mAlphaGridImage.empty())
 		{
-			if (!LoadAlphaGridImage(theRes, aSharedImageRef))
+			if (!LoadAlphaGridImage(theRes, aMemoryImage))
 				return false;
 		}
 	}
 
-	aGLImage->CommitBits();
+	aMemoryImage->CommitBits();
 	theRes->mImage = aSharedImageRef;
 #ifndef PVZP_LOW_MEMORY
-	aGLImage->mPurgeBits = theRes->mPurgeBits;
+	aMemoryImage->mPurgeBits = theRes->mPurgeBits;
 #endif
 
 	if (theRes->mDDSurface)
 	{
 		SEXY_PERF_BEGIN("ResourceManager:DDSurface");
 
-		aGLImage->CommitBits();
+		aMemoryImage->CommitBits();
 
-		if (!aGLImage->mHasAlpha)
+		if (!aMemoryImage->mHasAlpha)
 		{
-			aGLImage->mPurgeBits = true;
+			aMemoryImage->mPurgeBits = true;
 		}
 
 		SEXY_PERF_END("ResourceManager:DDSurface");
 	}
 
 	if (theRes->mA4R4G4B4)
-		aGLImage->mRenderFlags |= RenderImageFlag_UseA4R4G4B4;
+		aMemoryImage->mRenderFlags |= RenderImageFlag_UseA4R4G4B4;
 
 	if (theRes->mA8R8G8B8)
-		aGLImage->mRenderFlags |= RenderImageFlag_UseA8R8G8B8;
+		aMemoryImage->mRenderFlags |= RenderImageFlag_UseA8R8G8B8;
 
 	if (theRes->mMinimizeSubdivisions)
-		aGLImage->mRenderFlags |= RenderImageFlag_MinimizeNumSubdivisions;
+		aMemoryImage->mRenderFlags |= RenderImageFlag_MinimizeNumSubdivisions;
 
 	if (theRes->mAnimInfo.mAnimType != AnimType_None)
-		aGLImage->mAnimInfo = std::make_unique<AnimInfo>(theRes->mAnimInfo);
+		aMemoryImage->mAnimInfo = std::make_unique<AnimInfo>(theRes->mAnimInfo);
 
-	aGLImage->mNumRows = theRes->mRows;
-	aGLImage->mNumCols = theRes->mCols;
+	aMemoryImage->mNumRows = theRes->mRows;
+	aMemoryImage->mNumCols = theRes->mCols;
 
-	if (aGLImage->mPurgeBits)
-		aGLImage->PurgeBits();
+	if (aMemoryImage->mPurgeBits)
+		aMemoryImage->PurgeBits();
 
 	ResourceLoadedHook(theRes);
 	return true;
@@ -814,7 +813,7 @@ SharedImageRef ResourceManager::LoadImage(const std::string &theName)
 		return nullptr;
 
 	ImageRes *aRes = (ImageRes*)anItr->second.get();
-	if ((GLImage*) aRes->mImage != nullptr)
+	if (static_cast<Image*>(aRes->mImage) != nullptr)
 		return aRes->mImage;
 
 	if (aRes->mFromProgram)
@@ -956,7 +955,7 @@ bool ResourceManager::LoadNextResource()
 			case ResType_Image:
 			{
 				ImageRes *anImageRes = (ImageRes*)aRes;
-				if ((GLImage*)anImageRes->mImage!=nullptr)
+				if (static_cast<Image*>(anImageRes->mImage) != nullptr)
 					continue;
 
 				return DoLoadImage(anImageRes);

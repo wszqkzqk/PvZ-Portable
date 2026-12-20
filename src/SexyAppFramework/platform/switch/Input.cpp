@@ -24,7 +24,6 @@
 
 #include "SexyAppBase.h"
 #include "graphics/GLInterface.h"
-#include "graphics/GLImage.h"
 #include "widget/WidgetManager.h"
 
 using namespace Sexy;

@@ -35,13 +35,11 @@
 #include "PvzpStringFile.h"
 #include "../GameConstants.h"
 #include "graphics/Font.h"
-#include "graphics/GLImage.h"
 #include "graphics/Graphics.h"
 #include "graphics/ImageFont.h"
 #include "graphics/MemoryImage.h"
 #include "misc/PerfTimer.h"
 #include "misc/SexyMatrix.h"
-#include "graphics/GLInterface.h"
 
 void Pvzp_SWTri_AddAllDrawTriFuncs()
 {
@@ -689,18 +687,16 @@ void PvzpBltMatrix(Graphics* g, Image* theImage, const SexyMatrix3& theTransform
 
 	if (theClipRect.mX != 0 || theClipRect.mY != 0 || theClipRect.mWidth != BOARD_WIDTH || theClipRect.mHeight != BOARD_HEIGHT)
 	{
-		g->mDestImage->BltMatrix(theImage, aOffsetX, aOffsetY, theTransform, theClipRect, theColor, theDrawMode, theSrcRect, g->mLinearBlend);
+		g->mDestImage->BltMatrix(theImage, aOffsetX, aOffsetY, theTransform, &theClipRect, theColor, theDrawMode, theSrcRect, g->mLinearBlend);
 	}
-	else if (GLImage::Check3D(g->mDestImage))
+	else if (g->mIsScreenTarget)
 	{
-		theImage->mDrawn = true;
-		GLInterface* aInterface = ((GLImage*)g->mDestImage)->mGLInterface;
-		aInterface->BltTransformed(theImage, nullptr, theColor, theDrawMode, theSrcRect, theTransform, g->mLinearBlend, aOffsetX, aOffsetY, true);
+		g->mDestImage->BltMatrix(theImage, aOffsetX, aOffsetY, theTransform, nullptr, theColor, theDrawMode, theSrcRect, g->mLinearBlend);
 	}
 	else
 	{
 		Rect aBufFixClipRect(0, 0, BOARD_WIDTH + 1, BOARD_HEIGHT + 1);
-		g->mDestImage->BltMatrix(theImage, aOffsetX, aOffsetY, theTransform, aBufFixClipRect, theColor, theDrawMode, theSrcRect, g->mLinearBlend);
+		g->mDestImage->BltMatrix(theImage, aOffsetX, aOffsetY, theTransform, &aBufFixClipRect, theColor, theDrawMode, theSrcRect, g->mLinearBlend);
 	}
 
 	gPvzpTriangleDrawAdditive = false;
@@ -1094,7 +1090,7 @@ bool PvzpResourceManager::PvzpLoadNextResource()
 		case ResType_Image:
 		{
 			ImageRes* anImageRes = (ImageRes*)aRes;
-			if ((GLImage*)anImageRes->mImage != nullptr)
+			if (static_cast<Image*>(anImageRes->mImage) != nullptr)
 			{
 				mCurResGroupListItr++;
 				continue;

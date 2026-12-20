@@ -32,13 +32,12 @@ namespace Sexy
 {
 
 class Image;
-class GLImage;
 class MemoryImage;
 
 class SharedImage
 {
 public:
-	GLImage*				mImage;
+	MemoryImage*			mImage;
 	std::atomic<int>		mRefCount;
 
 	SharedImage();
@@ -67,7 +66,6 @@ public:
 	MemoryImage*			operator->();
 	operator Image*();
 	operator MemoryImage*();
-	operator GLImage*();
 };
 
 }

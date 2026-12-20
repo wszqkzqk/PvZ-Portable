@@ -24,58 +24,15 @@
 
 #include "GLImage.h"
 #include "misc/Debug.h"
+#include "misc/Rect.h"
 #include "graphics/GLInterface.h"
-#include "SexyAppBase.h"
 #include "Image.h"
 
 using namespace Sexy;
 
-GLImage::GLImage() : MemoryImage(gSexyAppBase)
-{
-	mGLInterface = gSexyAppBase->mGLInterface.get();
-	if (mGLInterface)
-		mGLInterface->AddGLImage(this);
-}
-
 GLImage::GLImage(GLInterface *theGLInterface)
-	: MemoryImage(theGLInterface ? theGLInterface->mApp : gSexyAppBase)
+	: MemoryImage(theGLInterface->mApp), mGLInterface(theGLInterface)
 {
-	mGLInterface = theGLInterface;
-	if (mGLInterface)
-		mGLInterface->AddGLImage(this);
-}
-
-GLImage::~GLImage()
-{
-	if (mGLInterface)
-		mGLInterface->RemoveGLImage(this);
-}
-
-void GLImage::Create(int theWidth, int theHeight)
-{
-	MemoryImage::Create(theWidth, theHeight);
-}
-
-bool GLImage::Check3D(Image *theImage)
-{
-	return dynamic_cast<GLImage*>(theImage) != nullptr;
-}
-
-void GLImage::PurgeBits()
-{
-	mPurgeBits = true;
-
-#ifdef PVZP_LOW_MEMORY
-	if (mBits == nullptr)
-	{
-		MemoryImage::PurgeBits();
-		return;
-	}
-#endif
-	CommitBits();
-	GetBits();
-
-	MemoryImage::PurgeBits();
 }
 
 void GLImage::FillRect(const Rect& theRect, const Color& theColor, int theDrawMode)
@@ -91,9 +48,6 @@ void GLImage::DrawLine(double theStartX, double theStartY, double theEndX, doubl
 void GLImage::Blt(Image* theImage, int theX, int theY, const Rect& theSrcRect, const Color& theColor, int theDrawMode, bool linearFilter)
 {
 	theImage->mDrawn = true;
-
-	//if (gDebug)
-	//	mApp->CopyToClipboard("+DDImage::Blt");
 
 	DBG_ASSERTE((theColor.mRed >= 0) && (theColor.mRed <= 255));
 	DBG_ASSERTE((theColor.mGreen >= 0) && (theColor.mGreen <= 255));
@@ -140,11 +94,11 @@ void GLImage::StretchBlt(Image* theImage, const Rect& theDestRect, const Rect& t
 	mGLInterface->StretchBlt(theImage,theDestRect,theSrcRect,&theClipRect,theColor,theDrawMode,fastStretch);
 }
 
-void GLImage::BltMatrix(Image* theImage, float x, float y, const SexyMatrix3 &theMatrix, const Rect& theClipRect, const Color& theColor, int theDrawMode, const Rect &theSrcRect, bool blend)
+void GLImage::BltMatrix(Image* theImage, float x, float y, const SexyMatrix3 &theMatrix, const Rect* theClipRect, const Color& theColor, int theDrawMode, const Rect &theSrcRect, bool blend)
 {
 	theImage->mDrawn = true;
 
-	mGLInterface->BltTransformed(theImage,&theClipRect,theColor,theDrawMode,theSrcRect,theMatrix,blend,x,y,true);
+	mGLInterface->BltTransformed(theImage,theClipRect,theColor,theDrawMode,theSrcRect,theMatrix,blend,x,y,true);
 }
 
 void GLImage::BltTrianglesTex(Image *theTexture, const TriVertex theVertices[][3], int theNumTriangles, [[maybe_unused]] const Rect& theClipRect, const Color &theColor, int theDrawMode, float tx, float ty, bool blend)
@@ -152,6 +106,19 @@ void GLImage::BltTrianglesTex(Image *theTexture, const TriVertex theVertices[][3
 	theTexture->mDrawn = true;
 
 	mGLInterface->DrawTrianglesTex(theVertices,theNumTriangles,theColor,theDrawMode,theTexture,tx,ty,blend);
+}
+
+void GLImage::BltTrianglesTexMixed(Image *theTexture, const TriVertex theVertices[][3], int theNumTriangles, [[maybe_unused]] const Rect& theClipRect, const Color &theColor, const uint8_t* theDrawModes, float tx, float ty, bool blend)
+{
+	theTexture->mDrawn = true;
+
+	mGLInterface->DrawTrianglesTexMixed(theVertices,theNumTriangles,theColor,theTexture,theDrawModes,tx,ty,blend);
+}
+
+bool GLImage::CanMixBlendModes()
+{
+	// Mixed blending preserves screen RGB but not destination alpha, so it is limited to the screen target.
+	return this == mGLInterface->GetScreenImage();
 }
 
 void GLImage::BltMirror(Image* theImage, int theX, int theY, const Rect& theSrcRect, const Color& theColor, int theDrawMode, bool linearFilter)

@@ -25,7 +25,6 @@
 #include "Graphics.h"
 #include "Image.h"
 #include "Font.h"
-#include "GLImage.h"
 #include "misc/Rect.h"
 #include "misc/Debug.h"
 #include "misc/SexyMatrix.h"
@@ -54,7 +53,7 @@ void GraphicsState::CopyStateFrom(const GraphicsState* theState)
 	mScaleY = theState->mScaleY;
 	mScaleOrigX = theState->mScaleOrigX;
 	mScaleOrigY = theState->mScaleOrigY;
-	mIs3D = theState->mIs3D;
+	mIsScreenTarget = theState->mIsScreenTarget;
 }
 
 Graphics::Graphics(const Graphics& theGraphics)
@@ -79,14 +78,8 @@ Graphics::Graphics(Image* theDestImage)
 	mLinearBlend = true; // Default to linear filtering
 
 	if (mDestImage == nullptr)
-	{
 		mDestImage = &mStaticImage;
-		mIs3D = false;
-	}
-	else
-	{
-		mIs3D = GLImage::Check3D(theDestImage);
-	}
+	mIsScreenTarget = mDestImage->IsScreenTarget();
 
 	mClipRect = Rect(0, 0, mDestImage->GetWidth(), mDestImage->GetHeight());
 }
@@ -504,17 +497,17 @@ void Graphics::DrawImageRotatedF(Image* theImage, float theX, float theY, double
 void Graphics::DrawImageMatrix(Image* theImage, const SexyMatrix3 &theMatrix, float x, float y)
 {
 	Rect aSrcRect(0,0,theImage->mWidth,theImage->mHeight);
-	mDestImage->BltMatrix(theImage,x+mTransX,y+mTransY,theMatrix,mClipRect,mColorizeImages?mColor:Color::White,mDrawMode,aSrcRect,mLinearBlend);
+	mDestImage->BltMatrix(theImage,x+mTransX,y+mTransY,theMatrix,&mClipRect,mColorizeImages?mColor:Color::White,mDrawMode,aSrcRect,mLinearBlend);
 }
 
 void Graphics::DrawImageMatrix(Image* theImage, const SexyMatrix3 &theMatrix, const Rect &theSrcRect, float x, float y)
 {
-	mDestImage->BltMatrix(theImage,x+mTransX,y+mTransY,theMatrix,mClipRect,mColorizeImages?mColor:Color::White,mDrawMode,theSrcRect,mLinearBlend);
+	mDestImage->BltMatrix(theImage,x+mTransX,y+mTransY,theMatrix,&mClipRect,mColorizeImages?mColor:Color::White,mDrawMode,theSrcRect,mLinearBlend);
 }
 
 void Graphics::DrawImageTransformHelper(Image* theImage, const Transform &theTransform, const Rect &theSrcRect, float x, float y, bool useFloat)
 {
-	if (theTransform.mComplex || (GLImage::Check3D(mDestImage) && useFloat))
+	if (theTransform.mComplex || (mIsScreenTarget && useFloat))
 	{
 		DrawImageMatrix(theImage,theTransform.GetMatrix(),theSrcRect,x,y);
 		return;

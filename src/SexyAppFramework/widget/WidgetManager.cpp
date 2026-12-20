@@ -25,9 +25,9 @@
 #include "WidgetManager.h"
 #include "Widget.h"
 #include "graphics/Graphics.h"
+#include "graphics/MemoryImage.h"
 #include "graphics/Image.h"
 #include "misc/KeyCodes.h"
-#include "graphics/GLImage.h"
 #include "SexyAppBase.h"
 #include "misc/PerfTimer.h"
 #include "misc/Debug.h"
@@ -171,8 +171,8 @@ void WidgetManager::FlushDeferredOverlayWidgets(int theMaxPriority)
 					Graphics g(*mCurG);
 					g.Translate(-mMouseDestRect.mX, -mMouseDestRect.mY);
 					g.Translate(aWidget->mX, aWidget->mY);
-					g.SetFastStretch(!g.Is3D());
-					g.SetLinearBlend(g.Is3D());
+					g.SetFastStretch(!g.IsScreenTarget());
+					g.SetLinearBlend(g.IsScreenTarget());
 
 					aWidget->DrawOverlay(&g, aPriority);
 					mDeferredOverlayWidgets[i].first = nullptr;

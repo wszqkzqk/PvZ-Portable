@@ -44,13 +44,23 @@ class NativeDisplay;
 class SexyAppBase;
 struct TextureData;
 
+enum RenderImageFlags
+{
+	RenderImageFlag_MinimizeNumSubdivisions	=			0x0001,		// legacy flag; images already use a single NPOT page up to GL_MAX_TEXTURE_SIZE
+	RenderImageFlag_Use64By64Subdivisions	=			0x0002,		// good to use with image strips so the entire texture isn't pulled in when drawing just a piece
+	RenderImageFlag_UseA4R4G4B4				=			0x0004,		// images with not too many color gradients work well in this format
+	RenderImageFlag_UseA8R8G8B8				=			0x0008,		// non-alpha images will be stored as R5G6B5 by default so use this option if you want a 32-bit non-alpha image
+	RenderImageFlag_Repeat					=			0x0010,		// use GL_REPEAT sampling for this texture
+	RenderImageFlag_TextureMask				=			0x001F		// mask for flags that affect texture state/layout (excludes transient flags like sanding)
+};
+
 class MemoryImage : public Image
 {
 public:
 	std::unique_ptr<uint32_t[]>		mBits;
 	int						mBitsChangedCount;
 	TextureData*			mRenderData;
-	uint32_t				mRenderFlags;	// see GLInterface.h for possible values
+	uint32_t				mRenderFlags;	// see RenderImageFlags
 
 	std::unique_ptr<uint32_t[]>		mColorTable;
 	std::unique_ptr<uint8_t[]>		mColorIndices;
@@ -124,8 +134,9 @@ public:
 	void					BltF(Image* theImage, float theX, float theY, const Rect& theSrcRect, const Rect &theClipRect, const Color& theColor, int theDrawMode) override;
 	void					BltRotated(Image* theImage, float theX, float theY, const Rect &theSrcRect, const Rect& theClipRect, const Color& theColor, int theDrawMode, double theRot, float theRotCenterX, float theRotCenterY) override;
 	void					StretchBlt(Image* theImage, const Rect& theDestRect, const Rect& theSrcRect, const Rect& theClipRect, const Color& theColor, int theDrawMode, bool fastStretch) override;
-	void					BltMatrix(Image* theImage, float x, float y, const SexyMatrix3 &theMatrix, const Rect& theClipRect, const Color& theColor, int theDrawMode, const Rect &theSrcRect, bool blend) override;
+	void					BltMatrix(Image* theImage, float x, float y, const SexyMatrix3 &theMatrix, const Rect* theClipRect, const Color& theColor, int theDrawMode, const Rect &theSrcRect, bool blend) override;
 	void					BltTrianglesTex(Image *theTexture, const TriVertex theVertices[][3], int theNumTriangles, const Rect& theClipRect, const Color &theColor, int theDrawMode, float tx, float ty, bool blend) override;
+	void					BltTrianglesTexMixed(Image *theTexture, const TriVertex theVertices[][3], int theNumTriangles, const Rect& theClipRect, const Color &theColor, const uint8_t* theDrawModes, float tx, float ty, bool blend) override;
 
 	virtual void			SetImageMode(bool hasTrans, bool hasAlpha);
 	virtual void			SetVolatile(bool isVolatile);

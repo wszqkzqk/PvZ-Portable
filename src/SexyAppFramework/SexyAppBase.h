@@ -54,7 +54,6 @@ namespace Sexy
 class WidgetManager;
 class GLInterface;
 class Image;
-class GLImage;
 class Widget;
 class SoundManager;
 class _Font;
@@ -196,7 +195,7 @@ public:
 	bool					mAllowMonitorPowersave;
 	bool					mFullScreenPageFlip;
 	bool					mTabletPC;
-	MemoryImageSet			mMemoryImageSet; // must outlive mGLInterface: ~GLImage -> RemoveMemoryImage()
+	MemoryImageSet			mMemoryImageSet; // must outlive mGLInterface: ~MemoryImage -> RemoveMemoryImage()
 	std::unique_ptr<GLInterface>	mGLInterface;
 	bool					mAlphaDisabled;
 	std::unique_ptr<SoundManager>	mSoundManager; // mMusicInterface must be destroyed before this
@@ -459,8 +458,8 @@ public:
 	void					SetCursor(int theCursorNum);
 	int						GetCursor();
 	void					EnableCustomCursors(bool enabled);
-	virtual GLImage*		GetImage(const std::string& theFileName, bool commitBits = true, uint32_t theAlphaComposeColor = 0xFFFFFF);
-	virtual SharedImageRef	SetSharedImage(const std::string& theFileName, const std::string& theVariant, GLImage* theImage, bool* isNew);
+	virtual MemoryImage*	GetImage(const std::string& theFileName, bool commitBits = true, uint32_t theAlphaComposeColor = 0xFFFFFF);
+	virtual SharedImageRef	SetSharedImage(const std::string& theFileName, const std::string& theVariant, MemoryImage* theImage, bool* isNew);
 	virtual SharedImageRef	GetSharedImage(const std::string& theFileName, const std::string& theVariant = "", bool* isNew = nullptr, uint32_t theAlphaComposeColor = 0xFFFFFF);
 
 	void					CleanSharedImages();
@@ -470,11 +469,11 @@ public:
 	void					PrecacheNative(MemoryImage* theImage);
 	void					SetCursorImage(int theCursorNum, Image* theImage);
 
-	GLImage*				CreateCrossfadeImage(Image* theImage1, const Rect& theRect1, Image* theImage2, const Rect& theRect2, double theFadeFactor);
+	MemoryImage*			CreateCrossfadeImage(Image* theImage1, const Rect& theRect1, Image* theImage2, const Rect& theRect2, double theFadeFactor);
 	void					ColorizeImage(Image* theImage, const Color& theColor);
-	GLImage*				CreateColorizedImage(Image* theImage, const Color& theColor);
-	GLImage*				CopyImage(Image* theImage, const Rect& theRect);
-	GLImage*				CopyImage(Image* theImage);
+	MemoryImage*			CreateColorizedImage(Image* theImage, const Color& theColor);
+	MemoryImage*			CopyImage(Image* theImage, const Rect& theRect);
+	MemoryImage*			CopyImage(Image* theImage);
 	void					MirrorImage(Image* theImage);
 	void					FlipImage(Image* theImage);
 	void					RotateImageHue(Sexy::MemoryImage *theImage, int theDelta);

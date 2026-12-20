@@ -26,7 +26,8 @@
 #include "EffectSystem.h"
 #include "../GameConstants.h"
 #include "graphics/Graphics.h"
-#include "graphics/GLInterface.h"
+#include "graphics/MemoryImage.h"
+#include "misc/SexyMatrix.h"
 #include <algorithm>
 #include <format>
 #include <memory>

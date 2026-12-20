@@ -24,7 +24,6 @@
 
 #include "MemoryImage.h"
 
-#include "GLImage.h"
 #include "graphics/GLInterface.h"
 #include "SexyAppBase.h"
 #include "Graphics.h"
@@ -33,7 +32,9 @@
 #include "misc/Log.h"
 #include "Quantize.h"
 #include "SWTri.h"
+#include "TriVertex.h"
 #include "imagelib/ImageLib.h"
+#include "misc/SexyMatrix.h"
 
 #include <math.h>
 #include <memory>
@@ -1580,7 +1581,7 @@ void MemoryImage::BltMatrixHelper(Image* theImage, float x, float y, const SexyM
 	SWHelper::SWDrawShape(aVerts, 4, anImage, theColor, theDrawMode, theClipRect, theSurface, theBytePitch, thePixelFormat, blend,false);
 }
 
-void MemoryImage::BltMatrix(Image* theImage, float x, float y, const SexyMatrix3 &theMatrix, const Rect& theClipRect, const Color& theColor, int theDrawMode, const Rect &theSrcRect, bool blend)
+void MemoryImage::BltMatrix(Image* theImage, float x, float y, const SexyMatrix3 &theMatrix, const Rect* theClipRect, const Color& theColor, int theDrawMode, const Rect &theSrcRect, bool blend)
 {
 	theImage->mDrawn = true;
 
@@ -1590,8 +1591,22 @@ void MemoryImage::BltMatrix(Image* theImage, float x, float y, const SexyMatrix3
 	if (mForcedMode && !mHasAlpha && !mHasTrans)
 		aFormat = 0x888;
 
-	BltMatrixHelper(theImage,x,y,theMatrix,theClipRect,theColor,theDrawMode,theSrcRect,aSurface,aPitch,aFormat,blend);
+	const Rect aClipRect = theClipRect ? *theClipRect : Rect(0, 0, mWidth, mHeight);
+	BltMatrixHelper(theImage,x,y,theMatrix,aClipRect,theColor,theDrawMode,theSrcRect,aSurface,aPitch,aFormat,blend);
 	BitsChanged();
+}
+
+void MemoryImage::BltTrianglesTexMixed(Image *theTexture, const TriVertex theVertices[][3], int theNumTriangles, const Rect& theClipRect, const Color &theColor, const uint8_t* theDrawModes, float tx, float ty, bool blend)
+{
+	int aStart = 0;
+	while (aStart < theNumTriangles)
+	{
+		int aEnd = aStart + 1;
+		while (aEnd < theNumTriangles && theDrawModes[aEnd] == theDrawModes[aStart])
+			aEnd++;
+		BltTrianglesTex(theTexture, theVertices + aStart, aEnd - aStart, theClipRect, theColor, theDrawModes[aStart], tx, ty, blend);
+		aStart = aEnd;
+	}
 }
 
 void MemoryImage::BltTrianglesTexHelper(Image *theTexture, const TriVertex theVertices[][3], int theNumTriangles, const Rect &theClipRect, const Color &theColor, int theDrawMode, void *theSurface, int theBytePitch, int thePixelFormat, float tx, float ty, bool blend)

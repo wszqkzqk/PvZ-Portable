@@ -3038,14 +3038,14 @@ void SexyAppBase::EnableCustomCursors(bool enabled)
 	EnforceCursor();
 }
 
-Sexy::GLImage* SexyAppBase::GetImage(const std::string& theFileName, bool commitBits, uint32_t theAlphaComposeColor)
+Sexy::MemoryImage* SexyAppBase::GetImage(const std::string& theFileName, bool commitBits, uint32_t theAlphaComposeColor)
 {
 	std::unique_ptr<ImageLib::Image> aLoadedImage(ImageLib::GetImage(theFileName, true, theAlphaComposeColor));
 
 	if (aLoadedImage == nullptr)
 		return nullptr;
 
-	GLImage* anImage = new GLImage(mGLInterface.get());
+	MemoryImage* anImage = new MemoryImage(this);
 	const int aWidth = aLoadedImage->GetWidth();
 	const int aHeight = aLoadedImage->GetHeight();
 	anImage->AdoptBits(std::move(aLoadedImage->mBits), aWidth, aHeight, commitBits);
@@ -3058,7 +3058,7 @@ Sexy::GLImage* SexyAppBase::GetImage(const std::string& theFileName, bool commit
 	return anImage;
 }
 
-Sexy::GLImage* SexyAppBase::CreateCrossfadeImage(Sexy::Image* theImage1, const Rect& theRect1, Sexy::Image* theImage2, const Rect& theRect2, double theFadeFactor)
+Sexy::MemoryImage* SexyAppBase::CreateCrossfadeImage(Sexy::Image* theImage1, const Rect& theRect1, Sexy::Image* theImage2, const Rect& theRect2, double theFadeFactor)
 {
 	MemoryImage* aMemoryImage1 = dynamic_cast<MemoryImage*>(theImage1);
 	MemoryImage* aMemoryImage2 = dynamic_cast<MemoryImage*>(theImage2);
@@ -3085,7 +3085,7 @@ Sexy::GLImage* SexyAppBase::CreateCrossfadeImage(Sexy::Image* theImage1, const R
 	int aWidth = theRect1.mWidth;
 	int aHeight = theRect1.mHeight;
 
-	GLImage* anImage = new GLImage(mGLInterface.get());
+	MemoryImage* anImage = new MemoryImage(this);
 	anImage->Create(aWidth, aHeight);
 
 	uint32_t* aDestBits = anImage->GetBits();
@@ -3182,14 +3182,14 @@ void SexyAppBase::ColorizeImage(Image* theImage, const Color& theColor)
 	aSrcMemoryImage->BitsChanged();
 }
 
-GLImage* SexyAppBase::CreateColorizedImage(Image* theImage, const Color& theColor)
+MemoryImage* SexyAppBase::CreateColorizedImage(Image* theImage, const Color& theColor)
 {
 	MemoryImage* aSrcMemoryImage = dynamic_cast<MemoryImage*>(theImage);
 
 	if (aSrcMemoryImage == nullptr)
 		return nullptr;
 
-	GLImage* anImage = new GLImage(mGLInterface.get());
+	MemoryImage* anImage = new MemoryImage(this);
 
 	anImage->Create(theImage->GetWidth(), theImage->GetHeight());
 
@@ -3253,9 +3253,9 @@ GLImage* SexyAppBase::CreateColorizedImage(Image* theImage, const Color& theColo
 	return anImage;
 }
 
-GLImage* SexyAppBase::CopyImage(Image* theImage, const Rect& theRect)
+MemoryImage* SexyAppBase::CopyImage(Image* theImage, const Rect& theRect)
 {
-	GLImage* anImage = new GLImage(mGLInterface.get());
+	MemoryImage* anImage = new MemoryImage(this);
 
 	anImage->Create(theRect.mWidth, theRect.mHeight);
 
@@ -3267,7 +3267,7 @@ GLImage* SexyAppBase::CopyImage(Image* theImage, const Rect& theRect)
 	return anImage;
 }
 
-GLImage* SexyAppBase::CopyImage(Image* theImage)
+MemoryImage* SexyAppBase::CopyImage(Image* theImage)
 {
 	return CopyImage(theImage, Rect(0, 0, theImage->GetWidth(), theImage->GetHeight()));
 }
@@ -3618,7 +3618,7 @@ void SexyAppBase::Set3DAcclerated([[maybe_unused]] bool is3D, [[maybe_unused]] b
 	// 3D acceleration toggle not implemented
 }
 
-SharedImageRef SexyAppBase::SetSharedImage(const std::string& theFileName, const std::string& theVariant, GLImage* theImage, bool* isNew)
+SharedImageRef SexyAppBase::SetSharedImage(const std::string& theFileName, const std::string& theVariant, MemoryImage* theImage, bool* isNew)
 {
 	std::string anUpperFileName = StringToUpper(theFileName);
 	std::string anUpperVariant = StringToUpper(theVariant);
@@ -3670,7 +3670,7 @@ SharedImageRef SexyAppBase::GetSharedImage(const std::string& theFileName, const
 	{
 		// Leading '!' means create a blank image rather than loading from file
 		if ((theFileName.length() > 0) && (theFileName[0] == '!'))
-			aSharedImageRef.mSharedImage->mImage = new GLImage(mGLInterface.get());
+			aSharedImageRef.mSharedImage->mImage = new MemoryImage(this);
 		else
 			aSharedImageRef.mSharedImage->mImage = GetImage(theFileName, false, theAlphaComposeColor);
 	}
@@ -3682,7 +3682,7 @@ void SexyAppBase::CleanSharedImages()
 {
 	if (mGLInterface == nullptr) return;
 
-	std::vector<GLImage*> imagesToDelete;
+	std::vector<MemoryImage*> imagesToDelete;
 	{
 		std::scoped_lock anAutoCrit(mGLInterface->mCritSect);
 
@@ -3710,7 +3710,7 @@ void SexyAppBase::CleanSharedImages()
 		}
 	}
 
-	for (GLImage* img : imagesToDelete)
+	for (MemoryImage* img : imagesToDelete)
 		delete img;
 }
 
