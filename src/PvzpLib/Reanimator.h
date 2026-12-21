@@ -263,7 +263,7 @@ public:
 	void                            AttacherSynchWalkSpeed(int theTrackIndex, Reanimation* theAttachReanim, AttacherInfo& theAttacherInfo);
 	bool                 IsAnimPlaying(const char* theTrackName);
 	void                            SetBasePoseFromAnim(const char* theTrackName);
-	void                            ReanimBltMatrix(Graphics* g, Image* theImage, SexyMatrix3& theTransform, const Rect& theClipRect, const Color& theColor, int theDrawMode, const Rect& theSrcRect);
+	void                            ReanimBltMatrix(Graphics* g, Image* theImage, SexyMatrix3& theTransform, const Rect& theClipRect, const Color& theColor, int theDrawMode, const Rect& theSrcRect, ImageFilter theFilter = ImageFilter::None);
 	Reanimation*                    FindSubReanim(ReanimationType theReanimType);
 };
 

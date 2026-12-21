@@ -41,16 +41,16 @@ using namespace Sexy;
 
 bool gDesktopGLFallback = false;
 
-static inline void SetVertexMeta(GLVertex& v, uint8_t slot, uint8_t useTexture, uint8_t clampUv, uint8_t blendMode)
+static inline void SetVertexMeta(GLVertex& v, uint8_t slot, bool textured, uint8_t imageFilter, uint8_t clampUv, uint8_t blendMode)
 {
 	v.texSlot = slot;
-	v.useTexture = useTexture;
+	v.texMode = textured ? static_cast<uint8_t>(1 + 2 * imageFilter) : 0;
 	v.clampUv = clampUv;
 	v.blendMode = blendMode;
 }
 
 // Unified GLSL body; VERT_IN / V2F / FRAG_OUT / TEX2D macros from GLPlatform.h.
-// v_meta = (texSlot, useTexture, clampUv, blendMode); constant per primitive.
+// v_meta = (texSlot, texMode, clampUv, blendMode); constant per primitive.
 // Separate samplers avoid GLSL ES 1.00's restriction on dynamically indexing sampler arrays.
 static constexpr const char *SHADER_CODE = R"DELIMITER(
 V2F vec4 v_color;
@@ -91,6 +91,21 @@ V2F vec4 v_meta;
 				texel = TEX2D(u_tex2, uv);
 			else
 				texel = TEX2D(u_tex3, uv);
+			float fx = floor(v_meta.y * 0.5);
+			if (fx > 2.5) {
+				texel.rgb = vec3(1.0);
+			} else if (fx > 0.5) {
+				// HSL lum/sat scaling with unchanged hue: HSL->RGB stays linear in c along (c - min) / (max - min).
+				vec3 c = texel.rgb;
+				float mx = max(c.r, max(c.g, c.b));
+				float mn = min(c.r, min(c.g, c.b));
+				float d = mx - mn;
+				float l = (mx + mn) * ((fx < 1.5) ? 0.9 : 0.6);
+				float s = (d / max(1.0 - abs(mx + mn - 1.0), 1e-4)) * ((fx < 1.5) ? 0.2 : 0.3);
+				float v = (l <= 0.5) ? l * (1.0 + s) : l + s - l * s;
+				float y = 2.0 * l - v;
+				texel.rgb = clamp(y + (v - y) * (c - mn) / max(d, 1e-4), 0.0, 1.0);
+			}
 			fragColor = texel * v_color;
 		}
 		if (v_meta.w > 0.5) {
@@ -368,11 +383,11 @@ void GLRenderer::EmitQuad(const GLVertex v[4], TextureDataPiece* piece, uint8_t 
 	uint8_t aSlot;
 	GLVertex* dst = BeginEmit(GL_TRIANGLES, 4, 6, piece, aSlot);
 	const int aBase = static_cast<int>(dst - mVertices.data());
-	const uint8_t aUseTex = piece != nullptr ? 1 : 0;
+	const bool aUseTex = piece != nullptr;
 	for (int i = 0; i < 4; ++i)
 	{
 		dst[i] = v[i];
-		SetVertexMeta(dst[i], aSlot, aUseTex, aUseTex ? clampUv : 0, GLVertexBlend_Straight);
+		SetVertexMeta(dst[i], aSlot, aUseTex, mBatchState.imageFilter, aUseTex ? clampUv : 0, GLVertexBlend_Straight);
 	}
 
 	uint16_t* idx = mIndices.data() + mNumIndices - 6;
@@ -394,7 +409,7 @@ void GLRenderer::EmitFan(const GLVertex* poly, int count, TextureDataPiece& piec
 	for (int i = 0; i < count; ++i)
 	{
 		dst[i] = poly[i];
-		SetVertexMeta(dst[i], aSlot, 1, clampUv, blendMode);
+		SetVertexMeta(dst[i], aSlot, true, mBatchState.imageFilter, clampUv, blendMode);
 	}
 
 	uint16_t* idx = mIndices.data() + mNumIndices - aIndexCount;
@@ -432,7 +447,7 @@ void GLRenderer::EmitTriangles(const TriVertex (*arr)[3], int arrCount, uint32_t
 			{
 				GLVertex out = MakeVertex(v[i].x + tx, v[i].y + ty, GetColorFromTriVertex(v[i], color),
 					v[i].u * maxTotalU, v[i].v * maxTotalV, packedUvBounds);
-				SetVertexMeta(out, aSlot, 1, clampUv, aBlend);
+				SetVertexMeta(out, aSlot, true, mBatchState.imageFilter, clampUv, aBlend);
 				*dst++ = out;
 				*idx++ = vIdx++;
 			}
@@ -454,7 +469,7 @@ void GLRenderer::EmitLineStrip(const GLVertex* v, int count)
 	for (int i = 0; i < count; ++i)
 	{
 		dst[i] = v[i];
-		SetVertexMeta(dst[i], aSlot, 0, 0, GLVertexBlend_Straight);
+		SetVertexMeta(dst[i], aSlot, false, 0, 0, GLVertexBlend_Straight);
 	}
 
 	uint16_t* idx = mIndices.data() + mNumIndices - aIndexCount;

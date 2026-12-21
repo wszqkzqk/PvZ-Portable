@@ -60,7 +60,6 @@
 #include "Lawn/Widget/GameSelector.h"
 #include "Lawn/Widget/CreditScreen.h"
 #include "PvzpLib/EffectSystem.h"
-#include "PvzpLib/FilterEffect.h"
 #include "graphics/Graphics.h"
 #include "PvzpLib/PvzpStringFile.h"
 #include "Lawn/Widget/AlmanacDialog.h"
@@ -221,7 +220,6 @@ LawnApp::~LawnApp()
 	mEffectSystem.reset();
 	mReanimatorCache.reset();
 
-	FilterEffectDisposeForApp();
 	PvzpParticleFreeDefinitions();
 	ReanimatorFreeDefinitions();
 	TrailFreeDefinitions();

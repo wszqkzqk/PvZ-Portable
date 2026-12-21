@@ -367,6 +367,7 @@ PvzpTriangleGroup::PvzpTriangleGroup()
 	mTriangleCount = 0;
 	mDrawMode = Graphics::DRAWMODE_NORMAL;
 	mHasMixedDrawModes = false;
+	mFilter = ImageFilter::None;
 }
 
 int PvzpTriangleGroup::AppendTriangleDrawMode(int theDrawMode)
@@ -391,11 +392,11 @@ void PvzpTriangleGroup::DrawGroup(Graphics* g)
 
 		if (mHasMixedDrawModes && g->mDestImage->CanMixBlendModes())
 		{
-			g->mDestImage->BltTrianglesTexMixed(mImage, mVertArray, mTriangleCount, Rect(0, 0, BOARD_WIDTH, BOARD_HEIGHT), Color::White, mTriangleDrawModes, 0.0f, 0.0f, g->mLinearBlend);
+			g->mDestImage->BltTrianglesTexMixed(mImage, mVertArray, mTriangleCount, Rect(0, 0, BOARD_WIDTH, BOARD_HEIGHT), Color::White, mTriangleDrawModes, 0.0f, 0.0f, g->mLinearBlend, mFilter);
 		}
 		else
 		{
-			g->mDestImage->BltTrianglesTex(mImage, mVertArray, mTriangleCount, Rect(0, 0, BOARD_WIDTH, BOARD_HEIGHT), Color::White, mDrawMode, 0.0f, 0.0f, g->mLinearBlend);
+			g->mDestImage->BltTrianglesTex(mImage, mVertArray, mTriangleCount, Rect(0, 0, BOARD_WIDTH, BOARD_HEIGHT), Color::White, mDrawMode, 0.0f, 0.0f, g->mLinearBlend, mFilter);
 		}
 
 		mTriangleCount = 0;
@@ -404,15 +405,16 @@ void PvzpTriangleGroup::DrawGroup(Graphics* g)
 	}
 }
 
-void PvzpTriangleGroup::AddTriangle(Graphics* g, Image* theImage, const SexyMatrix3& theMatrix, const Rect& theClipRect, const Color& theColor, int theDrawMode, const Rect& theSrcRect)
+void PvzpTriangleGroup::AddTriangle(Graphics* g, Image* theImage, const SexyMatrix3& theMatrix, const Rect& theClipRect, const Color& theColor, int theDrawMode, const Rect& theSrcRect, ImageFilter theFilter)
 {
 	PVZP_ASSERT(theImage != nullptr);
 
-	if (mTriangleCount > 0 && mImage != theImage)
+	if (mTriangleCount > 0 && (mImage != theImage || mFilter != theFilter))
 		DrawGroup(g);
 	if (mTriangleCount > 0 && mDrawMode != theDrawMode && !CanMixTriangleDrawModes(g))
 		DrawGroup(g);
 	mImage = theImage;
+	mFilter = theFilter;
 
 	SexyVector2 p[4];
 	float x = -theSrcRect.mWidth * 0.5f;
