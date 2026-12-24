@@ -818,7 +818,7 @@ jobs:
         mkdir -p dist/icons
         cp build-wasm/index.html build-wasm/pvz-portable.html build-wasm/pvz-portable.js \
           build-wasm/pvz-portable.wasm build-wasm/shell.js build-wasm/zip.js \
-          build-wasm/sw.js build-wasm/manifest.webmanifest dist/
+          build-wasm/storage.js build-wasm/sw.js build-wasm/manifest.webmanifest dist/
         cp build-wasm/icons/*.png dist/icons/
 
     - name: Upload Artifact

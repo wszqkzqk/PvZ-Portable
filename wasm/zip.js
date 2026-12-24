@@ -175,6 +175,10 @@ globalThis.PvzZip = (() => {
         const verifier = new TransformStream({
             transform(chunk, controller) {
                 size += chunk.byteLength;
+                if (size > entry.size) {
+                    controller.error(new Error(`Corrupt ZIP entry (exceeds declared size): ${entry.name}`));
+                    return;
+                }
                 crc.update(chunk);
                 controller.enqueue(chunk);
             },
@@ -182,7 +186,8 @@ globalThis.PvzZip = (() => {
         let blob;
         try {
             blob = await new Response(stream.pipeThrough(verifier)).blob();
-        } catch {
+        } catch (e) {
+            if (size > entry.size) throw e;
             throw new Error(`Corrupt ZIP entry (invalid compressed data): ${entry.name}`);
         }
         if (size !== entry.size || crc.digest() !== entry.crc)
