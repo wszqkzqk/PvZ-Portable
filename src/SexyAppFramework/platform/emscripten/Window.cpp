@@ -34,19 +34,49 @@
 
 using namespace Sexy;
 
+EM_JS(int, WasmIsTopFullscreen, (), {
+	try {
+		return (window.top !== window && window.top.document.fullscreenElement) ? 1 : 0;
+	} catch (e) {
+		return 0;
+	}
+});
+
+EM_JS(void, WasmExitTopFullscreen, (), {
+	try {
+		if (window.top !== window && window.top.document.fullscreenElement) {
+			var result = window.top.document.exitFullscreen();
+			if (result && result.catch) result.catch(function() {});
+		}
+	} catch (e) {}
+});
+
 bool SexyAppBase::IsFullscreen() const
 {
 	EmscriptenFullscreenChangeEvent aStatus{};
-	return emscripten_get_fullscreen_status(&aStatus) == EMSCRIPTEN_RESULT_SUCCESS && aStatus.isFullscreen != 0;
+	if (emscripten_get_fullscreen_status(&aStatus) == EMSCRIPTEN_RESULT_SUCCESS && aStatus.isFullscreen != 0)
+		return true;
+	return WasmIsTopFullscreen() != 0;
 }
 
 void SexyAppBase::SetFullscreen(bool theFullscreen)
 {
 	// Use the browser Fullscreen API; SDL_SetWindowFullscreen has no effect on Emscripten.
+	EmscriptenFullscreenChangeEvent aStatus{};
+	const bool aOwnFullscreen = emscripten_get_fullscreen_status(&aStatus) == EMSCRIPTEN_RESULT_SUCCESS && aStatus.isFullscreen != 0;
 	if (theFullscreen)
-		emscripten_request_fullscreen("#canvas-container", EM_FALSE);
-	else
+	{
+		if (!aOwnFullscreen && !WasmIsTopFullscreen())
+			emscripten_request_fullscreen("#canvas-container", EM_FALSE);
+	}
+	else if (aOwnFullscreen)
+	{
 		emscripten_exit_fullscreen();
+	}
+	else
+	{
+		WasmExitTopFullscreen();
+	}
 }
 
 void SexyAppBase::MakeWindow()
