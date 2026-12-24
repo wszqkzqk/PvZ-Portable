@@ -365,13 +365,15 @@ jobs:
 
     - uses: ilammy/msvc-dev-cmd@v1
 
-    # Key tracks the MSVC toolset (part of vcpkg's ABI hash) but not the system CMake version: vcpkg builds ports with its own pinned CMake.
+    # Key tracks VCToolsVersion, full cl.exe version and CMake version, all part of vcpkg's ABI hash.
     - name: Get toolchain ID for cache key
       shell: pwsh
       run: |
         $tc = $env:VCToolsVersion
         if (-not $tc) { $tc = "unknown" }
-        echo "VCPKG_TC=msvc-$tc-lto" >> $env:GITHUB_ENV
+        $clVer = (Get-Item (Get-Command cl.exe).Source).VersionInfo.FileVersion
+        $cmakeVer = (cmake --version | Select-Object -First 1) -replace '^cmake version\s+', ''
+        echo "VCPKG_TC=msvc-$tc-cl$clVer-cmake$cmakeVer-lto" >> $env:GITHUB_ENV
 
     - name: Restore vcpkg binary cache
       uses: actions/cache@v6
@@ -422,13 +424,15 @@ jobs:
       with:
         arch: x86
 
-    # Key tracks the MSVC toolset (part of vcpkg's ABI hash) but not the system CMake version: vcpkg builds ports with its own pinned CMake.
+    # Key tracks VCToolsVersion, full cl.exe version and CMake version, all part of vcpkg's ABI hash.
     - name: Get toolchain ID for cache key
       shell: pwsh
       run: |
         $tc = $env:VCToolsVersion
         if (-not $tc) { $tc = "unknown" }
-        echo "VCPKG_TC=msvc-$tc-lto" >> $env:GITHUB_ENV
+        $clVer = (Get-Item (Get-Command cl.exe).Source).VersionInfo.FileVersion
+        $cmakeVer = (cmake --version | Select-Object -First 1) -replace '^cmake version\s+', ''
+        echo "VCPKG_TC=msvc-$tc-cl$clVer-cmake$cmakeVer-lto" >> $env:GITHUB_ENV
 
     - name: Restore vcpkg binary cache
       uses: actions/cache@v6
