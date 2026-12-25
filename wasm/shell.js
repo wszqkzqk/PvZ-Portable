@@ -2,8 +2,8 @@
 
 const SAVE_SYNC_INTERVAL_MS = 5000;
 const SAVE_CLOSE_WARNING_MS = 7000;
-const REPLAY_INPUT_PATH = '/tmp/pvz-replay.dmo';
-const RECORD_OUTPUT_PATH = '/tmp/pvz-record.dmo';
+const REPLAY_INPUT_PATH = '/tmp/pvzp-replay.dmo';
+const RECORD_OUTPUT_PATH = '/tmp/pvzp-record.dmo';
 
 const isEmbedded = new URLSearchParams(location.search).has('embed');
 const baseTitle = document.title;
@@ -109,7 +109,7 @@ function createRuntimeState(mod) {
 }
 
 function instantiateRuntime(options = {}) {
-    return createPvzModule({
+    return createPvzpModule({
         ...options,
         noInitialRun: true,
         print: text => console.log(text),
@@ -235,7 +235,7 @@ async function exportSaves(rt, btn) {
             data: FS.readFile(fullPath),
             mtime: FS.stat(fullPath).mtime.getTime(),
         }));
-        const blob = await PvzZip.write(entries);
+        const blob = await PvzpZip.write(entries);
         downloadBlob(blob, 'pvz-portable-savedata.zip');
     } catch (e) {
         console.error('Export failed:', e);
@@ -253,7 +253,7 @@ async function importSaves(file, btn) {
     btn.textContent = '⏳ Importing…';
     try {
         const pending = [];
-        for (const entry of await PvzZip.read(file)) {
+        for (const entry of await PvzpZip.read(file)) {
             const destPath = entry.name.startsWith('userdata/') ? entry.name : 'userdata/' + entry.name;
             pending.push({ fullPath: '/saves/' + destPath, data: await entry.bytes() });
         }
@@ -562,7 +562,7 @@ async function bootEmbeddedFrame() {
     hudPauseBtn.addEventListener('click', () => {
         if (!activeSession || activeSession.ended) return;
         hudPauseBtn.blur();
-        activeSession.mod.ccall('PvzToggleDemoPause', null, [], []);
+        activeSession.mod.ccall('PvzpToggleDemoPause', null, [], []);
     });
     hudReplaySpeed.addEventListener('keydown', e => {
         if (e.key === 'Enter') {
@@ -581,12 +581,12 @@ async function bootEmbeddedFrame() {
             return;
         }
         hudReplaySpeed.blur();
-        activeSession.mod.ccall('PvzSetDemoPlaySpeed', null, ['number'], [speed]);
+        activeSession.mod.ccall('PvzpSetDemoPlaySpeed', null, ['number'], [speed]);
     });
     sessionStopBtn.addEventListener('click', () => {
         if (!activeSession || activeSession.ended) return;
         sessionStopBtn.disabled = true;
-        activeSession.mod.ccall('PvzStopSession', null, [], []);
+        activeSession.mod.ccall('PvzpStopSession', null, [], []);
     });
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'hidden' && activeSession) {
@@ -675,7 +675,7 @@ async function importResourceZip(file, btn) {
     btn.textContent = '⏳ Importing ZIP…';
     try {
         const staged = new Map();
-        for (const entry of await PvzZip.read(file)) {
+        for (const entry of await PvzpZip.read(file)) {
             if (entry.name.toLowerCase().endsWith('.dmo')) continue;
             const destPath = normalizeResourcePath(entry.name);
             if (!destPath) continue;

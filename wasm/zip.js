@@ -1,5 +1,5 @@
 'use strict';
-globalThis.PvzZip = (() => {
+globalThis.PvzpZip = (() => {
     const EOCD_SIG = 0x06054b50;
     const EOCD64_LOCATOR_SIG = 0x07064b50;
     const EOCD64_SIG = 0x06064b50;
