@@ -225,7 +225,7 @@ if(EMSCRIPTEN)
 		"SHELL:-sGROWABLE_ARRAYBUFFERS=0"
 		"SHELL:-sFORCE_FILESYSTEM=1"
 		"SHELL:-sMODULARIZE=1"
-		"SHELL:-sEXPORT_NAME=createPvzModule"
+		"SHELL:-sEXPORT_NAME=createPvzpModule"
 		"SHELL:-sEXPORTED_RUNTIME_METHODS=[\"FS\",\"IDBFS\",\"callMain\",\"ccall\"]"
 		"SHELL:-sINVOKE_RUN=0"
 		"SHELL:-lidbfs.js"
