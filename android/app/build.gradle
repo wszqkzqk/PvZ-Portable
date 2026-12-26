@@ -102,7 +102,7 @@ android {
                     def args = ["-DCMAKE_BUILD_TYPE=Release"]
                     if (vcpkgRoot) {
                         args.add("-DCMAKE_TOOLCHAIN_FILE=${vcpkgRoot}/scripts/buildsystems/vcpkg.cmake")
-                        args.add("-DVCPKG_OVERLAY_TRIPLETS=${rootDir}/../CMake/triplets")
+                        args.add("-DVCPKG_OVERLAY_TRIPLETS=${rootDir}/../cmake/triplets")
                         args.add("-DVCPKG_TARGET_TRIPLET=arm64-android")
                         if (androidNdk) {
                             args.add("-DVCPKG_CHAINLOAD_TOOLCHAIN_FILE=${androidNdk}/build/cmake/android.toolchain.cmake")
