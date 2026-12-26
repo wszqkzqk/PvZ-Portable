@@ -33,7 +33,7 @@
 #include <emscripten.h>
 
 EM_JS(void, WasmStartSoftKeyboard, (), {
-	var input = document.getElementById('pvz-soft-keyboard');
+	var input = document.getElementById('pvzp-soft-keyboard');
 	if (!input) return;
 
 	if (!input.wasmSoftKeyboardState) {
@@ -133,7 +133,7 @@ EM_JS(void, WasmStartSoftKeyboard, (), {
 });
 
 EM_JS(void, WasmStopSoftKeyboard, (), {
-	var input = document.getElementById('pvz-soft-keyboard');
+	var input = document.getElementById('pvzp-soft-keyboard');
 	if (!input) return;
 	var state = input.wasmSoftKeyboardState;
 	if (state) {
@@ -152,21 +152,21 @@ EM_JS(void, WasmStopSoftKeyboard, (), {
 });
 
 EM_JS(int, WasmPopSoftKeyboardChar, (), {
-	var input = document.getElementById('pvz-soft-keyboard');
+	var input = document.getElementById('pvzp-soft-keyboard');
 	var state = input && input.wasmSoftKeyboardState;
 	if (!state || state.pendingChars.length === 0) return 0;
 	return state.pendingChars.shift();
 });
 
 EM_JS(int, WasmPopSoftKeyboardKey, (), {
-	var input = document.getElementById('pvz-soft-keyboard');
+	var input = document.getElementById('pvzp-soft-keyboard');
 	var state = input && input.wasmSoftKeyboardState;
 	if (!state || state.pendingKeys.length === 0) return 0;
 	return state.pendingKeys.shift();
 });
 
 EM_JS(int, WasmHasSoftKeyboardEvents, (), {
-	var input = document.getElementById('pvz-soft-keyboard');
+	var input = document.getElementById('pvzp-soft-keyboard');
 	var state = input && input.wasmSoftKeyboardState;
 	if (!state) return 0;
 	return (state.pendingChars.length + state.pendingKeys.length) > 0 ? 1 : 0;

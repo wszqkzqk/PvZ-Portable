@@ -2,8 +2,8 @@
 
 const SAVE_SYNC_INTERVAL_MS = 5000;
 const SAVE_CLOSE_WARNING_MS = 7000;
-const REPLAY_INPUT_PATH = '/tmp/pvz-replay.dmo';
-const RECORD_OUTPUT_PATH = '/tmp/pvz-record.dmo';
+const REPLAY_INPUT_PATH = '/tmp/pvzp-replay.dmo';
+const RECORD_OUTPUT_PATH = '/tmp/pvzp-record.dmo';
 
 const isEmbedded = new URLSearchParams(location.search).has('embed');
 const baseTitle = document.title;
@@ -109,7 +109,7 @@ function createRuntimeState(mod) {
 }
 
 function instantiateRuntime(options = {}) {
-    return createPvzModule({
+    return createPvzpModule({
         ...options,
         noInitialRun: true,
         print: text => console.log(text),
@@ -235,7 +235,7 @@ async function exportSaves(rt, btn) {
             data: FS.readFile(fullPath),
             mtime: FS.stat(fullPath).mtime.getTime(),
         }));
-        const blob = await PvzZip.write(entries);
+        const blob = await PvzpZip.write(entries);
         downloadBlob(blob, 'pvz-portable-savedata.zip');
     } catch (e) {
         console.error('Export failed:', e);
@@ -253,7 +253,7 @@ async function importSaves(file, btn) {
     btn.textContent = '⏳ Importing…';
     try {
         const pending = [];
-        for (const entry of await PvzZip.read(file)) {
+        for (const entry of await PvzpZip.read(file)) {
             const destPath = entry.name.startsWith('userdata/') ? entry.name : 'userdata/' + entry.name;
             pending.push({ fullPath: '/saves/' + destPath, data: await entry.bytes() });
         }
@@ -285,7 +285,7 @@ async function importSaves(file, btn) {
 
 function normalizeSaveImportPath(path) {
     const cleanPath = path.replace(/\\/g, '/').replace(/^\/+/, '');
-    const parts = cleanPath.split('/').filter(Boolean);
+    const parts = cleanPath.split('/').filter(p => p && p !== '.' && p !== '..');
     if (parts.length === 0) return '';
 
     const userdataIndex = parts.indexOf('userdata');
@@ -562,7 +562,7 @@ async function bootEmbeddedFrame() {
     hudPauseBtn.addEventListener('click', () => {
         if (!activeSession || activeSession.ended) return;
         hudPauseBtn.blur();
-        activeSession.mod.ccall('PvzToggleDemoPause', null, [], []);
+        activeSession.mod.ccall('PvzpToggleDemoPause', null, [], []);
     });
     hudReplaySpeed.addEventListener('keydown', e => {
         if (e.key === 'Enter') {
@@ -581,12 +581,12 @@ async function bootEmbeddedFrame() {
             return;
         }
         hudReplaySpeed.blur();
-        activeSession.mod.ccall('PvzSetDemoPlaySpeed', null, ['number'], [speed]);
+        activeSession.mod.ccall('PvzpSetDemoPlaySpeed', null, ['number'], [speed]);
     });
     sessionStopBtn.addEventListener('click', () => {
         if (!activeSession || activeSession.ended) return;
         sessionStopBtn.disabled = true;
-        activeSession.mod.ccall('PvzStopSession', null, [], []);
+        activeSession.mod.ccall('PvzpStopSession', null, [], []);
     });
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'hidden' && activeSession) {
@@ -624,58 +624,69 @@ async function bootEmbeddedFrame() {
 
 function normalizeResourcePath(path) {
     const cleanPath = path.replace(/\\/g, '/').replace(/^\/+/, '');
-    const parts = cleanPath.split('/').filter(Boolean);
+    const parts = cleanPath.split('/').filter(p => p && p !== '.' && p !== '..');
     if (parts.length === 0) return '';
     if (parts[0] === 'main.pak' || parts[0] === 'properties') return parts.join('/');
     if (parts.length > 1) return parts.slice(1).join('/');
     return parts[0];
 }
 
-async function traverseEntry(entry, basePath) {
+async function traverseEntry(entry, basePath, target) {
     if (entry.isFile) {
         if (entry.name.toLowerCase().endsWith('.dmo')) return;
         const file = await new Promise(r => entry.file(r));
         const rawPath = basePath ? basePath + '/' + entry.name : entry.name;
         const path = normalizeResourcePath(rawPath);
         if (!path) return;
-        collectedFiles.set(path, file);
+        target.set(path, file);
     } else if (entry.isDirectory) {
         const dirPath = basePath ? basePath + '/' + entry.name : entry.name;
         const reader = entry.createReader();
         let batch;
         do {
             batch = await new Promise((resolve, reject) => reader.readEntries(resolve, reject));
-            for (const child of batch) await traverseEntry(child, dirPath);
+            for (const child of batch) await traverseEntry(child, dirPath, target);
         } while (batch.length > 0);
     }
 }
 
-function handleFileList(files) {
+function handleFileList(files, target) {
     for (const f of files) {
         if (f.name.toLowerCase().endsWith('.dmo')) continue;
         const path = normalizeResourcePath(f.webkitRelativePath || f.name);
         if (!path) continue;
-        collectedFiles.set(path, f);
+        target.set(path, f);
     }
 }
 
+// A single import that already forms a complete resource set replaces the previous one; partial imports merge.
+function commitResources(staged) {
+    if (staged.size === 0) return;
+    if (hasAllResources(staged)) collectedFiles.clear();
+    for (const [path, file] of staged) collectedFiles.set(path, file);
+}
+
+let resourceImportsInFlight = 0;
+
 async function importResourceZip(file, btn) {
+    resourceImportsInFlight++;
     btn.disabled = true;
     const oldHTML = btn.innerHTML;
     btn.textContent = '⏳ Importing ZIP…';
     try {
         const staged = new Map();
-        for (const entry of await PvzZip.read(file)) {
+        for (const entry of await PvzpZip.read(file)) {
             if (entry.name.toLowerCase().endsWith('.dmo')) continue;
             const destPath = normalizeResourcePath(entry.name);
             if (!destPath) continue;
             staged.set(destPath, await entry.blob());
         }
-        for (const [destPath, blob] of staged) collectedFiles.set(destPath, blob);
+        commitResources(staged);
     } catch (e) {
         console.error('Resource ZIP import failed:', e);
         alert('Resource ZIP import failed: ' + errorText(e));
     } finally {
+        resourceImportsInFlight--;
         btn.disabled = false;
         btn.innerHTML = oldHTML;
     }
@@ -690,6 +701,32 @@ function setSelectedReplay(file) {
     const speed = file ? readSpeedInput(replaySpeedInput) : null;
     replayBannerLabel.textContent = file ? `▶ ${file.name} (${speed === null ? 'invalid speed' : speedLabel(speed)})` : '';
     replayBannerLabel.title = file ? file.name : '';
+    refreshUI();
+}
+
+function hasAllResources(files) {
+    if (!files.has('main.pak')) return false;
+    for (const key of files.keys()) {
+        if (key.startsWith('properties/')) return true;
+    }
+    return false;
+}
+
+function persistResourcesIfReady() {
+    if (hasAllResources(collectedFiles))
+        void PvzpResourceCache.save(new Map(collectedFiles));
+}
+
+let resourcesTouched = false;
+
+async function restoreCachedResources() {
+    const cached = await PvzpResourceCache.load();
+    if (!cached || resourcesTouched) return;
+    if (!hasAllResources(cached)) {
+        void PvzpResourceCache.clear();
+        return;
+    }
+    for (const [path, file] of cached) collectedFiles.set(path, file);
     refreshUI();
 }
 
@@ -749,7 +786,7 @@ function setLauncherBusy(busy) {
 }
 
 async function startGame() {
-    if (activeFrame || launcherSaveBusy || dropZone.classList.contains('loading') || !dropZone.classList.contains('ready')) return;
+    if (activeFrame || launcherSaveBusy || resourceImportsInFlight > 0 || dropZone.classList.contains('loading') || !dropZone.classList.contains('ready')) return;
     if (selectedReplayFile) {
         const speed = readSpeedInput(replaySpeedInput);
         if (speed === null) {
@@ -832,29 +869,47 @@ function bootLauncher() {
             const entry = item.webkitGetAsEntry ? item.webkitGetAsEntry() : null;
             if (entry) entries.push(entry);
         }
-        for (const entry of entries) {
-            if (entry.isFile && entry.name && entry.name.toLowerCase().endsWith('.dmo')) {
-                setSelectedReplay(await new Promise(r => entry.file(r)));
-                continue;
+        if (entries.some(e => !(e.isFile && e.name.toLowerCase().endsWith('.dmo')))) resourcesTouched = true;
+        resourceImportsInFlight++;
+        const staged = new Map();
+        try {
+            for (const entry of entries) {
+                if (entry.isFile && entry.name && entry.name.toLowerCase().endsWith('.dmo')) {
+                    setSelectedReplay(await new Promise(r => entry.file(r)));
+                    continue;
+                }
+                if (entry.isFile && entry.name && entry.name.toLowerCase().endsWith('.zip')) {
+                    const file = await new Promise(r => entry.file(r));
+                    await importResourceZip(file, browseZipBtn);
+                    continue;
+                }
+                await traverseEntry(entry, '', staged);
             }
-            if (entry.isFile && entry.name && entry.name.toLowerCase().endsWith('.zip')) {
-                const file = await new Promise(r => entry.file(r));
-                await importResourceZip(file, browseZipBtn);
-                continue;
-            }
-            await traverseEntry(entry, '');
+            commitResources(staged);
+            refreshUI();
+            persistResourcesIfReady();
+        } finally {
+            resourceImportsInFlight--;
         }
-        refreshUI();
     });
     browseFolderBtn.addEventListener('click', () => fileInput.click());
-    fileInput.addEventListener('change', () => { handleFileList(fileInput.files); refreshUI(); });
+    fileInput.addEventListener('change', () => {
+        resourcesTouched = true;
+        const staged = new Map();
+        handleFileList(fileInput.files, staged);
+        commitResources(staged);
+        refreshUI();
+        persistResourcesIfReady();
+    });
     browseZipBtn.addEventListener('click', () => resourceZipInput.click());
     resourceZipInput.addEventListener('change', async () => {
         const file = resourceZipInput.files && resourceZipInput.files[0];
         if (!file) return;
+        resourcesTouched = true;
         await importResourceZip(file, browseZipBtn);
         resourceZipInput.value = '';
         refreshUI();
+        persistResourcesIfReady();
     });
 
     function handleDropZoneActivate(e) {
@@ -867,10 +922,13 @@ function bootLauncher() {
     });
     reselectLink.addEventListener('click', e => {
         e.stopPropagation();
+        if (resourceImportsInFlight > 0) return;
+        resourcesTouched = true;
         collectedFiles.clear();
         fileInput.value = '';
         resourceZipInput.value = '';
         refreshUI();
+        void PvzpResourceCache.clear();
     });
 
     replaySelectBtn.addEventListener('click', () => replayFileInput.click());
@@ -921,6 +979,7 @@ function bootLauncher() {
         navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
             .catch(err => console.warn('Service worker registration failed:', err));
     }
+    void restoreCachedResources();
 }
 
 if (isEmbedded) {

@@ -2288,7 +2288,7 @@ void SexyAppBase::EmscriptenMainLoopCallback()
 
 extern "C" {
 
-EMSCRIPTEN_KEEPALIVE void PvzStopSession()
+EMSCRIPTEN_KEEPALIVE void PvzpStopSession()
 {
 	SexyAppBase* app = Sexy::gSexyAppBase;
 	if (app == nullptr)
@@ -2298,14 +2298,14 @@ EMSCRIPTEN_KEEPALIVE void PvzStopSession()
 	app->Shutdown();
 }
 
-EMSCRIPTEN_KEEPALIVE void PvzSetDemoPlaySpeed(double theSpeed)
+EMSCRIPTEN_KEEPALIVE void PvzpSetDemoPlaySpeed(double theSpeed)
 {
 	SexyAppBase* app = Sexy::gSexyAppBase;
 	if (app != nullptr && app->mPlayingDemoBuffer && std::isfinite(theSpeed) && theSpeed >= 0.0)
 		app->SetDemoPlaySpeed(theSpeed);
 }
 
-EMSCRIPTEN_KEEPALIVE void PvzToggleDemoPause()
+EMSCRIPTEN_KEEPALIVE void PvzpToggleDemoPause()
 {
 	SexyAppBase* app = Sexy::gSexyAppBase;
 	if (app != nullptr)
