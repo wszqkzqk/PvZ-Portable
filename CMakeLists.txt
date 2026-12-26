@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.12...4.0)
 
 project(pvz-portable LANGUAGES C CXX)
 
-include(CMake/ProjectVersion.cmake)
+include(cmake/ProjectVersion.cmake)
 
 option(BUILD_STATIC "Statically link dependencies for a standalone exe (Windows MinGW, Linux)" OFF)
 if(BUILD_STATIC)
@@ -130,7 +130,7 @@ else()
 	find_package(PNG REQUIRED)
 endif()
 if(EMSCRIPTEN AND PVZP_SDL3_MIXER_SOURCE_DIR)
-	include(CMake/EmscriptenSDL3.cmake)
+	include(cmake/EmscriptenSDL3.cmake)
 	add_subdirectory("${PVZP_SDL3_MIXER_SOURCE_DIR}" "${PROJECT_BINARY_DIR}/SDL3_mixer")
 else()
 	find_package(SDL3 3.2.12 CONFIG REQUIRED)
