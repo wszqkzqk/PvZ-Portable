@@ -4785,12 +4785,10 @@ Zombie* Plant::FindTargetZombie(int theRow, PlantWeapon thePlantWeapon)
 			aRowDeviation = 0;
 		}
 
-		if (!aZombie->mHasHead || aZombie->IsTangleKelpTarget())
+		if ((mSeedType == SeedType::SEED_POTATOMINE || mSeedType == SeedType::SEED_CHOMPER || mSeedType == SeedType::SEED_TANGLEKELP)
+			&& (!aZombie->mHasHead || aZombie->IsTangleKelpTarget()))
 		{
-			if (mSeedType == SeedType::SEED_POTATOMINE || mSeedType == SeedType::SEED_CHOMPER || mSeedType == SeedType::SEED_TANGLEKELP)
-			{
-				continue;
-			}
+			continue;
 		}
 
 		bool needPortalCheck = false;
