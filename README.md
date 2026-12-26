@@ -169,7 +169,8 @@ A second script `scripts/pvzp-user-converter.py` edits the **global user data**.
 # Overview of a profile
 python scripts/pvzp-user-converter.py info ~/.local/share/io.github.wszqkzqk/PvZPortable/userdata/user1.dat
 
-# Quick single-value edit (in place)
+# Read one stored value (omit the key to list all), or change one in place
+python scripts/pvzp-user-converter.py get user1.dat coins
 python scripts/pvzp-user-converter.py set user1.dat coins 99999
 
 # Full editing via YAML

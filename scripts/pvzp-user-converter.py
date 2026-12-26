@@ -933,15 +933,36 @@ def cmd_import(args):
     print(f"Imported to: {args.output} ({len(result)} bytes)")
 
 
-SETTABLE_KEYS = DETAIL_TOP_KEYS + [f"flags.{key}" for key in DETAIL_FLAG_KEYS]
+VALUE_KEYS = DETAIL_TOP_KEYS + [f"flags.{key}" for key in DETAIL_FLAG_KEYS]
+
+
+def _check_value_key(key: str):
+    if key not in VALUE_KEYS:
+        raise ConvError(f"unknown key {key!r}; available keys: {', '.join(VALUE_KEYS)}")
+
+
+def _value_key_name(key: str) -> str:
+    return key[len("flags."):] if key.startswith("flags.") else key
+
+
+def cmd_get(args):
+    kind, doc = parse_user_file(_read_file(args.input))
+    if kind != "details":
+        raise ConvError("get only works on user<N>.dat detail files")
+    values = doc["values"]
+    if args.key is None:
+        for key in VALUE_KEYS:
+            print(f"{key} = {values[_value_key_name(key)]}")
+        return
+    _check_value_key(args.key)
+    print(values[_value_key_name(args.key)])
 
 
 def cmd_set(args):
     kind, doc = parse_user_file(_read_file(args.input))
     if kind != "details":
         raise ConvError("set only works on user<N>.dat detail files")
-    if args.key not in SETTABLE_KEYS:
-        raise ConvError(f"unknown key {args.key!r}; settable keys: {', '.join(SETTABLE_KEYS)}")
+    _check_value_key(args.key)
     try:
         value = int(args.value, 0)
     except ValueError:
@@ -984,9 +1005,14 @@ def main():
     p_import.add_argument("output", help="output .dat file")
     p_import.set_defaults(func=cmd_import)
 
+    p_get = subparsers.add_parser("get", help="print a single stored value from a user<N>.dat file")
+    p_get.add_argument("input", help="user<N>.dat file")
+    p_get.add_argument("key", nargs="?", help="one of: " + ", ".join(VALUE_KEYS) + " (omit to list all)")
+    p_get.set_defaults(func=cmd_get)
+
     p_set = subparsers.add_parser("set", help="change a single value in a user<N>.dat file")
     p_set.add_argument("input", help="user<N>.dat file (modified in place)")
-    p_set.add_argument("key", help="one of: " + ", ".join(SETTABLE_KEYS))
+    p_set.add_argument("key", help="one of: " + ", ".join(VALUE_KEYS))
     p_set.add_argument("value", help="integer value")
     p_set.set_defaults(func=cmd_set)
 
