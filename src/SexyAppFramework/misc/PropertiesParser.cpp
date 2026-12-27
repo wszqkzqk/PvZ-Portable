@@ -158,7 +158,7 @@ bool PropertiesParser::ParseProperties()
 				if (!ParseSingleElement(&aVal))
 					return false;
 
-				aVal = Upper(aVal);
+				aVal = StringToUpper(aVal);
 
 				bool boolVal;
 				if ((aVal == "1") || (aVal == "YES") || (aVal == "ON") || (aVal == "TRUE"))

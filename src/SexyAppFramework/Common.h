@@ -68,8 +68,6 @@ float				Rand(float range);
 void				SRand(uint32_t theSeed);
 std::string			StringToUpper(std::string_view theString);
 std::string			StringToLower(std::string_view theString);
-std::string			Upper(std::string_view theData);
-std::string			Lower(std::string_view theData);
 std::string			Trim(std::string_view theString);
 bool				StringToInt(const std::string& theString, int* theIntVal);
 bool				StringToDouble(const std::string& theString, double* theDoubleVal);
