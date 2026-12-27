@@ -185,6 +185,7 @@ if(EMSCRIPTEN)
 	set(PVZP_WEB_STATIC_FILES
 		shell.js
 		zip.js
+		storage.js
 		manifest.webmanifest
 		icons/icon-192.png
 		icons/icon-512.png
@@ -224,7 +225,7 @@ if(EMSCRIPTEN)
 		"SHELL:-sGROWABLE_ARRAYBUFFERS=0"
 		"SHELL:-sFORCE_FILESYSTEM=1"
 		"SHELL:-sMODULARIZE=1"
-		"SHELL:-sEXPORT_NAME=createPvzModule"
+		"SHELL:-sEXPORT_NAME=createPvzpModule"
 		"SHELL:-sEXPORTED_RUNTIME_METHODS=[\"FS\",\"IDBFS\",\"callMain\",\"ccall\"]"
 		"SHELL:-sINVOKE_RUN=0"
 		"SHELL:-lidbfs.js"

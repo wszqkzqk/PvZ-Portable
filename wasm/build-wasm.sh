@@ -10,7 +10,7 @@
 #   build-wasm/index.html         — entry page (copy of pvz-portable.html)
 #   build-wasm/pvz-portable.js    — Emscripten glue
 #   build-wasm/pvz-portable.wasm  — WebAssembly binary
-#   build-wasm/sw.js, manifest.webmanifest, shell.js, zip.js, icons/ — PWA app shell
+#   build-wasm/sw.js, manifest.webmanifest, shell.js, zip.js, storage.js, icons/ — PWA app shell
 #
 # To serve locally:
 #   python3 -m http.server 8080 --directory build-wasm

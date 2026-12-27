@@ -13,6 +13,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <script src="zip.js"></script>
+<script src="storage.js"></script>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
@@ -62,7 +63,6 @@ body.game-mode {
     background: rgba(78,204,163,0.08); cursor: pointer;
 }
 #drop-zone.ready:hover { background: rgba(78,204,163,0.18); transform: translateY(-1px); }
-#drop-zone input[type="file"] { display: none; }
 #drop-zone-title { margin: 0 0 0.4em; color: #eee; }
 #drop-zone-subtitle { font-size: 0.85em; color: #888; margin: 0 0 1.2em; }
 #drop-zone.ready #drop-zone-title,
@@ -78,22 +78,24 @@ body.game-mode {
 #drop-zone-ready-subtitle {
     display: none; font-size: 0.85em; color: #bbb; margin: 0.2em 0 0.6em;
 }
-#drop-zone-reselect {
-    display: none; font-size: 0.8em; color: #888; margin-top: 0.5em;
-}
-#drop-zone-reselect a {
-    color: #4ecca3; cursor: pointer; text-decoration: underline;
-}
 #drop-zone.ready #drop-zone-ready-title,
-#drop-zone.ready #drop-zone-ready-subtitle,
-#drop-zone.ready #drop-zone-reselect,
-#drop-zone.ready #file-list { display: block; }
-#drop-zone.ready #file-list div { display: inline-block; }
+#drop-zone.ready #drop-zone-ready-subtitle { display: block; }
 #drop-zone.loading #loading-drop-zone { display: block; }
 #drop-zone.loading #drop-zone-ready-title,
-#drop-zone.loading #drop-zone-ready-subtitle,
-#drop-zone.loading #drop-zone-reselect,
-#drop-zone.loading #file-list { display: none; }
+#drop-zone.loading #drop-zone-ready-subtitle { display: none; }
+#ready-actions {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6em;
+    margin: -0.5em 0 1em;
+}
+#ready-actions[hidden] { display: none; }
+#ready-actions button {
+    background: none; border: 1px solid rgba(78,204,163,0.45); color: #4ecca3;
+    border-radius: 6px; padding: 0.4em 0.8em; font-size: 0.82em; cursor: pointer;
+}
+#ready-actions button:hover { background: rgba(78,204,163,0.12); }
+#ready-actions button:disabled { opacity: 0.4; cursor: default; }
+#ready-actions #clear-resources-btn { color: #aaa; border-color: rgba(255,255,255,0.2); }
+#ready-actions #clear-resources-btn:hover { color: #eee; background: rgba(255,255,255,0.06); }
 #resource-split-actions {
     display: grid; grid-template-columns: 1fr 1fr; gap: 0.9em;
 }
@@ -112,7 +114,7 @@ body.game-mode {
 .resource-action span {
     display: block; font-size: 0.85em; line-height: 1.4; color: #bbb;
 }
-#file-list { text-align: center; margin: 0.5em 0 0; font-size: 0.85em; display: none; }
+#file-list { text-align: center; margin: -0.5em 0 0.75em; font-size: 0.85em; display: none; }
 #file-list.has-items { display: block; }
 #file-list div { padding: 2px 0; color: #aaa; display: inline-block; margin: 0 0.5em; }
 #file-list div.ok { color: #4ecca3; }
@@ -200,7 +202,7 @@ canvas#canvas {
     background: #1a1a2e; color: #4ecca3; font-size: 0.95em; z-index: 5;
 }
 #frame-loading[hidden] { display: none; }
-#pvz-soft-keyboard {
+#pvzp-soft-keyboard {
     position: fixed;
     top: 0;
     left: 0;
@@ -284,11 +286,13 @@ canvas#canvas {
         </div>
         <p id="drop-zone-ready-title">▶ Start Game</p>
         <p id="drop-zone-ready-subtitle">Resources loaded successfully. Click here to launch!</p>
-        <div id="file-list"></div>
-        <p id="drop-zone-reselect"><a id="reselect-link">Re-select resources</a></p>
         <div id="loading-drop-zone"></div>
-        <input type="file" id="file-input" multiple webkitdirectory>
-        <input type="file" id="resource-zip-input" accept=".zip,application/zip,application/x-zip-compressed">
+    </div>
+    <div id="file-list" aria-live="polite"></div>
+    <div id="ready-actions" hidden>
+        <button id="ready-zip-btn" type="button">Import Resource ZIP</button>
+        <button id="ready-folder-btn" type="button">Select Resource Folder</button>
+        <button id="clear-resources-btn" type="button" title="Remove loaded and cached game files from this browser">Clear Resources</button>
     </div>
 
     <details id="advanced-menu">
@@ -321,11 +325,13 @@ canvas#canvas {
             </div>
         </div>
     </details>
+    <input type="file" id="file-input" multiple webkitdirectory style="display:none">
+    <input type="file" id="resource-zip-input" accept=".zip,application/zip,application/x-zip-compressed" style="display:none">
     <input type="file" id="save-import-input" accept=".zip" style="display:none">
     <input type="file" id="save-import-dir-input" multiple webkitdirectory style="display:none">
     <input type="file" id="replay-file-input" accept=".dmo" style="display:none">
 
-    <p class="note">Your files stay in your browser and are never uploaded to any server.<br>Resources can be loaded from a ZIP package or a resource folder. Saves are stored locally in your browser via IndexedDB and can be imported from ZIP or folder.</p>
+    <p class="note">Your files stay in your browser and are never uploaded to any server.<br>Resources can be loaded from a ZIP package or a resource folder and are cached locally in your browser (when supported) so you don't need to re-import them on future visits. Saves are stored via IndexedDB and can be imported from ZIP or folder.</p>
     <p class="note">Starting the game indicates that you have read the notices above and acknowledge the no-warranty terms of the LGPL v3.0-or-later license for this code.</p>
     <p class="note">Copyright (C) 2026 Zhou Qiankang &lt;<a href="mailto:wszqkzqk@qq.com" style="color:#4ecca3;text-decoration:underline;">wszqkzqk@qq.com</a>&gt;</p>
 </div>
@@ -350,7 +356,7 @@ canvas#canvas {
     <option value="4">4×</option>
     <option value="10">10×</option>
 </datalist>
-<textarea id="pvz-soft-keyboard" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"></textarea>
+<textarea id="pvzp-soft-keyboard" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"></textarea>
 
 {{{ SCRIPT }}}
 <script src="shell.js"></script>
