@@ -681,7 +681,7 @@ jobs:
       uses: actions/cache@v6
       with:
         path: vcpkg-cache
-        key: vcpkg-android-${{ env.VCPKG_TC }}-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json', 'CMake/triplets/arm64-android.cmake') }}
+        key: vcpkg-android-${{ env.VCPKG_TC }}-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json', 'cmake/triplets/arm64-android.cmake') }}
         restore-keys: |
           vcpkg-android-${{ env.VCPKG_TC }}-
 
@@ -751,7 +751,7 @@ jobs:
       uses: actions/cache@v6
       with:
         path: vcpkg-cache
-        key: vcpkg-ios-${{ env.VCPKG_TC }}-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json', 'CMake/triplets/arm64-ios.cmake') }}
+        key: vcpkg-ios-${{ env.VCPKG_TC }}-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json', 'cmake/triplets/arm64-ios.cmake') }}
         restore-keys: |
           vcpkg-ios-${{ env.VCPKG_TC }}-
 
@@ -766,7 +766,7 @@ jobs:
 
         cmake -B $BUILD_DIR \
           -DCMAKE_TOOLCHAIN_FILE=$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake \
-          -DVCPKG_OVERLAY_TRIPLETS=$GITHUB_WORKSPACE/CMake/triplets \
+          -DVCPKG_OVERLAY_TRIPLETS=$GITHUB_WORKSPACE/cmake/triplets \
           -DVCPKG_TARGET_TRIPLET=arm64-ios \
           -DCMAKE_SYSTEM_NAME=iOS \
           -DCMAKE_OSX_DEPLOYMENT_TARGET=$IOS_DEPLOY_TARGET \

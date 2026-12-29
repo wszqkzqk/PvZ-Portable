@@ -345,13 +345,3 @@ std::string Sexy::XMLEncodeString(std::string_view theString)
 
 	return aNewString;
 }
-
-std::string Sexy::Upper(std::string_view _data)
-{
-	return StringToUpper(_data);
-}
-
-std::string Sexy::Lower(std::string_view _data)
-{
-	return StringToLower(_data);
-}
