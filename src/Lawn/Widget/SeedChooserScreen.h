@@ -80,7 +80,8 @@ public:
 	std::unique_ptr<GameButton> mAlmanacButton;
 	std::unique_ptr<GameButton> mMenuButton;
 	std::unique_ptr<GameButton> mImitaterButton;
-	std::unique_ptr<GameButton> mPageButton;   // mod
+	std::unique_ptr<GameButton> mPageButton;
+	std::unique_ptr<GameButton>	mPrevButton;   // mod
 	int                     mPage = 0;         // mod: 0 = original plants, 1 = mod plants
 	ChosenSeed              mChosenSeeds[NUM_SEED_TYPES];
 	LawnApp*                mApp;

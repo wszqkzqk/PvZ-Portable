@@ -197,6 +197,10 @@ public:
 	bool                            EffectedByDamage(unsigned int theDamageRangeFlags);
 	void                            PickRandomSpeed();
 	void                            UpdateZombiePolevaulter();
+	void						UpdateZombieTumbleboy();
+	bool						IsSkating() const;
+	void						DrawTumbleboyBoard(Graphics* g, const ZombieDrawPosition& theDrawPos);
+	void						DrawTumbleboyCan(Graphics* g);
 	void                            UpdateZombieDolphinRider();
 	void                            PickBungeeZombieTarget(int theColumn);
 	int                             CountBungeesTargetingSunFlowers();

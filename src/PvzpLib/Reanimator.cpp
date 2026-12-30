@@ -29,6 +29,7 @@
 #include "../LawnApp.h"
 #include "ReanimAtlas.h"
 #include "../Lawn/CaramelSkin.h"
+#include "../Lawn/TumbleboySkin.h"
 #include "EffectSystem.h"
 #include "FilterEffect.h"
 #include "../GameConstants.h"
@@ -193,6 +194,7 @@ constinit const ReanimationParams gLawnReanimationArray[ReanimationType::NUM_REA
 	{ .mReanimationType = ReanimationType::REANIM_FLAG, .mReanimFileName = "reanim/Zombie_FlagPole.reanim", .mReanimParamFlags = 0 },
 	{ .mReanimationType = ReanimationType::REANIM_ZOMBATAR_HEAD, .mReanimFileName = "reanim/zombatar_zombie_head.reanim", .mReanimParamFlags = 0 },
 	{ .mReanimationType = ReanimationType::REANIM_CARAMELPEASHOOTER, .mReanimFileName = "reanim/PeaShooterSingle.reanim", .mReanimParamFlags = 0 },
+	{ .mReanimationType = ReanimationType::REANIM_TUMBLEBOY, .mReanimFileName = "reanim/Zombie.reanim", .mReanimParamFlags = 0 },
 };
 
 ReanimatorTransform::ReanimatorTransform() :
@@ -1201,6 +1203,10 @@ void ReanimatorEnsureDefinitionLoaded(ReanimationType theReanimType, bool theIsP
 	else if (theReanimType == ReanimationType::REANIM_CARAMELPEASHOOTER)
 	{
 		ApplyCaramelSkin(aReanimDef);
+	}
+	else if (theReanimType == ReanimationType::REANIM_TUMBLEBOY)
+	{
+		ApplyTumbleboySkin(aReanimDef);
 	}
 	int aDuration = aTimer.GetDuration();
 	if (aDuration > 100)  // report slow reanim loading

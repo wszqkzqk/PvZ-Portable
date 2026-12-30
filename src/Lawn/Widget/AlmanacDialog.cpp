@@ -99,8 +99,14 @@ AlmanacDialog::AlmanacDialog(LawnApp* theApp) : LawnDialog(theApp, DIALOG_ALMANA
 	mPageButton = std::make_unique<GameButton>(AlmanacDialog::ALMANAC_BUTTON_PLANT);
 	mPageButton->SetLabel(">>");
 	mPageButton->mDrawStoneButton = true;
-	mPageButton->Resize(230, 556, 76, 40);
+	mPageButton->Resize(366, 556, 70, 40);
 	mPageButton->mParentWidget = this;
+
+	mPrevButton = std::make_unique<GameButton>(AlmanacDialog::ALMANAC_BUTTON_PLANT);
+	mPrevButton->SetLabel("<<");
+	mPrevButton->mDrawStoneButton = true;
+	mPrevButton->Resize(290, 556, 70, 40);
+	mPrevButton->mParentWidget = this;
 
 	SetPage(ALMANAC_PAGE_INDEX);
 	if (!mApp->mBoard || !mApp->mBoard->mPaused)
@@ -213,12 +219,12 @@ void AlmanacDialog::ShowPlant(SeedType theSeedType)
 {
 	mSelectedSeed = theSeedType;
 	mPlantPage = theSeedType == SEED_CARAMELPEASHOOTER ? 1 : 0;
-	mPageButton->SetLabel(mPlantPage == 0 ? ">>" : "<<");
 	SetPage(ALMANAC_PAGE_PLANTS);
 }
 
 void AlmanacDialog::ShowZombie(ZombieType theZombieType)
 {
+	mZombiePage = theZombieType == ZOMBIE_TUMBLEBOY ? 1 : 0;
 	mSelectedZombie = theZombieType;
 	SetPage(ALMANAC_PAGE_ZOMBIES);
 }
@@ -230,6 +236,7 @@ void AlmanacDialog::Update()
 	mPlantButton->Update();
 	mZombieButton->Update();
 	mPageButton->Update();
+	mPrevButton->Update();
 	if (mPlant) mPlant->Update();
 	if (mZombie) mZombie->Update();
 	for (const std::unique_ptr<Zombie>& aZombie : mZombiePerfTest)
@@ -244,7 +251,7 @@ void AlmanacDialog::Update()
 	int aMouseY = mApp->mWidgetManager->mLastMouseY;
 	if (SeedHitTest(aMouseX, aMouseY) != SeedType::SEED_NONE || ZombieHitTest(aMouseX, aMouseY) != ZombieType::ZOMBIE_INVALID ||
 		mCloseButton->IsMouseOver() || mIndexButton->IsMouseOver() || mPlantButton->IsMouseOver() || mZombieButton->IsMouseOver() ||
-		(mOpenPage == ALMANAC_PAGE_PLANTS && mPageButton->IsMouseOver()))
+		(HasPages() && (mPageButton->IsMouseOver() || mPrevButton->IsMouseOver())))
 	{
 		mApp->SetCursor(CURSOR_HAND);
 	}
@@ -371,7 +378,7 @@ void AlmanacDialog::DrawZombies(Graphics* g)
 	ZombieType aZombieMouseOn = ZombieHitTest(mApp->mWidgetManager->mLastMouseX, mApp->mWidgetManager->mLastMouseY);
 	for (int i = 0; i < NUM_ALMANAC_ZOMBIES; i++)
 	{
-		ZombieType aZombieType = GetZombieType(i);
+		ZombieType aZombieType = ZombieInSlot(i);
 		int aPosX, aPosY;
 		GetZombiePosition(aZombieType, aPosX, aPosY);
 		if (aZombieType != ZombieType::ZOMBIE_INVALID)
@@ -527,8 +534,11 @@ void AlmanacDialog::Draw(Graphics* g)
 	mIndexButton->Draw(g);
 	mPlantButton->Draw(g);
 	mZombieButton->Draw(g);
-	if (mOpenPage == ALMANAC_PAGE_PLANTS)
+	if (HasPages())
+	{
+		mPrevButton->Draw(g);
 		mPageButton->Draw(g);
+	}
 }
 
 void AlmanacDialog::GetSeedPosition(SeedType theSeedType, int& x, int& y)
@@ -582,6 +592,9 @@ bool AlmanacDialog::ZombieIsShown(ZombieType theZombieType)
 	if (theZombieType == ZombieType::ZOMBIE_YETI)
 		return mApp->CanSpawnYetis() || ZombieHasSilhouette(ZombieType::ZOMBIE_YETI);
 
+	if (theZombieType == ZombieType::ZOMBIE_TUMBLEBOY)
+		return true;
+
 	// zombies encountered in adventure mode
 	if (theZombieType <= ZombieType::ZOMBIE_BOSS)
 	{
@@ -603,6 +616,9 @@ bool AlmanacDialog::ZombieHasDescription(ZombieType theZombieType)
 	int aLevel = mApp->mPlayerInfo->GetLevel();
 	int aStart = GetZombieDefinition(theZombieType).mStartingLevel;
 
+	if (theZombieType == ZombieType::ZOMBIE_TUMBLEBOY)
+		return true;
+
 	if (theZombieType == ZombieType::ZOMBIE_YETI)
 	{
 		// no description until the Yeti can spawn
@@ -622,7 +638,9 @@ bool AlmanacDialog::ZombieHasDescription(ZombieType theZombieType)
 
 void AlmanacDialog::GetZombiePosition(ZombieType theZombieType, int& x, int& y)
 {
-	if (theZombieType == ZombieType::ZOMBIE_BOSS)
+	if (theZombieType == ZombieType::ZOMBIE_TUMBLEBOY)
+		x = 22, y = 86;  // first slot of the mod page
+	else if (theZombieType == ZombieType::ZOMBIE_BOSS)
 		x = 192, y = 486;
 	else
 	{
@@ -637,7 +655,7 @@ ZombieType AlmanacDialog::ZombieHitTest(int x, int y)
 	{
 		for (int i = 0; i < NUM_ALMANAC_ZOMBIES; i++)
 		{
-			ZombieType aZombieType = GetZombieType(i);
+			ZombieType aZombieType = ZombieInSlot(i);
 			if (aZombieType != ZombieType::ZOMBIE_INVALID && ZombieIsShown(aZombieType))
 			{
 				int aZombieX, aZombieY;
@@ -656,7 +674,7 @@ void AlmanacDialog::MouseUp([[maybe_unused]] int x, [[maybe_unused]] int y, [[ma
 	else if (mZombieButton->IsMouseOver())	SetPage(ALMANAC_PAGE_ZOMBIES);
 	else if (mCloseButton->IsMouseOver())	mApp->KillAlmanacDialog();
 	else if (mIndexButton->IsMouseOver())	SetPage(ALMANAC_PAGE_INDEX);
-	else if (mOpenPage == ALMANAC_PAGE_PLANTS && mPageButton->IsMouseOver())	TogglePage();
+	else if (HasPages() && (mPageButton->IsMouseOver() || mPrevButton->IsMouseOver()))	TogglePage();
 }
 
 void AlmanacDialog::MouseDown(int x, int y, [[maybe_unused]] int theClickCount)
@@ -684,14 +702,17 @@ void AlmanacDialog::MouseDown(int x, int y, [[maybe_unused]] int theClickCount)
 
 void AlmanacDialog::TogglePage()
 {
-	mPlantPage = 1 - mPlantPage;
-	mPageButton->SetLabel(mPlantPage == 0 ? ">>" : "<<");
+	// two pages each, so "previous" and "next" both land on the other one
+	if (mOpenPage == ALMANAC_PAGE_ZOMBIES)
+		mZombiePage = 1 - mZombiePage;
+	else
+		mPlantPage = 1 - mPlantPage;
 	mApp->PlaySample(Sexy::SOUND_TAP);
 }
 
 void AlmanacDialog::MouseWheel(int theDelta)
 {
-	if (theDelta != 0 && mOpenPage == ALMANAC_PAGE_PLANTS)
+	if (theDelta != 0 && HasPages())
 		TogglePage();
 }
 

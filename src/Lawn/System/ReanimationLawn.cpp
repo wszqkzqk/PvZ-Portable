@@ -271,7 +271,7 @@ std::unique_ptr<MemoryImage> ReanimatorCache::MakeCachedZombieFrame(ZombieType t
 	PVZP_ASSERT(aZombieDef.mReanimationType != ReanimationType::REANIM_NONE);
 
 	float aPosX = 40.0f, aPosY = 40.0f;
-	if (aZombieDef.mReanimationType == ReanimationType::REANIM_ZOMBIE)
+	if (aZombieDef.mReanimationType == ReanimationType::REANIM_ZOMBIE || aZombieDef.mReanimationType == ReanimationType::REANIM_TUMBLEBOY)
 	{
 		Reanimation aReanim;
 		aReanim.ReanimationInitializeType(aPosX, aPosY, aZombieDef.mReanimationType);

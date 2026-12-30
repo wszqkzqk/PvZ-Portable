@@ -8373,6 +8373,11 @@ void Board::KeyChar(char theChar)
 		AddZombie(ZombieType::ZOMBIE_DIGGER, Zombie::ZOMBIE_WAVE_DEBUG);
 		return;
 	}
+	if (theChar == 'T')
+	{
+		AddZombie(ZombieType::ZOMBIE_TUMBLEBOY, Zombie::ZOMBIE_WAVE_DEBUG);
+		return;
+	}
 	if (theChar == 'p')
 	{
 		AddZombie(ZombieType::ZOMBIE_POLEVAULTER, Zombie::ZOMBIE_WAVE_DEBUG);

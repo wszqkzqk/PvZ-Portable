@@ -85,7 +85,7 @@ SeedChooserScreen::SeedChooserScreen()
 	mRandomButton->SetFont(Sexy::FONT_BRIANNETOD12);
 	mRandomButton->SetLabelColor(Color(255, 240, 0));
 	mRandomButton->SetLabelHiliteColor(Color(200, 200, 255));
-	mRandomButton->Resize(332, 546, 100, 30);
+	mRandomButton->Resize(332, 515, 100, 30);
 	if (!mApp->mCheatKeys)
 	{
 		mRandomButton->mBtnNoDraw = true;
@@ -150,8 +150,14 @@ SeedChooserScreen::SeedChooserScreen()
 	mPageButton = std::make_unique<GameButton>(SeedChooserScreen::SeedChooserScreen_Page);
 	mPageButton->SetLabel(">>");
 	mPageButton->mDrawStoneButton = true;
-	mPageButton->Resize(374, 545, 76, 46);
+	mPageButton->Resize(392, 545, 58, 46);
 	mPageButton->mParentWidget = this;
+
+	mPrevButton = std::make_unique<GameButton>(SeedChooserScreen::SeedChooserScreen_Page);
+	mPrevButton->SetLabel("<<");
+	mPrevButton->mDrawStoneButton = true;
+	mPrevButton->Resize(330, 545, 58, 46);
+	mPrevButton->mParentWidget = this;
 
 	if (!mApp->CanShowAlmanac())
 	{
@@ -441,6 +447,7 @@ void SeedChooserScreen::Draw(Graphics* g)
 	mViewLawnButton->Draw(g);
 	mAlmanacButton->Draw(g);
 	mStoreButton->Draw(g);
+	mPrevButton->Draw(g);
 	mPageButton->Draw(g);
 	Graphics aBoardFrameG = Graphics(*g);
 	aBoardFrameG.mTransX -= mX;
@@ -452,7 +459,6 @@ void SeedChooserScreen::Draw(Graphics* g)
 void SeedChooserScreen::TogglePage()
 {
 	mPage = 1 - mPage;
-	mPageButton->SetLabel(mPage == 0 ? ">>" : "<<");
 	mToolTipSeed = -1;
 	RemoveToolTip();
 	mApp->PlaySample(Sexy::SOUND_TAP);
@@ -538,7 +544,7 @@ void SeedChooserScreen::UpdateCursor()
 
 	if (mMouseVisible && mChooseState != CHOOSE_VIEW_LAWN && ((aMouseSeedType != SEED_NONE && !SeedNotAllowedToPick(aMouseSeedType)) ||
 		mRandomButton->IsMouseOver() || mViewLawnButton->IsMouseOver() || mAlmanacButton->IsMouseOver() || mImitaterButton->IsMouseOver() ||
-		mStoreButton->IsMouseOver() || mPageButton->IsMouseOver() || mMenuButton->IsMouseOver() || mStartButton->IsMouseOver()))
+		mStoreButton->IsMouseOver() || mPageButton->IsMouseOver() || mPrevButton->IsMouseOver() || mMenuButton->IsMouseOver() || mStartButton->IsMouseOver()))
 		mApp->SetCursor(CURSOR_HAND);
 	else
 		mApp->SetCursor(CURSOR_POINTER);
@@ -582,6 +588,7 @@ void SeedChooserScreen::Update()
 	mImitaterButton->Update();
 	mStoreButton->Update();
 	mPageButton->Update();
+	mPrevButton->Update();
 	mMenuButton->Update();
 	UpdateViewLawn();
 	UpdateCursor();
@@ -1033,7 +1040,7 @@ void SeedChooserScreen::MouseDown(int x, int y, int theClickCount)
 		mApp->PlaySample(Sexy::SOUND_TAP);
 		ButtonDepress(SeedChooserScreen::SeedChooserScreen_Random);
 	}
-	else if (mPageButton->IsMouseOver())
+	else if (mPageButton->IsMouseOver() || mPrevButton->IsMouseOver())
 	{
 		TogglePage();
 	}

@@ -2316,6 +2316,7 @@ void Challenge::InitZombieWaves()
 		aList[ZOMBIE_TRAFFIC_CONE] = true;
 		aList[ZOMBIE_DOLPHIN_RIDER] = true;
 		aList[ZOMBIE_POLEVAULTER] = true;
+		aList[ZOMBIE_TUMBLEBOY] = true;
 	}
 	else if (aGameMode == GAMEMODE_CHALLENGE_POGO_PARTY)
 	{
@@ -2335,6 +2336,7 @@ void Challenge::InitZombieWaves()
 		aList[ZOMBIE_TRAFFIC_CONE] = true;
 		aList[ZOMBIE_FOOTBALL] = true;
 		aList[ZOMBIE_POLEVAULTER] = true;
+		aList[ZOMBIE_TUMBLEBOY] = true;
 		aList[ZOMBIE_JACK_IN_THE_BOX] = true;
 	}
 	else if (aGameMode == GAMEMODE_CHALLENGE_PORTAL_COMBAT)
@@ -2413,6 +2415,7 @@ void Challenge::InitZombieWaves()
 		aList[ZOMBIE_NEWSPAPER] = true;
 		aList[ZOMBIE_JACK_IN_THE_BOX] = true;
 		aList[ZOMBIE_POLEVAULTER] = true;
+		aList[ZOMBIE_TUMBLEBOY] = true;
 		aList[ZOMBIE_DOLPHIN_RIDER] = true;
 		aList[ZOMBIE_LADDER] = true;
 	}
@@ -2459,6 +2462,7 @@ void Challenge::InitZombieWaves()
 			aList[ZOMBIE_TRAFFIC_CONE] = true;
 			aList[ZOMBIE_PAIL] = true;
 			aList[ZOMBIE_POLEVAULTER] = true;
+			aList[ZOMBIE_TUMBLEBOY] = true;
 			aList[ZOMBIE_NEWSPAPER] = true;
 		}
 		else if (aGameMode == GAMEMODE_CHALLENGE_WALLNUT_BOWLING_2)
@@ -2467,6 +2471,7 @@ void Challenge::InitZombieWaves()
 			aList[ZOMBIE_TRAFFIC_CONE] = true;
 			aList[ZOMBIE_PAIL] = true;
 			aList[ZOMBIE_POLEVAULTER] = true;
+			aList[ZOMBIE_TUMBLEBOY] = true;
 			aList[ZOMBIE_NEWSPAPER] = true;
 			aList[ZOMBIE_DANCER] = true;
 			aList[ZOMBIE_DOOR] = true;

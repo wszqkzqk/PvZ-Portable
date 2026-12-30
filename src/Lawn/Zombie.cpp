@@ -26,6 +26,7 @@
 #include "Board.h"
 #include "../ConstEnums.h"
 #include "Zombie.h"
+#include "TumbleboySkin.h"
 #include "Cutscene.h"
 #include "GridItem.h"
 #include "LawnMower.h"
@@ -114,6 +115,7 @@ constinit const ZombieDefinition gZombieDefs[NUM_ZOMBIE_TYPES] = {
 	{ .mZombieType = ZOMBIE_SQUASH_HEAD, .mReanimationType = REANIM_ZOMBIE, .mZombieValue = 3, .mStartingLevel = 99, .mFirstAllowedWave = 10, .mPickWeight = 2000, .mZombieName = "ZOMBIE" },
 	{ .mZombieType = ZOMBIE_TALLNUT_HEAD, .mReanimationType = REANIM_ZOMBIE, .mZombieValue = 4, .mStartingLevel = 99, .mFirstAllowedWave = 10, .mPickWeight = 2000, .mZombieName = "ZOMBIE" },
 	{ .mZombieType = ZOMBIE_REDEYE_GARGANTUAR, .mReanimationType = REANIM_GARGANTUAR, .mZombieValue = 10, .mStartingLevel = 48, .mFirstAllowedWave = 15, .mPickWeight = 6000, .mZombieName = "REDEYED_GARGANTUAR" },
+	{ .mZombieType = ZOMBIE_TUMBLEBOY, .mReanimationType = REANIM_TUMBLEBOY, .mZombieValue = 2, .mStartingLevel = 7, .mFirstAllowedWave = 5, .mPickWeight = 1500, .mZombieName = "TUMBLEBOY_ZOMBIE" },
 };
 
 static ZombieType gBossZombieList[] = {
@@ -399,6 +401,20 @@ void Zombie::ZombieInitialize(int theRow, ZombieType theType, bool theVariant, Z
 		else
 		{
 			mZombieAttackRect = Rect(-29, 0, 70, 115);
+		}
+		break;
+
+	case ZombieType::ZOMBIE_TUMBLEBOY:  // mod
+		LoadPlainZombieReanim();
+		mBodyHealth = 500;
+		mAnimTicksPerFrame = 6;
+		mZombiePhase = ZombiePhase::PHASE_POLEVAULTER_PRE_VAULT;  // reuses the vaulter phases so plants treat the jump the same way
+		mHasObject = true;
+		mVariant = false;
+		mZombieAttackRect = mApp->IsWallnutBowlingLevel() ? Rect(-229, 0, 270, 115) : Rect(-29, 0, 70, 115);
+		if (IsOnBoard())
+		{
+			StartWalkAnim(0);
 		}
 		break;
 
@@ -1204,6 +1220,11 @@ void Zombie::PickRandomSpeed()
 	{
 		mVelX = 0.45f;
 	}
+	else if (mZombieType == ZombieType::ZOMBIE_TUMBLEBOY && mZombiePhase == ZombiePhase::PHASE_POLEVAULTER_POST_VAULT)
+	{
+		mVelX = RandRangeFloat(0.50f, 0.55f);  // sugar rush: well above a regular zombie (0.23-0.37)
+		mAnimTicksPerFrame = 9;
+	}
 	else if (mZombiePhase == ZombiePhase::PHASE_DIGGER_TUNNELING || mZombiePhase == ZombiePhase::PHASE_POLEVAULTER_PRE_VAULT ||
 		mZombieType == ZombieType::ZOMBIE_FOOTBALL || mZombieType == ZombieType::ZOMBIE_SNORKEL || mZombieType == ZombieType::ZOMBIE_JACK_IN_THE_BOX)
 	{
@@ -1815,6 +1836,89 @@ bool Zombie::IsTanglekelpTarget()
 	}
 
 	return false;
+}
+
+// mod: rides up to a plant, ollies over it, drinks a soda and then walks fast
+void Zombie::UpdateZombieTumbleboy()
+{
+	constexpr int JUMP_TIME = 80;
+	constexpr int DRINK_TIME = 200;
+	constexpr float JUMP_HEIGHT = 90.0f;
+	const float aGround = IsOnHighGround() ? static_cast<float>(HIGH_GROUND_HEIGHT) : 0.0f;
+
+	if (mZombiePhase == ZombiePhase::PHASE_POLEVAULTER_PRE_VAULT && mHasHead && mZombieHeight == ZombieHeight::HEIGHT_ZOMBIE_NORMAL)
+	{
+		Plant* aPlant = FindPlantTarget(ZombieAttackType::ATTACKTYPE_VAULT);
+		if (aPlant)
+		{
+			if (mBoard->GetLadderAt(aPlant->mPlantCol, aPlant->mRow))
+			{
+				float aPlantX = mBoard->GridToPixelX(aPlant->mPlantCol, aPlant->mRow) + 40;
+				if (aPlantX > mPosX && mUseLadderCol != aPlant->mPlantCol)
+				{
+					mZombieHeight = ZombieHeight::HEIGHT_UP_LADDER;
+					mUseLadderCol = aPlant->mPlantCol;
+				}
+				return;
+			}
+
+			mZombiePhase = ZombiePhase::PHASE_POLEVAULTER_IN_VAULT;
+			mPhaseCounter = JUMP_TIME;
+			const int aDistance = mApp->IsWallnutBowlingLevel() ? 0 : mX - (aPlant->mX - 60);
+			mVelX = static_cast<float>(aDistance) / JUMP_TIME;
+			mHasObject = false;
+			mApp->PlayFoley(FoleyType::FOLEY_GRASSSTEP);
+		}
+
+		if (mApp->IsIZombieLevel() && mBoard->mChallenge->IZombieGetBrainTarget(this))
+		{
+			mZombiePhase = ZombiePhase::PHASE_POLEVAULTER_POST_VAULT;
+			mZombieAttackRect = Rect(50, 0, 20, 115);
+			StartWalkAnim(0);
+		}
+	}
+	else if (mZombiePhase == ZombiePhase::PHASE_POLEVAULTER_IN_VAULT)
+	{
+		const float aProgress = 1.0f - static_cast<float>(mPhaseCounter) / JUMP_TIME;
+		mAltitude = aGround + JUMP_HEIGHT * sinf(aProgress * 3.14159265f);
+
+		if (aProgress > 0.45f && aProgress < 0.55f)
+		{
+			Plant* aPlant = FindPlantTarget(ZombieAttackType::ATTACKTYPE_VAULT);
+			if (aPlant && aPlant->mSeedType == SeedType::SEED_TALLNUT)
+			{
+				mApp->PlayFoley(FoleyType::FOLEY_BONK);
+				mApp->AddPvzpParticle(aPlant->mX + 60, aPlant->mY - 20, mRenderOrder + 1, ParticleEffect::PARTICLE_TALL_NUT_BLOCK);
+				mZombieHeight = ZombieHeight::HEIGHT_FALLING;
+				mPosX = aPlant->mX;
+				mX = static_cast<int>(mPosX);
+				mPhaseCounter = 0;
+				mZombiePhase = ZombiePhase::PHASE_POLEVAULTER_POST_VAULT;
+				mZombieAttackRect = Rect(50, 0, 20, 115);
+				mVelX = RandRangeFloat(0.23f, 0.37f);  // blocked: no soda for him
+				PlayZombieReanim("anim_walk", ReanimLoopType::REANIM_LOOP, 20, 0.0f);
+				UpdateAnimSpeed();
+				return;
+			}
+		}
+
+		if (mPhaseCounter == 0)
+		{
+			mAltitude = aGround;
+			mZombiePhase = ZombiePhase::PHASE_TUMBLEBOY_DRINKING;
+			mPhaseCounter = DRINK_TIME;
+			mVelX = 0.0f;
+			mZombieAttackRect = Rect(50, 0, 20, 115);
+			PlayZombieReanim("anim_idle", ReanimLoopType::REANIM_LOOP, 20, 12.0f);
+			mApp->PlayFoley(FoleyType::FOLEY_GRASSSTEP);
+		}
+	}
+	else if (mZombiePhase == ZombiePhase::PHASE_TUMBLEBOY_DRINKING && (mPhaseCounter == 0 || !mHasHead))
+	{
+		mPhaseCounter = 0;
+		mZombiePhase = ZombiePhase::PHASE_POLEVAULTER_POST_VAULT;
+		StartWalkAnim(20);
+	}
 }
 
 void Zombie::UpdateZombieDolphinRider()
@@ -3628,6 +3732,10 @@ void Zombie::DropHead(unsigned int theDamageFlags)
 		{
 			aParticle->OverrideImage(nullptr, IMAGE_ZOMBIEPOLEVAULTERHEAD);
 		}
+		else if (mZombieType == ZombieType::ZOMBIE_TUMBLEBOY)
+		{
+			aParticle->OverrideImage(nullptr, TumbleboyHeadImage());
+		}
 		else if (mZombieType == ZombieType::ZOMBIE_SNORKEL)
 		{
 			aParticle->OverrideImage(nullptr, IMAGE_REANIM_ZOMBIE_SNORKLE_HEAD);
@@ -3972,7 +4080,8 @@ bool Zombie::ZombieNotWalking()
 		return true;
 	}
 
-	if (mZombiePhase == ZombiePhase::PHASE_JACK_IN_THE_BOX_POPPING ||
+	if (mZombiePhase == ZombiePhase::PHASE_TUMBLEBOY_DRINKING ||
+		mZombiePhase == ZombiePhase::PHASE_JACK_IN_THE_BOX_POPPING ||
 		mZombiePhase == ZombiePhase::PHASE_NEWSPAPER_MADDENING ||
 		mZombiePhase == ZombiePhase::PHASE_GARGANTUAR_THROWING ||
 		mZombiePhase == ZombiePhase::PHASE_GARGANTUAR_SMASHING ||
@@ -4125,7 +4234,8 @@ void Zombie::UpdateZombieWalking()
 	{
 		float aSpeed;
 		if (IsBouncingPogo() || mZombiePhase == ZombiePhase::PHASE_BALLOON_FLYING || mZombiePhase == ZombiePhase::PHASE_DOLPHIN_RIDING ||
-			mZombiePhase == ZombiePhase::PHASE_SNORKEL_WALKING_IN_POOL || mZombieType == ZombieType::ZOMBIE_CATAPULT)
+			mZombiePhase == ZombiePhase::PHASE_SNORKEL_WALKING_IN_POOL || mZombieType == ZombieType::ZOMBIE_CATAPULT ||
+			IsSkating())
 		{
 			aSpeed = mVelX;
 			if (IsMovingAtChilledSpeed())
@@ -4469,6 +4579,10 @@ void Zombie::UpdateActions()
 	if (mZombieType == ZombieType::ZOMBIE_POLEVAULTER)
 	{
 		UpdateZombiePolevaulter();
+	}
+	if (mZombieType == ZombieType::ZOMBIE_TUMBLEBOY)
+	{
+		UpdateZombieTumbleboy();
 	}
 	if (mZombieType == ZombieType::ZOMBIE_CATAPULT)
 	{
@@ -6340,7 +6454,9 @@ void Zombie::Draw(Graphics* g)
 	{
 		if (mBodyReanimID != ReanimationID::REANIMATIONID_NULL)
 		{
+			DrawTumbleboyBoard(g, aDrawPos);
 			DrawReanim(g, aDrawPos, RENDER_GROUP_NORMAL);
+			DrawTumbleboyCan(g);
 		}
 		else
 		{
@@ -6372,6 +6488,33 @@ void Zombie::Draw(Graphics* g)
 	}
 
 	g->ClearClipRect();
+}
+
+bool Zombie::IsSkating() const
+{
+	return mZombieType == ZombieType::ZOMBIE_TUMBLEBOY &&
+		(mZombiePhase == ZombiePhase::PHASE_POLEVAULTER_PRE_VAULT || mZombiePhase == ZombiePhase::PHASE_POLEVAULTER_IN_VAULT);
+}
+
+void Zombie::DrawTumbleboyBoard(Graphics* g, const ZombieDrawPosition& theDrawPos)
+{
+	// also under him in the almanac and the street preview
+	if (!IsSkating() || IsDeadOrDying())
+		return;
+
+	g->DrawImage(TumbleboyBoardImage(),
+		static_cast<int>(theDrawPos.mImageOffsetX) + 22, static_cast<int>(theDrawPos.mImageOffsetY + theDrawPos.mBodyY) + 104);
+}
+
+void Zombie::DrawTumbleboyCan(Graphics* g)
+{
+	if (mZombiePhase != ZombiePhase::PHASE_TUMBLEBOY_DRINKING || !mHasHead)
+		return;
+
+	float aPosX = 0.0f, aPosY = 0.0f;
+	GetTrackPosition("anim_head1", aPosX, aPosY);
+	const int aSip = (mPhaseCounter / 25) % 2;  // small bobbing while he gulps
+	g->DrawImage(TumbleboyCanImage(), static_cast<int>(aPosX - mPosX) - 38, static_cast<int>(aPosY - mPosY) + 2 - aSip * 4);
 }
 
 bool Zombie::CanTargetPlant(Plant* thePlant, ZombieAttackType theAttackType)
@@ -6709,7 +6852,7 @@ void Zombie::UpdateAnimSpeed()
 	}
 	else
 	{
-		if (ZombieNotWalking() || IsBobsledTeamWithSled() || mZombieType == ZombieType::ZOMBIE_CATAPULT ||
+		if (ZombieNotWalking() || IsBobsledTeamWithSled() || mZombieType == ZombieType::ZOMBIE_CATAPULT || IsSkating() ||
 			mZombiePhase == ZombiePhase::PHASE_DOLPHIN_RIDING || mZombiePhase == ZombiePhase::PHASE_SNORKEL_WALKING_IN_POOL)
 		{
 			ApplyAnimRate(mOriginalAnimRate);
@@ -6785,7 +6928,11 @@ void Zombie::StartWalkAnim(int theBlendTime)
 		return;
 
 	PickRandomSpeed();
-	if (mZombiePhase == ZombiePhase::PHASE_LADDER_CARRYING)
+	if (IsSkating())
+	{
+		PlayZombieReanim("anim_idle", ReanimLoopType::REANIM_LOOP, theBlendTime, 12.0f);
+	}
+	else if (mZombiePhase == ZombiePhase::PHASE_LADDER_CARRYING)
 	{
 		PlayZombieReanim("anim_ladderwalk", ReanimLoopType::REANIM_LOOP, theBlendTime, 0.0f);
 	}
@@ -6860,6 +7007,7 @@ void Zombie::CheckIfPreyCaught()
 		IsBobsledTeamWithSled() ||
 		mZombiePhase == ZombiePhase::PHASE_POLEVAULTER_IN_VAULT ||
 		mZombiePhase == ZombiePhase::PHASE_POLEVAULTER_PRE_VAULT ||
+		mZombiePhase == ZombiePhase::PHASE_TUMBLEBOY_DRINKING ||
 		mZombiePhase == ZombiePhase::PHASE_NEWSPAPER_MADDENING ||
 		mZombiePhase == ZombiePhase::PHASE_DIGGER_RISING ||
 		mZombiePhase == ZombiePhase::PHASE_DIGGER_TUNNELING_PAUSE_WITHOUT_AXE ||
@@ -9597,7 +9745,7 @@ void Zombie::DrawShadow(Graphics* g)
 	}
 
 	if (mZombieHeight == ZombieHeight::HEIGHT_UP_LADDER || mZombieHeight == ZombieHeight::HEIGHT_FALLING ||
-		mZombiePhase == ZombiePhase::PHASE_IMP_GETTING_THROWN || mZombieType == ZombieType::ZOMBIE_BUNGEE || IsBouncingPogo() || IsFlying())
+		mZombiePhase == ZombiePhase::PHASE_IMP_GETTING_THROWN || mZombieType == ZombieType::ZOMBIE_BUNGEE || IsBouncingPogo() || IsFlying() || IsSkating())
 	{
 		aShadowOffsetY += mAltitude;
 		if (mOnHighGround)

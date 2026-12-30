@@ -1652,6 +1652,8 @@ void LawnApp::LoadingThreadProc()
 	LoadProperties("properties/pvz-portable.xml", false, false);
 
 	// Mod strings: the game's LawnStrings.txt does not know about new plants
+	SetString("TUMBLEBOY_ZOMBIE", "Zombie Tumbleboy");
+	SetString("TUMBLEBOY_ZOMBIE_DESCRIPTION", "Llega en patineta, salta la primera planta, se toma un refresco y sale apurado.");
 	SetString("CARAMEL_PEASHOOTER", "Lanzaguisantes de caramelo");
 	SetString("CARAMEL_PEASHOOTER_TOOLTIP", "Carameliza y frena a los zombis");
 	SetString("CARAMEL_PEASHOOTER_DESCRIPTION",
