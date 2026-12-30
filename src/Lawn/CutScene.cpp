@@ -19,6 +19,7 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include "EditionSubtitle.h"
 #include "Board.h"
 #include "Plant.h"
 #include "Zombie.h"
@@ -2281,6 +2282,7 @@ void CutScene::DrawIntro(Graphics* g)
 		g->FillRect(aRect);
 		Image* aImage = IMAGE_PVZ_LOGO;
 		PvzpDrawImageScaledF(g, aImage, aOffsetX - aImage->GetWidth() * aCenter, aOffsetY - aImage->GetHeight() * aCenter, aScale, aScale);
+		DrawEditionSubtitle(g, aOffsetX, aOffsetY + (aImage->GetHeight() * 0.5f - 10) * aScale, aScale);
 	}
 
 	if (mCutsceneTime > TimeIntro_FadeOut && mCutsceneTime <= TimeIntro_FadeOutEnd)

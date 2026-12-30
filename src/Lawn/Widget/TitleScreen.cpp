@@ -20,6 +20,7 @@
  */
 
 #include "TitleScreen.h"
+#include "../EditionSubtitle.h"
 #include "widget/HyperlinkWidget.h"
 #include "widget/WidgetManager.h"
 #include "graphics/ImageFont.h"
@@ -173,6 +174,7 @@ void TitleScreen::Draw(Graphics* g)
 		aLogoY = PvzpAnimateCurve(60, 50, mTitleStateCounter, 10, 15, CURVE_BOUNCE);
 	}
 	g->DrawImage(IMAGE_PVZ_LOGO, mWidth / 2 - IMAGE_PVZ_LOGO->mWidth / 2, aLogoY);
+	DrawEditionSubtitle(g, mWidth / 2, aLogoY + IMAGE_PVZ_LOGO->mHeight - 10, 1.0f);
 
 	int aGrassX = mStartButton->mX;
 	int aGrassY = mStartButton->mY - 17;
