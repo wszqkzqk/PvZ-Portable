@@ -144,12 +144,13 @@ LawnApp::LawnApp()
 	mSfxVolume = 0.5525;
 	mAutoStartLoadingThread = false;
 	mDebugKeysEnabled = false;
+	mCompanyName = "io.github.wszqkzqk";
+	mShortName = "PvZPortable";
 	mProdName = "io.github.wszqkzqk.pvz-portable";
+	mTitle = "PvZ Portable";
 	mProductVersion = PVZP_VERSION;
 	mBuildNum = PVZP_BUILD_NUMBER;
 	mCommitDate = PVZP_COMMIT_DATE;
-	std::string aTitleName = "PvZ Portable";
-	mTitle = aTitleName;
 	mCustomCursorsEnabled = false;
 	mPlayerInfo = nullptr;
 	mLastLevelStats = std::make_unique<LevelStats>();

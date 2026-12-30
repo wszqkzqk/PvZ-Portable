@@ -146,10 +146,9 @@ public:
 	uint32_t				mRandSeed;
 
 	std::string				mCompanyName;
-	std::string				mFullCompanyName;
+	std::string				mShortName;
 	std::string				mProdName;
 	std::string				mTitle;
-	std::string				mRegKey;
 	std::string				mResourceDir;
 	std::string				mCustomSaveDir;
 
@@ -360,7 +359,6 @@ protected:
 
 	// Registry helpers
 	bool					RegistryRead(const std::string& theValueName, uint32_t* theType, uint8_t* theValue, uint32_t* theLength);
-	bool					RegistryReadKey(const std::string& theValueName, uint32_t* theType, uint8_t* theValue, uint32_t* theLength);
 	bool					RegistryWrite(const std::string& theValueName, uint32_t theType, const uint8_t* theValue, uint32_t theLength);
 
 	// Demo recording helpers

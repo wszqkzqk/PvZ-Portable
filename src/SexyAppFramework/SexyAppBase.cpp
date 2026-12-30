@@ -172,29 +172,6 @@ SexyAppBase::SexyAppBase()
 	mOnlyAllowOneCopyToRun = true;
 #endif
 
-#ifdef __SWITCH__
-	mResourceDir = "sdmc:/switch/PvZPortable/";
-#elif defined(__ANDROID__) && !defined(__TERMUX__)
-	const char* aExtPath = SDL_GetAndroidExternalStoragePath();
-	if (aExtPath)
-	{
-		mResourceDir = std::string(aExtPath) + "/";
-	}
-	else
-	{
-		mResourceDir = "";
-	}
-#elif defined(SDL_PLATFORM_IOS)
-	// iOS: use Documents directory (visible in Files app via UIFileSharingEnabled)
-	const char* aDocuments = SDL_GetUserFolder(SDL_FOLDER_DOCUMENTS);
-	mResourceDir = aDocuments != nullptr ? aDocuments : "";
-#elif defined(__EMSCRIPTEN__)
-	mResourceDir = "/";
-#else
-	const char* aBasePath = SDL_GetBasePath();
-	mResourceDir = aBasePath != nullptr ? aBasePath : "";
-#endif
-
 	mFullScreenPageFlip = true; // should we page flip in fullscreen?
 	mTimeLoaded = static_cast<uint32_t>(SDL_GetTicks());
 	mSEHOccured = false;
@@ -850,7 +827,7 @@ double SexyAppBase::GetLoadingThreadProgress()
 
 bool SexyAppBase::RegistryWrite(const std::string& theValueName, uint32_t theType, const uint8_t* theValue, uint32_t theLength)
 {
-	if (mRegKey.length() == 0)
+	if (mCompanyName.empty() || mShortName.empty())
 		return false;
 
 	if ((mPlayingDemoBuffer) && IsOnPrimaryThread())
@@ -867,21 +844,7 @@ bool SexyAppBase::RegistryWrite(const std::string& theValueName, uint32_t theTyp
 		return mDemoBuffer.ReadNumBits(1, false) != 0;
 	}
 
-	std::string aKeyName = RemoveTrailingSlash("SOFTWARE\\" + mRegKey);
-	std::string aValueName;
-
-	int aSlashPos = static_cast<int>(theValueName.rfind('\\'));
-	if (aSlashPos != -1)
-	{
-		aKeyName += "\\" + theValueName.substr(0, aSlashPos);
-		aValueName = theValueName.substr(aSlashPos + 1);
-	}
-	else
-	{
-		aValueName = theValueName;
-	}
-
-	if (!regemu::RegistryWrite(aKeyName, aValueName, theType, theValue, theLength))
+	if (!regemu::RegistryWrite("SOFTWARE\\" + mCompanyName + "\\" + mShortName, theValueName, theType, theValue, theLength))
 	{
 		if ((mRecordingDemoBuffer) && IsOnPrimaryThread())
 		{
@@ -935,12 +898,7 @@ void SexyAppBase::WriteToRegistry()
 
 bool SexyAppBase::RegistryRead(const std::string& theValueName, uint32_t* theType, uint8_t* theValue, uint32_t* theLength)
 {
-	return RegistryReadKey(theValueName, theType, theValue, theLength);
-}
-
-bool SexyAppBase::RegistryReadKey(const std::string& theValueName, uint32_t* theType, uint8_t* theValue, uint32_t* theLength)
-{
-	if (mRegKey.length() == 0)
+	if (mCompanyName.empty() || mShortName.empty())
 		return false;
 
 	if ((mPlayingDemoBuffer) && IsOnPrimaryThread())
@@ -960,44 +918,31 @@ bool SexyAppBase::RegistryReadKey(const std::string& theValueName, uint32_t* the
 
 		*theType = mDemoBuffer.ReadUInt32();
 
-		uint32_t aLen = mDemoBuffer.ReadUInt32();
+		const uint32_t aLen = mDemoBuffer.ReadUInt32();
+		const uint32_t aCapacity = *theLength;
 		*theLength = aLen;
 
-		if (*theLength >= aLen)
+		if (aCapacity >= aLen && (theValue != nullptr || aLen == 0))
 		{
 			if ((*theType == regemu::REGEMU_DWORD) && (aLen == sizeof(uint32_t)))
 			{
 				uint32_t aValue = mDemoBuffer.ReadUInt32();
 				memcpy(theValue, &aValue, sizeof(aValue));
 			}
-			else
+			else if (aLen > 0)
 				mDemoBuffer.ReadBytes(theValue, aLen);
 			return true;
 		}
 		else
 		{
-			for (int i = 0; i < static_cast<int>(aLen); i++)
+			for (uint32_t i = 0; i < aLen; i++)
 				mDemoBuffer.ReadByte();
 			return false;
 		}
 	}
 	else
 	{
-		std::string aKeyName = RemoveTrailingSlash("SOFTWARE\\" + mRegKey);
-		std::string aValueName;
-
-		int aSlashPos = static_cast<int>(theValueName.rfind('\\'));
-		if (aSlashPos != -1)
-		{
-			aKeyName += "\\" + theValueName.substr(0, aSlashPos);
-			aValueName = theValueName.substr(aSlashPos + 1);
-		}
-		else
-		{
-			aValueName = theValueName;
-		}
-
-		if (regemu::RegistryRead(aKeyName, aValueName, (uint32_t*)theType, theValue, (uint32_t*)theLength))
+		if (regemu::RegistryRead("SOFTWARE\\" + mCompanyName + "\\" + mShortName, theValueName, theType, theValue, theLength))
 		{
 			if ((mRecordingDemoBuffer) && IsOnPrimaryThread())
 			{
@@ -1032,37 +977,36 @@ bool SexyAppBase::RegistryReadKey(const std::string& theValueName, uint32_t* the
 	}
 }
 
-// aStr isn't initialised lmao
 bool SexyAppBase::RegistryReadString(const std::string& theKey, std::string* theString)
 {
 	char aStr[1024];
 
-	uint32_t aType;
-	uint32_t aLen = sizeof(aStr) - 1;
-	if (!RegistryRead(theKey, &aType, (uint8_t*) aStr, &aLen))
+	uint32_t aType = 0;
+	uint32_t aLen = sizeof(aStr);
+	if (!RegistryRead(theKey, &aType, reinterpret_cast<uint8_t*>(aStr), &aLen))
 		return false;
 
 	if (aType != regemu::REGEMU_SZ)
 		return false;
 
-	aStr[aLen] = 0;
-
-	*theString = aStr;
+	if (aLen > 0 && aStr[aLen - 1] == '\0')
+		aLen--;
+	theString->assign(aStr, aLen);
 	return true;
 }
 
 bool SexyAppBase::RegistryReadInteger(const std::string& theKey, int* theValue)
 {
-	uint32_t aType;
-	uint32_t aLong;
-	uint32_t aLen = 4;
-	if (!RegistryRead(theKey, &aType, (uint8_t*) &aLong, &aLen))
+	uint32_t aType = 0;
+	uint32_t aValue = 0;
+	uint32_t aLen = sizeof(aValue);
+	if (!RegistryRead(theKey, &aType, reinterpret_cast<uint8_t*>(&aValue), &aLen))
 		return false;
 
-	if (aType != regemu::REGEMU_DWORD)
+	if (aType != regemu::REGEMU_DWORD || aLen != sizeof(aValue))
 		return false;
 
-	*theValue = aLong;
+	*theValue = aValue;
 	return true;
 }
 
@@ -1079,9 +1023,8 @@ bool SexyAppBase::RegistryReadBoolean(const std::string& theKey, bool* theValue)
 void SexyAppBase::ReadFromRegistry()
 {
 	mReadFromRegistry = true;
-	mRegKey = GetString("RegistryKey", mRegKey);
 
-	if (mRegKey.length() == 0)
+	if (mCompanyName.empty() || mShortName.empty())
 		return;
 
 	regemu::SetRegFile(GetAppDataPath("registry.regemu"));
@@ -2853,6 +2796,26 @@ void SexyAppBase::Init()
 	if (mShutdown)
 		return;
 
+	if (mResourceDir.empty())
+	{
+#ifdef __SWITCH__
+		mResourceDir = "sdmc:/switch/" + mShortName + "/";
+#elif defined(__ANDROID__) && !defined(__TERMUX__)
+		const char* aExtPath = SDL_GetAndroidExternalStoragePath();
+		if (aExtPath)
+			mResourceDir = std::string(aExtPath) + "/";
+#elif defined(SDL_PLATFORM_IOS)
+		// iOS: use Documents directory (visible in Files app via UIFileSharingEnabled)
+		const char* aDocuments = SDL_GetUserFolder(SDL_FOLDER_DOCUMENTS);
+		mResourceDir = aDocuments != nullptr ? aDocuments : "";
+#elif defined(__EMSCRIPTEN__)
+		mResourceDir = "/";
+#else
+		const char* aBasePath = SDL_GetBasePath();
+		mResourceDir = aBasePath != nullptr ? aBasePath : "";
+#endif
+	}
+
 	// Set resource directory (for main.pak, properties/, etc.)
 	if (!ChangeDirHook(mResourceDir.c_str()))
 	{
@@ -2896,7 +2859,7 @@ void SexyAppBase::Init()
 	}
 #elif !defined(__SWITCH__)
 	{
-		char* aPrefPath = SDL_GetPrefPath("io.github.wszqkzqk", "PvZPortable"); // Avoid conflict with official Plants vs. Zombies
+		char* aPrefPath = SDL_GetPrefPath(mCompanyName.c_str(), mShortName.c_str());
 		if (aPrefPath)
 		{
 			SetAppDataFolder(aPrefPath);
