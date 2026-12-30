@@ -851,6 +851,7 @@ static void SyncZombieTailPortable(PortableSaveContext& theContext, Zombie& theZ
 	SyncEnumU32(theContext, theZombie.mMoweredReanimID);
 	theContext.SyncInt32(theZombie.mLastPortalX);
 	SyncEnumU32(theContext, theZombie.mZombatarHeadReanimID);
+	theContext.SyncInt32(theZombie.mCaramelCounter); // mod: keep last, older saves read it as 0
 }
 
 static void SyncPlantTailPortable(PortableSaveContext& theContext, Plant& thePlant)

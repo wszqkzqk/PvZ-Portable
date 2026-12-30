@@ -139,6 +139,8 @@ const ZombieDefinition& GetZombieDefinition(ZombieType theZombieType)
 	return gZombieDefs[theZombieType];
 }
 
+static const Color CARAMEL_COLOR(190, 115, 45, 255); // mod
+
 Zombie::Zombie()
 {
 }
@@ -176,6 +178,7 @@ void Zombie::ZombieInitialize(int theRow, ZombieType theType, bool theVariant, Z
 	mShieldJustGotShotCounter = 0;
 	mShieldRecoilCounter = 0;
 	mChilledCounter = 0;
+	mCaramelCounter = 0;
 	mIceTrapCounter = 0;
 	mButteredCounter = 0;
 	mMindControlled = false;
@@ -3361,6 +3364,10 @@ void Zombie::OverrideParticleColor(PvzpParticleSystem* aParticle)
 			aParticle->OverrideColor(nullptr, ZOMBIE_MINDCONTROLLED_COLOR);
 			aParticle->OverrideExtraAdditiveDraw(nullptr, true);
 		}
+		else if (mCaramelCounter > 0 && mIceTrapCounter == 0)
+		{
+			aParticle->OverrideColor(nullptr, CARAMEL_COLOR);
+		}
 		else if (mChilledCounter > 0 || mIceTrapCounter > 0)
 		{
 			aParticle->OverrideColor(nullptr, Color(75, 75, 255, 255));
@@ -4631,6 +4638,14 @@ void Zombie::UpdatePlaying()
 			UpdateAnimSpeed();
 		}
 	}
+	if (mCaramelCounter > 0)
+	{
+		SpreadCaramel();
+		if (--mCaramelCounter == 0)
+		{
+			UpdateAnimSpeed();
+		}
+	}
 	if (mButteredCounter > 0)
 	{
 		mButteredCounter--;
@@ -4956,7 +4971,7 @@ void Zombie::Animate()
 	if (mIsEating && mHasHead)
 	{
 		int aFrameLength = 6;
-		if (mChilledCounter > 0)
+		if (IsSlowed())
 		{
 			aFrameLength = 12;
 		}
@@ -5184,6 +5199,12 @@ void Zombie::DrawZombiePart(Graphics* g, Image* theImage, int theFrame, int theR
 		g->SetDrawMode(Graphics::DRAWMODE_ADDITIVE);
 		g->DrawImageMirror(theImage, aDestRect, aSrcRect, aMirror);
 		g->SetDrawMode(Graphics::DRAWMODE_NORMAL);
+	}
+	else if (mCaramelCounter > 0 && mIceTrapCounter == 0)
+	{
+		g->SetColorizeImages(true);
+		g->SetColor(Color(CARAMEL_COLOR.mRed, CARAMEL_COLOR.mGreen, CARAMEL_COLOR.mBlue, anAlpha));
+		g->DrawImageMirror(theImage, aDestRect, aSrcRect, aMirror);
 	}
 	else if (mChilledCounter > 0 || mIceTrapCounter > 0)
 	{
@@ -5709,6 +5730,12 @@ void Zombie::DrawReanim(Graphics* g, const ZombieDrawPosition& theDrawPos, int t
 		aColorOverride.mAlpha = aFadeAlpha;
 		aExtraAdditiveColor = aColorOverride;
 		aEnableExtraAdditiveDraw = true;
+	}
+	else if (mCaramelCounter > 0 && mIceTrapCounter == 0)
+	{
+		aColorOverride = Color(CARAMEL_COLOR.mRed, CARAMEL_COLOR.mGreen, CARAMEL_COLOR.mBlue, aFadeAlpha);
+		aExtraAdditiveColor = Color::Black;
+		aEnableExtraAdditiveDraw = false;
 	}
 	else if (mChilledCounter > 0 || mIceTrapCounter > 0)
 	{
@@ -6595,7 +6622,7 @@ bool Zombie::IsImmobilizied()
 
 bool Zombie::IsMovingAtChilledSpeed()
 {
-	if (mChilledCounter > 0)
+	if (IsSlowed())
 		return true;
 
 	if (mZombieType == ZombieType::ZOMBIE_DANCER || mZombieType == ZombieType::ZOMBIE_BACKUP_DANCER)
@@ -6612,7 +6639,7 @@ bool Zombie::IsMovingAtChilledSpeed()
 
 		if (aLeader)
 		{
-			if (aLeader->mChilledCounter > 0)
+			if (aLeader->IsSlowed())
 			{
 				return true;
 			}
@@ -6620,7 +6647,7 @@ bool Zombie::IsMovingAtChilledSpeed()
 			for (int i = 0; i < NUM_BACKUP_DANCERS; i++)
 			{
 				Zombie* aDancer = mBoard->ZombieTryToGet(aLeader->mFollowerZombieID[i]);
-				if (aDancer && aDancer->mChilledCounter > 0)
+				if (aDancer && aDancer->IsSlowed())
 				{
 					return true;
 				}
@@ -6864,7 +6891,7 @@ void Zombie::CheckIfPreyCaught()
 		return;
 
 	int aTicksBetweenEats = TICKS_BETWEEN_EATS;
-	if (mChilledCounter > 0)
+	if (IsSlowed())
 	{
 		aTicksBetweenEats *= 2;
 	}
@@ -6992,6 +7019,7 @@ void Zombie::StartMindControlled()
 {
 	mApp->PlaySample(SOUND_MINDCONTROLLED);
 	mMindControlled = true;
+	mCaramelCounter = 0;
 	mLastPortalX = -1;
 
 	if (mZombieType == ZombieType::ZOMBIE_DANCER)
@@ -7090,7 +7118,7 @@ void Zombie::EatPlant(Plant* thePlant)
 		return;
 	}
 
-	if (mChilledCounter > 0 && mZombieAge % 2 == 1)
+	if (IsSlowed() && mZombieAge % 2 == 1)
 		return;
 
 	if (mApp->IsIZombieLevel() && thePlant->mSeedType == SeedType::SEED_SUNFLOWER)
@@ -7541,6 +7569,34 @@ void Zombie::ApplyChill(bool theIsIceTrap)
 	mChilledCounter = std::max(aChillTime, mChilledCounter);
 
 	UpdateAnimSpeed();
+}
+
+void Zombie::ApplyCaramel(int theDuration)
+{
+	// same immunities as chill (Zomboni, digging, hypnotized...)
+	if (!CanBeChilled())
+		return;
+
+	mCaramelCounter = std::max(theDuration, mCaramelCounter);
+	UpdateAnimSpeed();
+}
+
+// A caramelized zombie infects the clean ones it touches. They inherit the time left, not a
+// fresh timer, so two zombies cannot keep re-infecting each other forever.
+void Zombie::SpreadCaramel()
+{
+	if (!IsOnBoard() || IsDeadOrDying())
+		return;
+
+	Rect aRect = GetZombieRect();
+	for (Zombie* aZombie : mBoard->mZombies)
+	{
+		if (aZombie == this || aZombie->mDead || aZombie->mRow != mRow || aZombie->mCaramelCounter > 0)
+			continue;
+
+		if (GetRectOverlap(aRect, aZombie->GetZombieRect()) > 0)
+			aZombie->ApplyCaramel(mCaramelCounter);
+	}
 }
 
 void Zombie::DropShield(unsigned int theDamageFlags)

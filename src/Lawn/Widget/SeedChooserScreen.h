@@ -68,7 +68,8 @@ private:
 		SeedChooserScreen_Almanac = 103,
 		SeedChooserScreen_Menu = 104,
 		SeedChooserScreen_Store = 105,
-		SeedChooserScreen_Imitater = 106
+		SeedChooserScreen_Imitater = 106,
+		SeedChooserScreen_Page = 107
 	};
 
 public:
@@ -79,6 +80,8 @@ public:
 	std::unique_ptr<GameButton> mAlmanacButton;
 	std::unique_ptr<GameButton> mMenuButton;
 	std::unique_ptr<GameButton> mImitaterButton;
+	std::unique_ptr<GameButton> mPageButton;   // mod
+	int                     mPage = 0;         // mod: 0 = original plants, 1 = mod plants
 	ChosenSeed              mChosenSeeds[NUM_SEED_TYPES];
 	LawnApp*                mApp;
 	Board*                  mBoard;
@@ -100,6 +103,11 @@ public:
 	static int   PickFromWeightedArrayUsingSpecialRandSeed(PvzpWeightedArray* theArray, int theCount, MTRand& theLevelRNG);
 	void                    CrazyDavePickSeeds();
 	bool                    Has7Rows();
+	static bool             IsChooserSeed(SeedType theSeedType) { return theSeedType < NUM_SEEDS_IN_CHOOSER || theSeedType == SEED_CARAMELPEASHOOTER; }
+	static int              GetSeedPage(SeedType theSeedType) { return theSeedType == SEED_CARAMELPEASHOOTER ? 1 : 0; }
+	void                    TogglePage();
+	bool                    IsOnHiddenPage(const ChosenSeed& theSeed) const { return theSeed.mSeedState == SEED_IN_CHOOSER && GetSeedPage(theSeed.mSeedType) != mPage; }
+	void                    MouseWheel(int theDelta) override;
 	void                    GetSeedPositionInChooser(int theIndex, int& x, int& y);
 	void         GetSeedPositionInBank(int theIndex, int& x, int& y);
 	unsigned int SeedNotRecommendedToPick(SeedType theSeedType);

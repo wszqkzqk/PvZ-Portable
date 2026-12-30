@@ -28,6 +28,7 @@
 #include "SexyAppBase.h"
 #include "../LawnApp.h"
 #include "ReanimAtlas.h"
+#include "../Lawn/CaramelSkin.h"
 #include "EffectSystem.h"
 #include "FilterEffect.h"
 #include "../GameConstants.h"
@@ -191,6 +192,7 @@ constinit const ReanimationParams gLawnReanimationArray[ReanimationType::NUM_REA
 	{ .mReanimationType = ReanimationType::REANIM_CREDITS_DISCOLIGHTS, .mReanimFileName = "reanim/Credits_DiscoLights.reanim", .mReanimParamFlags = 1 },
 	{ .mReanimationType = ReanimationType::REANIM_FLAG, .mReanimFileName = "reanim/Zombie_FlagPole.reanim", .mReanimParamFlags = 0 },
 	{ .mReanimationType = ReanimationType::REANIM_ZOMBATAR_HEAD, .mReanimFileName = "reanim/zombatar_zombie_head.reanim", .mReanimParamFlags = 0 },
+	{ .mReanimationType = ReanimationType::REANIM_CARAMELPEASHOOTER, .mReanimFileName = "reanim/PeaShooterSingle.reanim", .mReanimParamFlags = 0 },
 };
 
 ReanimatorTransform::ReanimatorTransform() :
@@ -1195,6 +1197,10 @@ void ReanimatorEnsureDefinitionLoaded(ReanimationType theReanimType, bool theIsP
 	if (!ReanimationLoadDefinition(aReanimParams->mReanimFileName, aReanimDef))
 	{
 		PvzpErrorMessageBox(std::format("Failed to load reanim '{}'", aReanimParams->mReanimFileName), "Error");
+	}
+	else if (theReanimType == ReanimationType::REANIM_CARAMELPEASHOOTER)
+	{
+		ApplyCaramelSkin(aReanimDef);
 	}
 	int aDuration = aTimer.GetDuration();
 	if (aDuration > 100)  // report slow reanim loading

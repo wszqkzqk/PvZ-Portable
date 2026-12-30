@@ -60,6 +60,8 @@ public:
 	std::unique_ptr<GameButton>	mIndexButton;
 	std::unique_ptr<GameButton>	mPlantButton;
 	std::unique_ptr<GameButton>	mZombieButton;
+	std::unique_ptr<GameButton>	mPageButton;    // mod
+	int							mPlantPage = 0; // mod: 0 = original plants, 1 = mod plants
 	AlmanacPage					mOpenPage;
 	Reanimation*				mReanim[4];
 	SeedType					mSelectedSeed;
@@ -92,6 +94,9 @@ public:
 	void						MouseUp(int x, int y, int theClickCount) override;
 	void						MouseDown(int x, int y, int theClickCount) override;
 	void						KeyDown(KeyCode theKey) override;
+	void						MouseWheel(int theDelta) override;
+	void						TogglePage();
+	bool						IsOnPage(SeedType theSeedType) const { return mPlantPage == 0 ? theSeedType < NUM_ALMANAC_SEEDS : theSeedType == SEED_CARAMELPEASHOOTER; }
 //	virtual void				KeyChar(char theChar);
 
 	static ZombieType			GetZombieType(int theIndex);

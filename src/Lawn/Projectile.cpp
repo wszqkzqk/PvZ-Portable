@@ -50,7 +50,8 @@ constinit const ProjectileDefinition gProjectileDefinition[] = {
 	{ .mProjectileType = ProjectileType::PROJECTILE_KERNEL, .mImageRow = 0, .mDamage = 20 },
 	{ .mProjectileType = ProjectileType::PROJECTILE_COBBIG, .mImageRow = 0, .mDamage = 300 },
 	{ .mProjectileType = ProjectileType::PROJECTILE_BUTTER, .mImageRow = 0, .mDamage = 40 },
-	{ .mProjectileType = ProjectileType::PROJECTILE_ZOMBIE_PEA, .mImageRow = 0, .mDamage = 20 }
+	{ .mProjectileType = ProjectileType::PROJECTILE_ZOMBIE_PEA, .mImageRow = 0, .mDamage = 20 },
+	{ .mProjectileType = ProjectileType::PROJECTILE_CARAMEL, .mImageRow = 0, .mDamage = 20 }
 };
 
 Projectile::Projectile()
@@ -839,6 +840,8 @@ void Projectile::DoImpact(Zombie* theZombie)
 	{
 		unsigned int aDamageFlags = GetDamageFlags(theZombie);
 		theZombie->TakeDamage(GetProjectileDef().mDamage, aDamageFlags);
+		if (mProjectileType == ProjectileType::PROJECTILE_CARAMEL)
+			theZombie->ApplyCaramel();
 	}
 
 	float aLastPosX = mPosX - mVelX;
@@ -993,6 +996,9 @@ void Projectile::Draw(Graphics* g)
 	case ProjectileType::PROJECTILE_SNOWPEA:
 		aImage = IMAGE_PROJECTILESNOWPEA;
 		break;
+	case ProjectileType::PROJECTILE_CARAMEL:
+		aImage = IMAGE_PROJECTILEPEA;
+		break;
 	case ProjectileType::PROJECTILE_FIREBALL:
 		aImage = nullptr;
 		break;
@@ -1049,6 +1055,11 @@ void Projectile::Draw(Graphics* g)
 		int aCelWidth = aImage->GetCelWidth();
 		int aCelHeight = aImage->GetCelHeight();
 		Rect aSrcRect(aCelWidth * mFrame, aCelHeight * aProjectileDef.mImageRow, aCelWidth, aCelHeight);
+		if (mProjectileType == ProjectileType::PROJECTILE_CARAMEL)
+		{
+			g->SetColorizeImages(true);
+			g->SetColor(Color(235, 140, 40));
+		}
 		if (FloatApproxEqual(mRotation, 0.0f) && FloatApproxEqual(aScale, 1.0f))
 		{
 			Rect aDestRect(0, 0, aCelWidth, aCelHeight);
@@ -1062,6 +1073,7 @@ void Projectile::Draw(Graphics* g)
 			PvzpScaleRotateTransformMatrix(aTransform, aOffsetX + mBoard->mX, aOffsetY + mBoard->mY, mRotation, aScale, aScale);
 			PvzpBltMatrix(g, aImage, aTransform, g->mClipRect, Color::White, g->mDrawMode, aSrcRect, g->mFilter);
 		}
+		g->SetColorizeImages(false);
 	}
 
 	if (mAttachmentID != AttachmentID::ATTACHMENTID_NULL)

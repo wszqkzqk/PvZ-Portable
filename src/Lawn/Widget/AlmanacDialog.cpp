@@ -96,6 +96,12 @@ AlmanacDialog::AlmanacDialog(LawnApp* theApp) : LawnDialog(theApp, DIALOG_ALMANA
 	mZombieButton->mDrawStoneButton = true;
 	mZombieButton->mParentWidget = this;
 
+	mPageButton = std::make_unique<GameButton>(AlmanacDialog::ALMANAC_BUTTON_PLANT);
+	mPageButton->SetLabel(">>");
+	mPageButton->mDrawStoneButton = true;
+	mPageButton->Resize(230, 556, 76, 40);
+	mPageButton->mParentWidget = this;
+
 	SetPage(ALMANAC_PAGE_INDEX);
 	if (!mApp->mBoard || !mApp->mBoard->mPaused)
 		mApp->mMusic->MakeSureMusicIsPlaying(MUSIC_TUNE_CHOOSE_YOUR_SEEDS);
@@ -206,6 +212,8 @@ void AlmanacDialog::SetPage(AlmanacPage thePage)
 void AlmanacDialog::ShowPlant(SeedType theSeedType)
 {
 	mSelectedSeed = theSeedType;
+	mPlantPage = theSeedType == SEED_CARAMELPEASHOOTER ? 1 : 0;
+	mPageButton->SetLabel(mPlantPage == 0 ? ">>" : "<<");
 	SetPage(ALMANAC_PAGE_PLANTS);
 }
 
@@ -221,6 +229,7 @@ void AlmanacDialog::Update()
 	mIndexButton->Update();
 	mPlantButton->Update();
 	mZombieButton->Update();
+	mPageButton->Update();
 	if (mPlant) mPlant->Update();
 	if (mZombie) mZombie->Update();
 	for (const std::unique_ptr<Zombie>& aZombie : mZombiePerfTest)
@@ -234,7 +243,8 @@ void AlmanacDialog::Update()
 	int aMouseX = mApp->mWidgetManager->mLastMouseX;
 	int aMouseY = mApp->mWidgetManager->mLastMouseY;
 	if (SeedHitTest(aMouseX, aMouseY) != SeedType::SEED_NONE || ZombieHitTest(aMouseX, aMouseY) != ZombieType::ZOMBIE_INVALID ||
-		mCloseButton->IsMouseOver() || mIndexButton->IsMouseOver() || mPlantButton->IsMouseOver() || mZombieButton->IsMouseOver())
+		mCloseButton->IsMouseOver() || mIndexButton->IsMouseOver() || mPlantButton->IsMouseOver() || mZombieButton->IsMouseOver() ||
+		(mOpenPage == ALMANAC_PAGE_PLANTS && mPageButton->IsMouseOver()))
 	{
 		mApp->SetCursor(CURSOR_HAND);
 	}
@@ -277,8 +287,10 @@ void AlmanacDialog::DrawPlants(Graphics* g)
 	PvzpDrawString(g, "[SUBURBAN_ALMANAC_PLANTS]", BOARD_WIDTH / 2, 48, Sexy::FONT_HOUSEOFTERROR20, Color(213, 159, 43), DrawStringJustification::DS_ALIGN_CENTER);
 
 	SeedType aSeedMouseOn = SeedHitTest(mApp->mWidgetManager->mLastMouseX, mApp->mWidgetManager->mLastMouseY);
-	for (SeedType aSeedType = SeedType::SEED_PEASHOOTER; aSeedType < NUM_ALMANAC_SEEDS; aSeedType = (SeedType)(aSeedType + 1))
+	for (SeedType aSeedType = SeedType::SEED_PEASHOOTER; aSeedType < NUM_SEED_TYPES; aSeedType = (SeedType)(aSeedType + 1))
 	{
+		if (!IsOnPage(aSeedType))
+			continue;
 		int aPosX, aPosY;
 		GetSeedPosition(aSeedType, aPosX, aPosY);
 		if (mApp->HasSeedType(aSeedType))
@@ -515,6 +527,8 @@ void AlmanacDialog::Draw(Graphics* g)
 	mIndexButton->Draw(g);
 	mPlantButton->Draw(g);
 	mZombieButton->Draw(g);
+	if (mOpenPage == ALMANAC_PAGE_PLANTS)
+		mPageButton->Draw(g);
 }
 
 void AlmanacDialog::GetSeedPosition(SeedType theSeedType, int& x, int& y)
@@ -523,6 +537,8 @@ void AlmanacDialog::GetSeedPosition(SeedType theSeedType, int& x, int& y)
 		x = 20, y = 23;
 	else
 	{
+		if (theSeedType == SeedType::SEED_CARAMELPEASHOOTER)
+			theSeedType = SeedType::SEED_PEASHOOTER; // first slot of the mod page
 		x = theSeedType % 8 * 52 + 26;
 		y = theSeedType / 8 * 78 + 92;
 	}
@@ -532,9 +548,9 @@ SeedType AlmanacDialog::SeedHitTest(int x, int y)
 {
 	if (mMouseVisible && mOpenPage == AlmanacPage::ALMANAC_PAGE_PLANTS)
 	{
-		for (SeedType aSeedType = SeedType::SEED_PEASHOOTER; aSeedType < NUM_ALMANAC_SEEDS; aSeedType = (SeedType)(aSeedType + 1))
+		for (SeedType aSeedType = SeedType::SEED_PEASHOOTER; aSeedType < NUM_SEED_TYPES; aSeedType = (SeedType)(aSeedType + 1))
 		{
-			if (mApp->HasSeedType(aSeedType))
+			if (IsOnPage(aSeedType) && mApp->HasSeedType(aSeedType))
 			{
 				int aSeedX, aSeedY;
 				GetSeedPosition(aSeedType, aSeedX, aSeedY);
@@ -640,6 +656,7 @@ void AlmanacDialog::MouseUp([[maybe_unused]] int x, [[maybe_unused]] int y, [[ma
 	else if (mZombieButton->IsMouseOver())	SetPage(ALMANAC_PAGE_ZOMBIES);
 	else if (mCloseButton->IsMouseOver())	mApp->KillAlmanacDialog();
 	else if (mIndexButton->IsMouseOver())	SetPage(ALMANAC_PAGE_INDEX);
+	else if (mOpenPage == ALMANAC_PAGE_PLANTS && mPageButton->IsMouseOver())	TogglePage();
 }
 
 void AlmanacDialog::MouseDown(int x, int y, [[maybe_unused]] int theClickCount)
@@ -663,6 +680,19 @@ void AlmanacDialog::MouseDown(int x, int y, [[maybe_unused]] int theClickCount)
 		SetupZombie();
 		mApp->PlaySample(Sexy::SOUND_TAP);
 	}
+}
+
+void AlmanacDialog::TogglePage()
+{
+	mPlantPage = 1 - mPlantPage;
+	mPageButton->SetLabel(mPlantPage == 0 ? ">>" : "<<");
+	mApp->PlaySample(Sexy::SOUND_TAP);
+}
+
+void AlmanacDialog::MouseWheel(int theDelta)
+{
+	if (theDelta != 0 && mOpenPage == ALMANAC_PAGE_PLANTS)
+		TogglePage();
 }
 
 void AlmanacDialog::KeyDown(KeyCode theKey)

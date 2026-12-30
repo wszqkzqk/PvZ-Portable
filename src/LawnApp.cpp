@@ -1651,6 +1651,15 @@ void LawnApp::LoadingThreadProc()
 	LoadProperties("properties/Layout.xml", false, false);
 	LoadProperties("properties/pvz-portable.xml", false, false);
 
+	// Mod strings: the game's LawnStrings.txt does not know about new plants
+	SetString("CARAMEL_PEASHOOTER", "Lanzaguisantes de caramelo");
+	SetString("CARAMEL_PEASHOOTER_TOOLTIP", "Carameliza y frena a los zombis");
+	SetString("CARAMEL_PEASHOOTER_DESCRIPTION",
+		"Dispara caramelo que vuelve marrones y lentos a los zombis.\n\n"
+		"{KEYWORD}Daño: {STAT}normal\n"
+		"{KEYWORD}Especial: {STAT}el caramelo se contagia entre zombis que se tocan\n\n"
+		"{FLAVOR}Dicen que es muy dulce. Los zombis no opinan lo mismo: después de probarlo, nadie quiere soltar al de al lado.");
+
 	if (mTitleScreen)
 	{
 		mTitleScreen->mLoaderScreenIsLoaded = true;
@@ -2283,6 +2292,8 @@ bool LawnApp::HasSeedType(SeedType theSeedType)
 
 	switch (theSeedType)
 	{
+	case SeedType::SEED_CARAMELPEASHOOTER: // mod: always unlocked
+		return true;
 	case SeedType::SEED_GATLINGPEA:
 		return mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_PLANT_GATLINGPEA] > 0;
 	case SeedType::SEED_TWINSUNFLOWER:

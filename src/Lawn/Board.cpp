@@ -2106,7 +2106,7 @@ Plant* Board::AddPlant(int theGridX, int theGridY, SeedType theSeedType, SeedTyp
 		mMaxSunPlants = aSunPlantsCount;  //mMaxSunPlants = max(aSunPlantsCount, mMaxSunPlants);
 	}
 
-	if (theSeedType == SeedType::SEED_PEASHOOTER ||
+	if (theSeedType == SeedType::SEED_PEASHOOTER || theSeedType == SeedType::SEED_CARAMELPEASHOOTER ||
 		theSeedType == SeedType::SEED_SNOWPEA ||
 		theSeedType == SeedType::SEED_REPEATER ||
 		theSeedType == SeedType::SEED_THREEPEATER ||

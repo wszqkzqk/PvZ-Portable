@@ -120,6 +120,7 @@ public:
 	Rect                            mZombieRect;
 	Rect                            mZombieAttackRect;
 	int32_t                         mChilledCounter;
+	int32_t                         mCaramelCounter;          // mod: ticks left caramelized
 	int32_t                         mButteredCounter;
 	int32_t                         mIceTrapCounter;
 	bool                            mMindControlled;
@@ -188,6 +189,9 @@ public:
 	void                 SetRow(int theRow);
 	float                           GetPosYBasedOnRow(int theRow);
 	void                            ApplyChill(bool theIsIceTrap);
+	void                            ApplyCaramel(int theDuration = 1000);
+	void                            SpreadCaramel();
+	bool                            IsSlowed() const { return mChilledCounter > 0 || mCaramelCounter > 0; }
 	void                            UpdateZombieBungee();
 	void                            BungeeLanding();
 	bool                            EffectedByDamage(unsigned int theDamageRangeFlags);
