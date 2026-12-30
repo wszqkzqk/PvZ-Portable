@@ -59,7 +59,6 @@ SexyApp::SexyApp()
 
 	mDemoPrefix = "pvzp";
 	mDemoFileName = mDemoPrefix + ".dmo";
-	mCompanyName = "Community";
 
 	mBuildNum = 0;
 }
@@ -113,7 +112,6 @@ void SexyApp::InitPropertiesHook()
 	bool checkSig = !IsScreenSaver();
 	LoadProperties("properties/partner.xml", false, checkSig);
 
-	mProdName = GetString("ProdName", mProdName);
 #if !defined(SDL_PLATFORM_IOS) && (!defined(__ANDROID__) || defined(__TERMUX__)) && !defined(__SWITCH__) && !defined(__EMSCRIPTEN__)
 	mIsWindowed = GetBoolean("DefaultWindowed", mIsWindowed);
 #endif

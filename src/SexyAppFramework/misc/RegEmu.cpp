@@ -166,9 +166,16 @@ bool regemu::RegistryRead(const std::string& keyName, const std::string& valueNa
 		return false;
 	}
 
-	*type = registry[keyName][valueName].mType;
-	*length = registry[keyName][valueName].mLength;
-	memcpy(value, registry[keyName][valueName].mValue.data(), registry[keyName][valueName].mLength);
+	const RegValue& aValue = registry[keyName][valueName];
+	*type = aValue.mType;
+	if (*length < aValue.mLength || (value == nullptr && aValue.mLength > 0))
+	{
+		*length = aValue.mLength;
+		return false;
+	}
+	if (aValue.mLength > 0)
+		memcpy(value, aValue.mValue.data(), aValue.mLength);
+	*length = aValue.mLength;
 	return true;
 }
 
