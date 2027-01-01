@@ -96,6 +96,8 @@ public:
 	std::mutex				mCritSect;
 	int						mWidth;
 	int						mHeight;
+	int						mFixedWidth;
+	int						mFixedHeight;
 	int						mDisplayWidth;
 	int						mDisplayHeight;
 
@@ -104,6 +106,7 @@ public:
 	int						mLastPixelHeight = 0;
 	int						mLastWindowWidth = 0;
 	int						mLastWindowHeight = 0;
+	bool					mLastAnyAspect = false;
 
 	std::unique_ptr<GLImage>	mScreenImage;
 

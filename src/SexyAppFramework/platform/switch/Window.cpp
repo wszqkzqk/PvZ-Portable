@@ -41,6 +41,10 @@ void SexyAppBase::SetFullscreen([[maybe_unused]] bool theFullscreen)
 {
 }
 
+void SexyAppBase::SetAllowAnyAspect(bool)
+{
+}
+
 void SexyAppBase::MakeWindow()
 {
 	// Connect to the EGL default display

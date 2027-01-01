@@ -344,14 +344,10 @@ static bool SDLSynthesizeAsciiCharFromKeyDown(const SDL_KeyboardEvent& theEvent,
 	}
 }
 
-static bool IsCursorToggleShortcut([[maybe_unused]] const SDL_KeyboardEvent& theEvent)
+static bool IsCursorToggleShortcut(const SDL_KeyboardEvent& theEvent)
 {
-#if !defined(__ANDROID__) || defined(__TERMUX__)
 	return !theEvent.repeat && theEvent.key == SDLK_C &&
 		(theEvent.mod & SDL_KMOD_ALT) && !(theEvent.mod & SDL_KMOD_CTRL);
-#else
-	return false;
-#endif
 }
 
 static bool IsAltEnterShortcut(SexyAppBase* theApp, const SDL_KeyboardEvent& theEvent)

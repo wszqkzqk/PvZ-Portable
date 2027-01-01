@@ -44,6 +44,26 @@ void SexyAppBase::SetFullscreen(bool theFullscreen)
 		SDL_SetWindowFullscreen(mWindow.get(), theFullscreen);
 }
 
+void SexyAppBase::SetAllowAnyAspect(bool theAllow)
+{
+	mAllowAnyAspect = theAllow;
+#if defined(__ANDROID__) && !defined(__TERMUX__)
+	SDL_SetHint(SDL_HINT_ORIENTATIONS, theAllow ? "LandscapeLeft LandscapeRight Portrait PortraitUpsideDown" : "LandscapeLeft LandscapeRight");
+	// SDL re-evaluates SDL_HINT_ORIENTATIONS when the resizable state changes.
+	if (mWindow)
+	{
+		SDL_SetWindowResizable(mWindow.get(), false);
+		SDL_SetWindowResizable(mWindow.get(), true);
+	}
+#endif
+	if (mGLInterface && mWindow)
+	{
+		mGLInterface->UpdateViewport();
+		mWidgetManager->Resize(mScreenBounds, mGLInterface->mPresentationRect);
+		mWidgetManager->MarkAllDirty();
+	}
+}
+
 void SexyAppBase::MakeWindow()
 {
 	if (mWindow)
