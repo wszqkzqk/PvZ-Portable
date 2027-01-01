@@ -1175,7 +1175,7 @@ void LawnApp::Init()
 
 	Sexy::MkDir(Sexy::GetAppDataPath("userdata"));
 #ifdef PVZP_DEBUG
-	Sexy::RegisterLogFileSink(Sexy::GetAppDataPath("userdata/") + "log.txt");
+	Sexy::RegisterLogFileSink(Sexy::GetAppDataPath("log.txt"));
 	PvzpLogLn("Started {}", static_cast<uint64_t>(std::time(nullptr)));
 #endif
 	PvzpLogLn("session id: {}", static_cast<long long>(mSessionID));
