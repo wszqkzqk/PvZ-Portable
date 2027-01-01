@@ -175,6 +175,9 @@ GameSelector::GameSelector(LawnApp* theApp)
 	).release();
 	mAchievementsButton->Resize(20, mApp->mHeight - Sexy::IMAGE_SELECTORSCREEN_ACHIEVEMENTS_PEDESTAL->mHeight - 35, Sexy::IMAGE_SELECTORSCREEN_ACHIEVEMENTS_PEDESTAL->mWidth, Sexy::IMAGE_SELECTORSCREEN_ACHIEVEMENTS_PEDESTAL->mHeight);
 	mAchievementsButton->mClip = false;
+	mCoopButton = MakeButton(GameSelector::GameSelector_Coop, this, "联机").release();
+	mCoopButton->Resize(0, 0, 113, 46);
+	mCoopButton->mVisible = false;
 	mAchievementsButton->mBtnNoDraw = mHasTrophy;
 	mAchievementsButton->mMouseVisible = false;
 
@@ -349,6 +352,7 @@ GameSelector::GameSelector(LawnApp* theApp)
 
 	// Add as children in z-order (bottom to top).
 	AddWidget(mAchievementsButton);
+	AddWidget(mCoopButton);
 	AddWidget(mZombatarButton);
 	AddWidget(mChangeUserButton);
 	AddWidget(mSurvivalButton);
@@ -831,6 +835,7 @@ void GameSelector::Update()
 			mChangeUserButton->mMouseVisible = true;
 			mZombatarButton->mMouseVisible = true;
 			mAchievementsButton->mMouseVisible = true;
+			mCoopButton->mVisible = true;
 
 			if (mApp->mPlayerInfo == nullptr)
 			{
@@ -928,6 +933,7 @@ void GameSelector::Update()
 	TrackButton(mChangeUserButton, "woodsign2", 24.0f, 10.0f);
 	TrackButton(mZombatarButton, "woodsign3", 0.f, 0.f);
 	TrackButton(mAchievementsButton, "SelectorScreen_BG_Left", 20.f, 480.f);
+	mCoopButton->Resize(290, 534, Sexy::IMAGE_BUTTON_LEFT->mWidth + Sexy::IMAGE_BUTTON_MIDDLE->mWidth + Sexy::IMAGE_BUTTON_RIGHT->mWidth, 46);
 	aSelectorReanim->SetImageOverride("woodsign2", (mChangeUserButton->mIsOver || mChangeUserButton->mIsDown) ? Sexy::IMAGE_REANIM_SELECTORSCREEN_WOODSIGN2_PRESS : nullptr);
 	aSelectorReanim->SetImageOverride("woodsign3", (mZombatarButton->mIsOver || mZombatarButton->mIsDown) ? Sexy::IMAGE_REANIM_SELECTORSCREEN_WOODSIGN3_PRESS : nullptr);
 }
@@ -1157,6 +1163,7 @@ void GameSelector::ClickedAdventure()
 	mZenGardenButton->SetDisabled(true);
 	mZombatarButton->SetDisabled(true);
 	mAchievementsButton->SetDisabled(true);
+	mCoopButton->SetDisabled(true);
 
 	Reanimation* aHandReanim = mApp->AddReanimation(-70.0f, 10.0f, 0, ReanimationType::REANIM_ZOMBIE_HAND);
 	aHandReanim->mLoopType = ReanimLoopType::REANIM_PLAY_ONCE_AND_HOLD;
@@ -1197,6 +1204,9 @@ void GameSelector::ButtonDepress(int theId)
 	{
 	case GameSelector::GameSelector_Adventure:
 		ClickedAdventure();
+		break;
+	case GameSelector::GameSelector_Coop:
+		mApp->DoCoopDialog();
 		break;
 	case GameSelector::GameSelector_Minigame:
 		mApp->KillGameSelector();

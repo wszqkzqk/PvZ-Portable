@@ -114,7 +114,7 @@ public:
 	AttachmentHolder();
 	~AttachmentHolder();
 
-	void                    InitializeHolder();
+	void                    InitializeHolder(unsigned int theCapacity);
 	void                    DisposeHolder();
 	Attachment*             AllocAttachment();
 };

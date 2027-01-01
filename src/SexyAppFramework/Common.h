@@ -66,6 +66,20 @@ int					Rand();
 int					Rand(int range);
 float				Rand(float range);
 void				SRand(uint32_t theSeed);
+
+// Networked co-op runs the simulation on its own random stream, so that sounds, menus and other local effects cannot
+// disturb it. Scopes nest; Rand() uses the innermost one.
+class RandStreamScope
+{
+	bool			mPrevious;
+public:
+	explicit RandStreamScope(bool theSimulation);
+	~RandStreamScope();
+	RandStreamScope(const RandStreamScope&) = delete;
+	RandStreamScope& operator=(const RandStreamScope&) = delete;
+};
+void				SeedSimRand(uint32_t theSeed);
+uint32_t			PeekSimRand();
 std::string			StringToUpper(std::string_view theString);
 std::string			StringToLower(std::string_view theString);
 std::string			Trim(std::string_view theString);

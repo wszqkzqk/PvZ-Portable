@@ -23,6 +23,10 @@
 #define PVZP_LAWN_BOARD_H
 
 #include <cstdint>
+#include <map>
+#include <utility>
+#include <vector>
+#include <cstdint>
 #include <memory>
 
 #include "../ConstEnums.h"
@@ -44,8 +48,8 @@ using namespace Sexy;
 constexpr const int MAX_ZOMBIES_IN_WAVE = 50;
 constexpr const int MAX_ZOMBIE_WAVES = 100;
 constexpr const int MAX_GRAVE_STONES = MAX_GRID_SIZE_X * MAX_GRID_SIZE_Y;
-constexpr const int MAX_POOL_GRID_SIZE = 10;
-constexpr const int MAX_RENDER_ITEMS = 2048;
+constexpr const int MAX_POOL_GRID_SIZE = 20;
+constexpr const int MAX_RENDER_ITEMS = 4096;
 constexpr const int PROGRESS_METER_COUNTER = 150;
 
 class LawnApp;
@@ -141,6 +145,11 @@ public:
 	std::unique_ptr<GameButton>			mMenuButton;
 	std::unique_ptr<GameButton>			mStoreButton;
 	bool							mIgnoreMouseUp;
+	bool							mTouchAiming = false;	// a finger is choosing where the cob cannon shoots; it fires on release
+	bool							mTouchPlanting = false;	// a finger is choosing where the held plant goes; it is planted on release
+	bool							mTouchPickedUp = false;	// the same touch also picked the plant up
+	int								mTouchDownX = 0;
+	int								mTouchDownY = 0;
 	std::unique_ptr<ToolTipWidget>		mToolTip;
 	std::unique_ptr<CutScene>			mCutScene;
 	std::unique_ptr<Challenge>			mChallenge;
@@ -224,6 +233,45 @@ public:
 	bool							mDanceMode;
 	bool							mDaisyMode;
 	bool							mSukhbirMode;
+	struct CoopPlayer
+	{
+		bool									mReady = false;
+		std::vector<std::pair<SeedType, SeedType>>	mSeeds;	// seed, imitated seed
+		struct Card
+		{
+			SeedType							mType;
+			SeedType							mImitaterType;
+			bool								mRefreshing;
+			int									mRefreshCounter;
+			int									mRefreshTime;
+		};
+		std::vector<Card>						mCards;	// the seed bank of this player, followed for display
+	};
+	std::map<int, CoopPlayer>		mCoopPlayers; // same on every client
+	int								mCoopViewedPlayer = -1; // whose seed bank is shown; -1: the own one
+	bool							mCoopPausing = false;
+	int								mCoopFrame = 0;
+	int								mCoopSentX = -1;
+	int								mCoopSentY = -1;
+	int								mCoopSentSeed = -1;
+	struct CoopPendingPlant
+	{
+		int							mGridX;
+		int							mGridY;
+		SeedType					mType;
+		SeedType					mImitaterType;
+		uint64_t					mSentAt;
+	};
+	std::vector<CoopPendingPlant>	mCoopPendingPlants;	// planted here, but not yet confirmed by the relay; only drawn
+	bool							mCoopMutePlanting = false;	// this planting was already heard
+	float							mViewZoom; // co-op: local view only, never part of the simulation or the save
+	bool							mCoopCameraSet = false;
+	float							mViewIntro = 1.0f; // co-op: 1 while the camera of the level intro is used, 0 while playing
+	float							mViewY; // world position of the upper edge of the screen
+	float							mViewPanX = 0.0f; // how far the view is moved sideways from the middle of the lawn
+	bool							mViewDragging = false; // the lawn is being dragged along with the pointer
+	int								mViewDragX = 0;
+	int								mViewDragY = 0;
 	BoardResult						mPrevBoardResult;
 	int32_t							mTriggeredLawnMowers;
 	uint32_t						mPlayTimeActiveLevel;
@@ -273,6 +321,15 @@ public:
 	ZombieType						PickZombieType(int theZombiePoints, int theWaveIndex, ZombiePicker* theZombiePicker);
 	int								PickRowForNewZombie(ZombieType theZombieType);
 	Zombie*				AddZombie(ZombieType theZombieType, int theFromWave);
+	int								CoopSpeed();
+	void							CoopDealCards(CoopPlayer& thePlayer);
+	void							CoopUpdateCards();
+	const CoopPlayer*				CoopViewedPlayer();
+	int								CoopNextViewedPlayer();
+	bool							CoopSeedBankMouseDown(int x, int y);
+	bool							CoopDrawViewedCards(Graphics* g);
+	void							CoopDrawSeedBankButton(Graphics* g);
+	int								CoopZombiePercent();
 	void							SpawnZombieWave();
 	void							RemoveAllZombies();
 	void							RemoveCutsceneZombies();
@@ -308,6 +365,58 @@ public:
 	int								GetNumSeedsInBank();
 	bool					StageIsNight();
 	bool					StageHasPool();
+	// Rows in use on this board: 6 in single-player (5-row lawns keep a dirt row 5), 10 or 12 in co-op
+	int								GridRows() const;
+	int								LastPlayableRow();
+	// World height grows with the row count while the screen stays 600 high, so co-op boards scroll
+	int								WorldHeight();
+	static constexpr int			VIEW_TOP = 78; // screen height kept free for the seed bank
+	static constexpr float			COOP_SEED_BANK_SCALE = 0.8f;
+	static constexpr float			VIEW_MAX_ZOOM = 1.6f; // 1 is the size of a normal game
+	float							ViewFitZoom();
+	float							ViewTopLimit();
+	float							ViewFitScaleX();
+	float							IntroZoom();
+	float							ViewObjectScale();
+	float							ViewScaleX();
+	void							BeginTouchPlanting(int x, int y, bool thePickedUp);
+	void							EndTouchPlanting(int x, int y);
+	void							DrawPlantingGuide(Graphics* g);
+	float							ViewLeft();
+	void							SetView(float theZoom, float theY);
+	void							ZoomView(float theScale, float theFromX, float theFromY, float theToX, float theToY);
+	void							PanView(float theX, float theY);
+	bool							BeginViewDrag(int x, int y, int theClickCount, const HitResult& theHitResult);
+	void							EndTouchAiming(int x, int y);
+	void							SetDrawTransform(Graphics* g, float theScaleX, float theScaleY, float theX, float theY);
+	bool							GetViewAnchor(const RenderItem& theItem, float& theX, float& theY);
+	void							ApplyView(Graphics* g, const RenderItem& theItem, float theShare);
+	float							WorldToScreenY(float theY);
+	float							ScreenToWorldY(float theY);
+	float							WorldToScreenX(float theX);
+	float							ScreenToWorldX(float theX);
+	void							UpdateCamera();
+	void							UpdateSimulation();
+	void							RemovePlantsReplacedBy(int theGridX, int theGridY, SeedType theSeedType, bool& theIsAwake, int& theWakeUpCounter);
+	void							ShovelPlant(Plant* thePlant);
+
+	// Networked co-op, see CoopGame.cpp
+	void							CoopSendPlant(int theGridX, int theGridY);
+	void							CoopDrawPendingPlant(Graphics* g, const CoopPendingPlant& thePlant);
+	int								CoopPendingCost();
+	void							CoopExecute(int thePlayer, const std::vector<uint8_t>& theCommand);
+	void							CoopCheckReady();
+	void							CoopApplySeeds();
+	void							CoopUpdateLocal();
+	void							CoopDrawOverlay(Graphics* g);
+	void							CoopDrawMessage(Graphics* g);
+	uint32_t						CoopHash();
+#ifdef PVZP_DEBUG
+	void							CoopUpdateBot();
+#endif
+	void							DrawCoopBackdrop(Graphics* g, Image* theImage);
+	void							MouseWheel(int theDelta) override;
+	void							Pinch(float theScale, float theFromX, float theFromY, float theToX, float theToY);
 	bool					StageHas6Rows();
 	bool					StageHasFog();
 	bool					StageIsDayWithoutPool();

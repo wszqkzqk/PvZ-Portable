@@ -651,21 +651,17 @@ bool DefinitionReadCompiledFile(const std::string& theCompiledFilePath, const De
 	aTimer.Start();
 
 	std::string aFullCompiledPath = DefinitionGetCompiledCacheFullPath(theCompiledFilePath);
-	std::ifstream aFileStream(Sexy::PathFromU8(aFullCompiledPath), std::ios::binary);
-	if (!aFileStream)
-	{
-		aFileStream.open(Sexy::PathFromU8(theCompiledFilePath), std::ios::binary);
-	}
+	std::unique_ptr<FILE, decltype(&fclose)> aFile(Sexy::OpenDiskFile(Sexy::PathFromU8(aFullCompiledPath), "rb"), &fclose);
+	if (!aFile)
+		aFile.reset(Sexy::OpenResourceFile(theCompiledFilePath, "rb"));	// the working directory is not always the resource folder
+	if (!aFile) return false;
 
-	if (!aFileStream) return false;
-
-	aFileStream.seekg(0, std::ios::end);
-	size_t aCompressedSize = (size_t)aFileStream.tellg();
-	aFileStream.seekg(0, std::ios::beg);
+	fseek(aFile.get(), 0, SEEK_END);
+	const long aFileSize = ftell(aFile.get());
+	fseek(aFile.get(), 0, SEEK_SET);
+	const size_t aCompressedSize = aFileSize > 0 ? static_cast<size_t>(aFileSize) : 0;
 	std::vector<uint8_t> aCompressedBuffer(aCompressedSize);
-	aFileStream.read(reinterpret_cast<char*>(aCompressedBuffer.data()), (std::streamsize)aCompressedSize);
-	bool aReadCompressedFailed = !aFileStream || (size_t)aFileStream.gcount() != aCompressedSize;
-	if (aReadCompressedFailed) {
+	if (aCompressedSize < sizeof(CompressedDefinitionHeader) || fread(aCompressedBuffer.data(), 1, aCompressedSize, aFile.get()) != aCompressedSize) {
 		PvzpLogLn("Failed to read compiled file: {}", theCompiledFilePath);
 		return false;
 	}

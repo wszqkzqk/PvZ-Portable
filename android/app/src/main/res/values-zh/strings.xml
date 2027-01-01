@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">植物大战僵尸联机版</string>
+    <string name="launcher_original">原版</string>
+    <string name="launcher_plus95">95版</string>
+    <string name="launcher_unpacking">首次启动，正在准备游戏文件…</string>
+
+    <string name="status_ready">游戏素材已就绪，可以开始。</string>
+    <string name="status_missing">没有找到游戏素材。\n请导入 main.pak 和 properties 文件夹。</string>
+    <string name="section_import_resources">导入游戏素材</string>
+    <string name="import_help">选择包含 main.pak 和 properties 文件夹的 ZIP 文件或文件夹。</string>
+    <string name="btn_pick_zip">选择 ZIP 文件</string>
+    <string name="btn_pick_dir">选择素材文件夹</string>
+    <string name="section_save_data">导入/导出存档（可选）</string>
+    <string name="btn_export_save">导出存档</string>
+    <string name="btn_import_save_zip">导入存档 ZIP</string>
+    <string name="btn_import_save_dir">导入存档文件夹</string>
+    <string name="btn_launch_game">开始游戏</string>
+    <string name="import_success">导入完成！</string>
+    <string name="import_failed">导入失败：%1$s</string>
+    <string name="export_success">存档已导出！</string>
+    <string name="export_failed">导出失败：%1$s</string>
+    <string name="no_save_data">没有可导出的存档。</string>
+    <string name="shortcut_manage_data">管理数据</string>
+    <string name="shortcut_manage_data_long">管理素材和存档</string>
+</resources>

@@ -35,6 +35,13 @@
 
 bool Sexy::gDebug = false;
 static Sexy::MTRand gMTRand;
+static Sexy::MTRand gSimRand;
+static thread_local bool gUseSimRand = false;
+
+static Sexy::MTRand& ActiveRand()
+{
+	return gUseSimRand ? gSimRand : gMTRand;
+}
 
 static inline bool IsUnicodeSpace(char32_t theChar)
 {
@@ -84,22 +91,43 @@ void Sexy::DispatchLogLn(SexyLogPriority thePriority, std::string_view theText)
 
 int Sexy::Rand()
 {
-	return gMTRand.Next();
+	return ActiveRand().Next();
 }
 
 int Sexy::Rand(int range)
 {
-	return gMTRand.Next(static_cast<uint32_t>(range));
+	return ActiveRand().Next(static_cast<uint32_t>(range));
 }
 
 float Sexy::Rand(float range)
 {
-	return gMTRand.Next(range);
+	return ActiveRand().Next(range);
 }
 
 void Sexy::SRand(uint32_t theSeed)
 {
 	gMTRand.SRand(theSeed);
+}
+
+Sexy::RandStreamScope::RandStreamScope(bool theSimulation) : mPrevious(gUseSimRand)
+{
+	gUseSimRand = theSimulation;
+}
+
+Sexy::RandStreamScope::~RandStreamScope()
+{
+	gUseSimRand = mPrevious;
+}
+
+void Sexy::SeedSimRand(uint32_t theSeed)
+{
+	gSimRand.SRand(theSeed);
+}
+
+uint32_t Sexy::PeekSimRand()
+{
+	MTRand aCopy = gSimRand;
+	return aCopy.NextNoAssert();
 }
 
 std::string Sexy::StringToUpper(std::string_view theString)

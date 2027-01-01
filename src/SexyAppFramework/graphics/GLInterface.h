@@ -128,6 +128,7 @@ public:
 
 	GLImage*				GetScreenImage();
 	void					UpdateViewport();
+	void					SetView(float theScaleX, float theScaleY, float theX, float theY); // scales, then moves everything drawn from now on; (1, 1, 0, 0) is normal
 	bool					Init();
 	bool					Redraw(Rect* theClipRect = nullptr);
 	void					SetVideoOnlyDraw(bool videoOnly);
@@ -137,6 +138,9 @@ public:
 public:
 	bool					PreDraw();
 	void					Flush();
+#ifdef PVZP_DEBUG
+	std::string				mTestShotPath; // when set, the next Flush saves the back buffer here as BMP
+#endif
 
 	bool					CreateImageTexture(MemoryImage* theImage);
 	bool					RecoverBits(MemoryImage* theImage);

@@ -123,6 +123,8 @@ void NewOptionsDialog::AddedToManager(Sexy::WidgetManager* theWidgetManager)
 {
 	Dialog::AddedToManager(theWidgetManager);
 	AddWidget(mAlmanacButton.get());
+	if (mApp->IsNetGame())
+		mRestartButton->SetVisible(false);
 	AddWidget(mRestartButton.get());
 	AddWidget(mBackToMainButton.get());
 	AddWidget(mMusicVolumeSlider.get());

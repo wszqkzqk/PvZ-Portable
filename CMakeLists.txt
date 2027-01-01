@@ -48,6 +48,7 @@ file(GLOB SOURCES CONFIGURE_DEPENDS
 	src/Lawn/*.cpp
 	src/Lawn/Widget/*.cpp
 	src/Lawn/System/*.cpp
+	src/Net/*.cpp
 )
 
 option(LOW_MEMORY "Enable low memory mode" OFF)
@@ -157,6 +158,11 @@ else()
 	add_executable(pvz-portable ${SOURCES})
 endif()
 
+# Networked co-op: all platforms have to compute exactly the same, so no fused operations and one signedness of char
+if(NOT MSVC)
+	target_compile_options(pvz-portable PRIVATE -ffp-contract=off -fsigned-char)
+endif()
+
 target_include_directories(pvz-portable PRIVATE
 	${PLAT_INCLUDES}
 	${OPENMPT_INCLUDE_DIR}
@@ -245,6 +251,17 @@ else()
 		ZLIB::ZLIB
 		Threads::Threads
 	)
+endif()
+
+option(BUILD_RELAY "Build pvz-relay, the standalone co-op relay server" ON)
+if(BUILD_RELAY AND NOT EMSCRIPTEN AND NOT NINTENDO_SWITCH AND NOT ANDROID AND NOT IOS)
+	add_executable(pvz-relay relay/main.cpp src/Net/RelayServer.cpp src/Net/NetSocket.cpp)
+	target_include_directories(pvz-relay PRIVATE ${PROJECT_SOURCE_DIR}/src)
+	target_compile_features(pvz-relay PRIVATE cxx_std_20)
+	target_link_libraries(pvz-relay PRIVATE Threads::Threads $<$<BOOL:${WIN32}>:ws2_32>)
+	if(MINGW)
+		target_link_options(pvz-relay PRIVATE -static)
+	endif()
 endif()
 
 if (WIN32)

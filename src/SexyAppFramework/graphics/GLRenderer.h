@@ -201,6 +201,12 @@ public:
 	std::array<TextureDataPiece*, MAX_TEXTURE_SLOTS> mBoundPieces = {};
 	int mActiveTexUnit = 0;
 
+	// Applied to every emitted vertex: screen = position * scale + offset
+	float mViewScaleX = 1.0f;
+	float mViewScaleY = 1.0f;
+	float mViewX = 0.0f;
+	float mViewY = 0.0f;
+
 	GLRenderer();
 	~GLRenderer() = default;
 
@@ -211,7 +217,9 @@ public:
 
 	void BeginDraw() { mBatchState = {}; }
 	void SetBlendFunc(GLenum src, GLenum dst) { mBatchState.blendSrc = src; mBatchState.blendDst = dst; }
-	void SetLinearFilter(bool linear) { mBatchState.filter = linear ? GL_LINEAR : GL_NEAREST; }
+	void SetLinearFilter(bool linear) { mBatchState.filter = linear || mViewScaleX != 1.0f || mViewScaleY != 1.0f ? GL_LINEAR : GL_NEAREST; }
+	void SetView(float scaleX, float scaleY, float x, float y) { mViewScaleX = scaleX; mViewScaleY = scaleY; mViewX = x; mViewY = y; }
+	void ApplyView(GLVertex& v) const { v.sx = v.sx * mViewScaleX + mViewX; v.sy = v.sy * mViewScaleY + mViewY; }
 	void SetImageFilter(ImageFilter theFilter) { mBatchState.imageFilter = static_cast<uint8_t>(theFilter); }
 	void InvalidateTextures() { mBoundPieces.fill(nullptr); }
 	void Flush() { Submit(); }

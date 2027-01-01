@@ -20,6 +20,7 @@
  */
 
 #include "Coin.h"
+#include "Plus95.h"
 #include "Plant.h"
 #include "Board.h"
 #include "Zombie.h"
@@ -43,7 +44,9 @@
 #include "../PvzpLib/EffectSystem.h"
 #include "../PvzpLib/PvzpStringFile.h"
 #include "Widget/AchievementsScreen.h"
+#include "../PvzpLib/SimMath.h"
 #include <algorithm>
+#include <array>
 #include <format>
 
 constinit const PlantDefinition gPlantDefs[SeedType::NUM_SEED_TYPES] = {
@@ -344,7 +347,7 @@ void Plant::PlantInitialize(int theGridX, int theGridY, SeedType theSeedType, Se
 		if (IsInPlay())
 		{
 			aBodyReanim->AssignRenderGroupToTrack("anim_glow", RENDER_GROUP_HIDDEN);
-			mStateCountdown = 1500;
+			mStateCountdown = gPlus95 ? 1000 : 1500;
 		}
 		else
 		{
@@ -386,7 +389,7 @@ void Plant::PlantInitialize(int theGridX, int theGridY, SeedType theSeedType, Se
 			aBodyReanim->SetFramesForLayer("anim_bigidle");
 
 		mState = PlantState::STATE_SUNSHROOM_SMALL;
-		mStateCountdown = 12000;
+		mStateCountdown = gPlus95 ? 9000 : 12000;
 
 		break;
 	}
@@ -459,7 +462,7 @@ void Plant::PlantInitialize(int theGridX, int theGridY, SeedType theSeedType, Se
 		aBodyReanim->SetTruncateDisappearingFrames();
 		break;
 	case SeedType::SEED_SPIKEROCK:
-		mPlantHealth = 450;
+		mPlantHealth = gPlus95 ? 16200 : 450;
 		PVZP_ASSERT(aBodyReanim);
 		break;
 	case SeedType::SEED_SPROUT:
@@ -648,14 +651,17 @@ void Plant::SpikeRockTakeDamage()
 {
 	Reanimation* aBodyReanim = mApp->ReanimationGet(mBodyReanimID);
 
-	SpikeweedAttack();
+	if (IsSpiky())	// in version 95 the tall-nut takes heavy hits the same way
+	{
+		SpikeweedAttack();
+	}
 
-	mPlantHealth -= 50;
-	if (mPlantHealth <= 300)
+	mPlantHealth -= gPlus95 ? 1800 : 50;
+	if (IsSpiky() && mPlantHealth <= mPlantMaxHealth * 2 / 3)
 	{
 		aBodyReanim->AssignRenderGroupToTrack("bigspike3", RENDER_GROUP_HIDDEN);
 	}
-	if (mPlantHealth <= 150)
+	if (IsSpiky() && mPlantHealth <= mPlantMaxHealth / 3)
 	{
 		aBodyReanim->AssignRenderGroupToTrack("bigspike2", RENDER_GROUP_HIDDEN);
 	}
@@ -892,7 +898,7 @@ bool Plant::FindStarFruitTarget()
 
 				int aCenterZombieX = aZombieHitX + aZombieRect.mWidth / 2;
 				int aCenterZombieY = aZombieRect.mY + aZombieRect.mHeight / 2;
-				float angle = RAD_TO_DEG(atan2(aCenterZombieY - aCenterStarY, aCenterZombieX - aCenterStarX));
+				float angle = RAD_TO_DEG(SimMath::Atan2(aCenterZombieY - aCenterStarY, aCenterZombieX - aCenterStarX));
 				if (abs(aZombie->mRow - mRow) < 2)
 				{
 					if ((angle > 20.0f && angle < 40.0f) || (angle < -25.0f && angle > -45.0f))
@@ -923,8 +929,8 @@ void Plant::StarFruitFire()
 {
 	mApp->PlayFoley(FoleyType::FOLEY_THROW);
 
-	float aShootAngleX = cos(DEG_TO_RAD(30.0f)) * 3.33f;
-	float aShootAngleY = sin(DEG_TO_RAD(30.0f)) * 3.33f;
+	float aShootAngleX = SimMath::Cos(DEG_TO_RAD(30.0f)) * 3.33f;
+	float aShootAngleY = SimMath::Sin(DEG_TO_RAD(30.0f)) * 3.33f;
 	for (int i = 0; i < 5; i++)
 	{
 		Projectile* aProjectile = mBoard->AddProjectile(mX + 25, mY + 25, mRenderOrder - 1, mRow, ProjectileType::PROJECTILE_STAR);
@@ -980,7 +986,7 @@ void Plant::UpdateShooter()
 		}
 	}
 
-	if (mLaunchCounter == 50 && mSeedType == SeedType::SEED_CATTAIL)
+	if (mLaunchCounter == 50 && mSeedType == (gPlus95 ? SeedType::SEED_GATLINGPEA : SeedType::SEED_CATTAIL))
 	{
 		FindTargetAndFire(mRow, PlantWeapon::WEAPON_PRIMARY);
 	}
@@ -1055,6 +1061,10 @@ void Plant::UpdateProductionPlant()
 			mBoard->AddCoin(mX, mY, CoinType::COIN_SUN, CoinMotion::COIN_MOTION_FROM_PLANT);
 			mBoard->AddCoin(mX, mY, CoinType::COIN_SUN, CoinMotion::COIN_MOTION_FROM_PLANT);
 		}
+		else if (mSeedType == SeedType::SEED_MARIGOLD && gPlus95)
+		{
+			mBoard->AddCoin(mX, mY, Sexy::Rand(103) < 50 ? CoinType::COIN_LARGESUN : CoinType::COIN_SUN, CoinMotion::COIN_MOTION_FROM_PLANT);
+		}
 		else if (mSeedType == SeedType::SEED_MARIGOLD)
 		{
 			mBoard->AddCoin(mX, mY, (Sexy::Rand(100) < 10) ? CoinType::COIN_GOLD : CoinType::COIN_SILVER, CoinMotion::COIN_MOTION_COIN);
@@ -1062,7 +1072,7 @@ void Plant::UpdateProductionPlant()
 
 		if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_BIG_TIME)
 		{
-			if (mSeedType == SeedType::SEED_SUNFLOWER)
+			if (mSeedType == SeedType::SEED_SUNFLOWER || (gPlus95 && mSeedType == SeedType::SEED_MARIGOLD))
 			{
 				mBoard->AddCoin(mX, mY, CoinType::COIN_SUN, CoinMotion::COIN_MOTION_FROM_PLANT);
 			}
@@ -1389,7 +1399,14 @@ void Plant::UpdateTorchwood()
 			Rect aProjectileRect = aProjectile->GetProjectileRect();
 			if (GetRectOverlap(aAttackRect, aProjectileRect) >= 10)
 			{
-				if (aProjectile->mProjectileType == ProjectileType::PROJECTILE_PEA)
+				if (gPlus95)
+				{
+					if (aProjectile->mProjectileType == ProjectileType::PROJECTILE_PEA)
+						aProjectile->ConvertToSnowPea(mPlantCol);
+					else
+						aProjectile->ConvertToFireball(mPlantCol);
+				}
+				else if (aProjectile->mProjectileType == ProjectileType::PROJECTILE_PEA)
 				{
 					aProjectile->ConvertToFireball(mPlantCol);
 				}
@@ -1776,6 +1793,10 @@ void Plant::UpdateChomper()
 				{
 					doBite = true;
 				}
+				if (gPlus95 && aZombie->mZombieType == ZombieType::ZOMBIE_FOOTBALL)
+				{
+					doBite = true;
+				}
 			}
 			bool doMiss = false;
 			if (aZombie == nullptr)
@@ -1819,7 +1840,7 @@ void Plant::UpdateChomper()
 			}
 
 			mState = PlantState::STATE_CHOMPER_DIGESTING;
-			mStateCountdown = 4000;
+			mStateCountdown = gPlus95 ? 2500 : 4000;
 		}
 	}
 	else if (mState == PlantState::STATE_CHOMPER_DIGESTING)
@@ -2089,7 +2110,7 @@ void Plant::UpdateMagnetShroom()
 					continue;
 			}
 			else if (!(aZombie->mHelmType == HelmType::HELMTYPE_PAIL ||
-				aZombie->mHelmType == HelmType::HELMTYPE_FOOTBALL ||
+				(aZombie->mHelmType == HelmType::HELMTYPE_FOOTBALL && !gPlus95) ||
 				aZombie->mShieldType == ShieldType::SHIELDTYPE_DOOR ||
 				aZombie->mShieldType == ShieldType::SHIELDTYPE_LADDER ||
 				aZombie->mZombiePhase == ZombiePhase::PHASE_JACK_IN_THE_BOX_RUNNING))
@@ -2259,7 +2280,8 @@ void Plant::UpdateGoldMagnetShroom()
 				}
 
 				int aValue = Coin::GetCoinValue(aCoinType);
-				mApp->mPlayerInfo->AddCoins(aValue);
+				if (!mApp->IsCoopReplay())
+					mApp->mPlayerInfo->AddCoins(aValue);
 				mBoard->mCoinsCollected += aValue;
 				mApp->PlayFoley(FoleyType::FOLEY_COIN);
 
@@ -2332,6 +2354,11 @@ void Plant::Squish()
 			return;
 		}
 		else if (mSeedType == SeedType::SEED_POTATOMINE && mState != PlantState::STATE_NOTREADY)
+		{
+			DoSpecial();
+			return;
+		}
+		else if (gPlus95 && mSeedType == SeedType::SEED_EXPLODE_O_NUT)
 		{
 			DoSpecial();
 			return;
@@ -2431,7 +2458,7 @@ void Plant::UpdateBowling()
 		}
 		else if (aZombie->mShieldType != ShieldType::SHIELDTYPE_NONE)
 		{
-			aZombie->TakeShieldDamage(400, 0U);
+			aZombie->TakeShieldDamage(gPlus95 ? 800 : 400, 0U);
 		}
 		else if (aZombie->mHelmType != HelmType::HELMTYPE_NONE)
 		{
@@ -2636,6 +2663,23 @@ bool Plant::IsUpgradableTo(SeedType theUpgradedType)
 		return aPlant == nullptr || aPlant->mSeedType != SeedType::SEED_CATTAIL;
 	}
 	return false;
+}
+
+// Version 95: a tall-nut that is nearly eaten turns on its attackers
+void Plant::BecomeSquash()
+{
+	RemoveEffects();
+	mSeedType = SeedType::SEED_SQUASH;
+	mState = PlantState::STATE_NOTREADY;
+	mStateCountdown = 0;
+	mRenderOrder = CalcRenderOrder();
+	const float aOffsetY = PlantDrawHeightOffset(mBoard, this, mSeedType, mPlantCol, mRow);
+	Reanimation* aBodyReanim = mApp->AddReanimation(0.0f, aOffsetY, mRenderOrder + 1, ReanimationType::REANIM_SQUASH);
+	aBodyReanim->mLoopType = ReanimLoopType::REANIM_LOOP;
+	aBodyReanim->mAnimRate = RandRangeFloat(10.0f, 15.0f);
+	aBodyReanim->SetFramesForLayer("anim_idle");
+	aBodyReanim->mIsAttachment = true;
+	mBodyReanimID = mApp->ReanimationGetID(aBodyReanim);
 }
 
 void Plant::UpdateReanimColor()
@@ -3633,7 +3677,7 @@ float PlantDrawHeightOffset(Board* theBoard, Plant* thePlant, SeedType theSeedTy
 		int aBottomRow = 4;
 		if (theBoard && theBoard->StageHas6Rows())
 		{
-			aBottomRow = 5;
+			aBottomRow = theBoard->LastPlayableRow();
 		}
 
 		if (theSeedType == SeedType::SEED_SPIKEROCK)
@@ -4234,6 +4278,11 @@ void Plant::BurnRow(int theRow)
 			continue;
 		if ((aZombie->mZombieType == ZombieType::ZOMBIE_BOSS || aZombie->mRow == theRow) && aZombie->EffectedByDamage(aDamageRangeFlags))
 		{
+			if (gPlus95)
+			{
+				aZombie->ApplyIcyBurn();
+				continue;
+			}
 			aZombie->RemoveColdEffects();
 			aZombie->ApplyBurn();
 		}
@@ -4269,11 +4318,15 @@ void Plant::BlowAwayFliers()
 			{
 				aZombie->mBlowingAway = true;
 			}
+			else if (gPlus95)
+			{
+				aZombie->ApplyGust();
+			}
 		}
 	}
 
 	mApp->PlaySample(SOUND_BLOVER);
-	mBoard->mFogBlownCountDown = 4000;
+	mBoard->mFogBlownCountDown = gPlus95 ? 10000 : 4000;
 }
 
 void Plant::KillAllPlantsNearDoom()
@@ -4307,6 +4360,7 @@ void Plant::DoSpecial()
 		break;
 	}
 	case SeedType::SEED_CHERRYBOMB:
+	case SeedType::SEED_EXPLODE_O_NUT:	// only in version 95
 	{
 		mApp->PlayFoley(FoleyType::FOLEY_CHERRYBOMB);
 		mApp->PlayFoley(FoleyType::FOLEY_JUICY);
@@ -4375,7 +4429,7 @@ void Plant::DoSpecial()
 		aPosY = mY + mHeight / 2;
 
 		mApp->PlaySample(SOUND_POTATO_MINE);
-		if (mBoard->KillAllZombiesInRadius(mRow, aPosX, aPosY, 60, 0, false, aDamageRangeFlags) >= 1)
+		if (mBoard->KillAllZombiesInRadius(mRow, aPosX, aPosY, gPlus95 ? 115 : 60, gPlus95 ? 1 : 0, gPlus95, aDamageRangeFlags) >= 1)
 			ReportAchievement::GiveAchievement(mApp, Spudow, true);
 
 		int aRenderPosition = Board::MakeRenderOrder(RenderLayer::RENDER_LAYER_PARTICLE, mRow, 0);
@@ -4962,11 +5016,43 @@ void Plant::Die()
 	}
 }
 
+static std::array<PlantDefinition, SeedType::NUM_SEED_TYPES> MakePlus95PlantDefs()
+{
+	std::array<PlantDefinition, SeedType::NUM_SEED_TYPES> aDefs;
+	std::ranges::copy(gPlantDefs, aDefs.begin());
+	aDefs[SeedType::SEED_SUNFLOWER].mLaunchRate = 3300;
+	aDefs[SeedType::SEED_POTATOMINE].mSeedCost = 50;
+	aDefs[SeedType::SEED_SUNSHROOM].mLaunchRate = 3300;
+	aDefs[SeedType::SEED_GRAVEBUSTER].mSeedCost = 50;
+	aDefs[SeedType::SEED_HYPNOSHROOM].mSeedCost = 100;
+	aDefs[SeedType::SEED_TALLNUT].mSeedCost = 175;
+	aDefs[SeedType::SEED_TALLNUT].mRefreshTime = 2000;
+	aDefs[SeedType::SEED_SEASHROOM].mRefreshTime = 1500;
+	aDefs[SeedType::SEED_CACTUS].mSeedCost = 200;
+	aDefs[SeedType::SEED_BLOVER].mSeedCost = 200;
+	aDefs[SeedType::SEED_BLOVER].mRefreshTime = 2000;
+	aDefs[SeedType::SEED_STARFRUIT].mSeedCost = 250;
+	aDefs[SeedType::SEED_STARFRUIT].mLaunchRate = 200;
+	aDefs[SeedType::SEED_MARIGOLD].mSeedCost = 75;
+	aDefs[SeedType::SEED_MARIGOLD].mRefreshTime = 1500;
+	aDefs[SeedType::SEED_MARIGOLD].mLaunchRate = 3300;
+	aDefs[SeedType::SEED_GATLINGPEA].mSeedCost = 450;
+	aDefs[SeedType::SEED_CATTAIL].mSeedCost = 275;
+	aDefs[SeedType::SEED_CATTAIL].mLaunchRate = 75;
+	aDefs[SeedType::SEED_EXPLODE_O_NUT].mSeedCost = 150;
+	return aDefs;
+}
+
 const PlantDefinition& GetPlantDefinition(SeedType theSeedType)
 {
 	PVZP_ASSERT(theSeedType >= 0 && theSeedType < static_cast<int>(SeedType::NUM_SEED_TYPES));
 	PVZP_ASSERT(gPlantDefs[theSeedType].mSeedType == theSeedType);
 
+	if (gPlus95)
+	{
+		static const auto aPlus95Defs = MakePlus95PlantDefs();
+		return aPlus95Defs[theSeedType];
+	}
 	return gPlantDefs[theSeedType];
 }
 
@@ -5166,6 +5252,18 @@ Rect Plant::GetPlantAttackRect(PlantWeapon thePlantWeapon)
 	else if (thePlantWeapon == PlantWeapon::WEAPON_SECONDARY && mSeedType == SeedType::SEED_SPLITPEA)
 	{
 		aRect = Rect(0, mY, mX + 16, mHeight);
+	}
+	else if (gPlus95 && mSeedType == SeedType::SEED_SQUASH)
+	{
+		aRect = Rect(mX - 16, mY, mWidth + 48, mHeight);
+	}
+	else if (gPlus95 && mSeedType == SeedType::SEED_CHOMPER)
+	{
+		aRect = Rect(mX + 80, mY, 150, mHeight);
+	}
+	else if (gPlus95 && mSeedType == SeedType::SEED_FUMESHROOM)
+	{
+		aRect = Rect(mX + 60, mY, BOARD_WIDTH, mHeight);
 	}
 	else switch (mSeedType)
 	{

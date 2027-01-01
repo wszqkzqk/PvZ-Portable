@@ -2,6 +2,11 @@
 <resources>
     <string name="app_name">PvZ Portable</string>
 
+    <!-- LauncherActivity -->
+    <string name="launcher_original">Original</string>
+    <string name="launcher_plus95">95 Edition</string>
+    <string name="launcher_unpacking">First start, preparing the game files…</string>
+
     <!-- ResourceImportActivity -->
     <string name="status_ready">Game resources found. Ready to play!</string>
     <string name="status_missing">Game resources not found.\nPlease import main.pak + properties/ to continue.</string>

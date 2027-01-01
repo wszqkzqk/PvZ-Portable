@@ -19,6 +19,7 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <algorithm>
 #include "Board.h"
 #include "Challenge.h"
 #include "../LawnApp.h"
@@ -491,6 +492,15 @@ void MessageWidget::Draw(Graphics* g)
 			if (aOutlineFont)
 			{
 				PvzpDrawStringWrapped(g, mLabel, aRect, aOutlineFont, aOutlineColor, DrawStringJustification::DS_ALIGN_CENTER);
+			}
+			else if (const std::string_view aLabel = mLabel; std::any_of(aLabel.begin(), aLabel.end(), [](char theChar) { return static_cast<unsigned char>(theChar) >= 0x80; }))
+			{
+				// only the latin letters of this font have an outline
+				constexpr int OUTLINE = 2;
+				for (int y = -OUTLINE; y <= OUTLINE; y++)
+					for (int x = -OUTLINE; x <= OUTLINE; x++)
+						if (x != 0 || y != 0)
+							PvzpDrawStringWrapped(g, mLabel, Rect(aRect.mX + x, aRect.mY + y, aRect.mWidth, aRect.mHeight), aFont, aOutlineColor, DrawStringJustification::DS_ALIGN_CENTER);
 			}
 			PvzpDrawStringWrapped(g, mLabel, aRect, aFont, aColor, DrawStringJustification::DS_ALIGN_CENTER);
 		}

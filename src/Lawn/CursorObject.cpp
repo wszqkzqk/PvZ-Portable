@@ -249,7 +249,7 @@ void CursorPreview::Update()
 	int aMouseY = mApp->mWidgetManager->mLastMouseY;
 	mGridX = mBoard->PlantingPixelToGridX(aMouseX, aMouseY, aSeedType);
 	mGridY = mBoard->PlantingPixelToGridY(aMouseX, aMouseY, aSeedType);
-	if (mGridX >= 0 && mGridX < MAX_GRID_SIZE_X && mGridY >= 0 && mGridY <= MAX_GRID_SIZE_Y)
+	if (mGridX >= 0 && mGridX < MAX_GRID_SIZE_X && mGridY >= 0 && mGridY <= mBoard->GridRows())
 	{
 		bool aShow = false;
 		if (mBoard->IsPlantInCursor() && mBoard->CanPlantAt(mGridX, mGridY, aSeedType) == PlantingReason::PLANTING_OK)
@@ -329,7 +329,7 @@ void CursorPreview::Draw(Graphics* g)
 
 	if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_COLUMN)
 	{
-		for (int y = 0; y < MAX_GRID_SIZE_Y; y++)
+		for (int y = 0; y < mBoard->GridRows(); y++)
 		{
 			if (y != mGridY && mBoard->CanPlantAt(mGridX, y, aSeedType) == PlantingReason::PLANTING_OK)
 			{

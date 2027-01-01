@@ -39,6 +39,7 @@
 #include "graphics/MemoryImage.h"
 #include "misc/PerfTimer.h"
 #include "misc/SexyMatrix.h"
+#include "SimMath.h"
 
 void Pvzp_SWTri_AddAllDrawTriFuncs()
 {
@@ -617,11 +618,11 @@ void PvzpScaleTransformMatrix(SexyMatrix3& m, float x, float y, float theScaleX,
 
 void PvzpScaleRotateTransformMatrix(SexyMatrix3& m, float x, float y, float rad, float theScaleX, float theScaleY)
 {
-	m.m00 = cos(rad) * theScaleX;
-	m.m10 = -sin(rad) * theScaleX;
+	m.m00 = SimMath::Cos(rad) * theScaleX;
+	m.m10 = -SimMath::Sin(rad) * theScaleX;
 	m.m20 = 0.0f;
-	m.m01 = sin(rad) * theScaleY;
-	m.m11 = cos(rad) * theScaleY;
+	m.m01 = SimMath::Sin(rad) * theScaleY;
+	m.m11 = SimMath::Cos(rad) * theScaleY;
 	m.m21 = 0.0f;
 	m.m02 = x;
 	m.m12 = y;
@@ -630,24 +631,24 @@ void PvzpScaleRotateTransformMatrix(SexyMatrix3& m, float x, float y, float rad,
 
 void SexyMatrix3ExtractScale(const SexyMatrix3& m, float& theScaleX, float& theScaleY)
 {
-	float kx = atan2(m.m00, m.m10);
+	float kx = SimMath::Atan2(m.m00, m.m10);
 	if (abs(kx) < PI / 4 || abs(kx) > 4 * PI / 3)
 	{
-		theScaleX = m.m10 / cos(kx);
+		theScaleX = m.m10 / SimMath::Cos(kx);
 	}
 	else
 	{
-		theScaleX = m.m00 / sin(kx);
+		theScaleX = m.m00 / SimMath::Sin(kx);
 	}
 
-	float ky = atan2(m.m11, m.m01);
+	float ky = SimMath::Atan2(m.m11, m.m01);
 	if (abs(ky) < PI / 4 || abs(ky) > 4 * PI / 3)
 	{
-		theScaleY = m.m01 / cos(ky);
+		theScaleY = m.m01 / SimMath::Cos(ky);
 	}
 	else
 	{
-		theScaleY = m.m11 / sin(ky);
+		theScaleY = m.m11 / SimMath::Sin(ky);
 	}
 }
 

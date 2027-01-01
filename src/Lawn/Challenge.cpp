@@ -20,6 +20,7 @@
  */
 
 #include "Coin.h"
+#include "Plus95.h"
 #include "Board.h"
 #include "LawnCommon.h"
 #include "Plant.h"
@@ -106,7 +107,7 @@ Challenge::Challenge()
 void Challenge::LoadBeghouledBoardState(BeghouledBoardState* theBoardState)
 {
 	for (int i = 0; i < MAX_GRID_SIZE_X; i++)
-		for (int j = 0; j < MAX_GRID_SIZE_Y; j++)
+		for (int j = 0; j < CLASSIC_GRID_SIZE_Y; j++)
 			theBoardState->mSeedType[i][j] = SEED_NONE;
 
 	for (Plant* aPlant : mBoard->mPlants)
@@ -205,7 +206,7 @@ void Challenge::StartLevel()
 	GameMode aGameMode = mApp->mGameMode;
 	if (aGameMode == GAMEMODE_CHALLENGE_BOBSLED_BONANZA)
 	{
-		for (int i = 0; i < MAX_GRID_SIZE_Y; i++)
+		for (int i = 0; i < CLASSIC_GRID_SIZE_Y; i++)
 		{
 			if (mBoard->mPlantRow[i] != PLANTROW_POOL)
 			{
@@ -2041,7 +2042,7 @@ void Challenge::CheckForCompleteArtChallenge(int theGridX, int theGridY)
 	if (mBoard->HasLevelAwardDropped())
 		return;
 
-	for (int aGridY = 0; aGridY < MAX_GRID_SIZE_Y; aGridY++)
+	for (int aGridY = 0; aGridY < CLASSIC_GRID_SIZE_Y; aGridY++)
 	{
 		for (int aGridX = 0; aGridX < MAX_GRID_SIZE_X; aGridX++)
 		{
@@ -2064,7 +2065,7 @@ void Challenge::DrawArtChallenge(Graphics* g)
 	g->SetColorizeImages(true);
 	g->SetColor(Color(255, 255, 255, 100));
 
-	for (int aRow = 0; aRow < MAX_GRID_SIZE_Y; aRow++)
+	for (int aRow = 0; aRow < CLASSIC_GRID_SIZE_Y; aRow++)
 	{
 		for (int aCol = 0; aCol < MAX_GRID_SIZE_X; aCol++)
 		{
@@ -2086,7 +2087,7 @@ void Challenge::DrawArtChallenge(Graphics* g)
 
 void Challenge::DrawBeghouled(Graphics* g)
 {
-	for (int aGridY = 0; aGridY < MAX_GRID_SIZE_Y; aGridY++)
+	for (int aGridY = 0; aGridY < CLASSIC_GRID_SIZE_Y; aGridY++)
 	{
 		for (int aGridX = 0; aGridX < MAX_GRID_SIZE_X; aGridX++)
 		{
@@ -2486,6 +2487,55 @@ void Challenge::InitZombieWaves()
 		aList[ZOMBIE_PAIL] = true;
 	}
 
+	if (gPlus95)
+	{
+		auto aSet = [aList](std::initializer_list<ZombieType> theAdded, std::initializer_list<ZombieType> theRemoved)
+		{
+			for (ZombieType aType : theAdded)
+				aList[aType] = true;
+			for (ZombieType aType : theRemoved)
+				aList[aType] = false;
+		};
+		switch (aGameMode)
+		{
+		case GAMEMODE_CHALLENGE_WAR_AND_PEAS:
+			aSet({ ZOMBIE_POLEVAULTER, ZOMBIE_NEWSPAPER, ZOMBIE_JACK_IN_THE_BOX, ZOMBIE_BALLOON, ZOMBIE_POGO, ZOMBIE_GARGANTUAR }, { ZOMBIE_PEA_HEAD, ZOMBIE_WALLNUT_HEAD });
+			break;
+		case GAMEMODE_CHALLENGE_WALLNUT_BOWLING:
+			aSet({ ZOMBIE_LADDER }, {});
+			break;
+		case GAMEMODE_CHALLENGE_RAINING_SEEDS:
+			aSet({ ZOMBIE_POLEVAULTER }, { ZOMBIE_NEWSPAPER, ZOMBIE_FOOTBALL });
+			break;
+		case GAMEMODE_CHALLENGE_INVISIGHOUL:
+			aSet({ ZOMBIE_SNORKEL, ZOMBIE_BUNGEE }, { ZOMBIE_ZAMBONI, ZOMBIE_DOLPHIN_RIDER });
+			break;
+		case GAMEMODE_CHALLENGE_LITTLE_TROUBLE:
+			aSet({ ZOMBIE_DOOR, ZOMBIE_LADDER }, {});
+			break;
+		case GAMEMODE_CHALLENGE_PORTAL_COMBAT:
+			aSet({ ZOMBIE_NEWSPAPER }, { ZOMBIE_FOOTBALL });
+			break;
+		case GAMEMODE_CHALLENGE_COLUMN:
+			aSet({ ZOMBIE_POLEVAULTER }, { ZOMBIE_FOOTBALL });
+			break;
+		case GAMEMODE_CHALLENGE_SPEED:
+			aSet({ ZOMBIE_FOOTBALL, ZOMBIE_JACK_IN_THE_BOX, ZOMBIE_LADDER }, {});
+			break;
+		case GAMEMODE_CHALLENGE_POGO_PARTY:
+			aSet({ ZOMBIE_NORMAL, ZOMBIE_TRAFFIC_CONE, ZOMBIE_PAIL, ZOMBIE_NEWSPAPER, ZOMBIE_DOOR, ZOMBIE_FOOTBALL, ZOMBIE_ZAMBONI, ZOMBIE_GARGANTUAR }, { ZOMBIE_POGO });
+			break;
+		case GAMEMODE_CHALLENGE_BIG_TIME:
+			aSet({ ZOMBIE_POGO }, { ZOMBIE_FOOTBALL });
+			break;
+		case GAMEMODE_CHALLENGE_AIR_RAID:
+			aSet({ ZOMBIE_TRAFFIC_CONE, ZOMBIE_POLEVAULTER, ZOMBIE_PAIL, ZOMBIE_JACK_IN_THE_BOX }, {});
+			break;
+		default:
+			break;
+		}
+	}
+
 	if (mApp->CanSpawnYetis() && !mApp->IsWhackAZombieLevel() && !mApp->IsLittleTroubleLevel())
 		aList[ZOMBIE_YETI] = true;
 }
@@ -2497,7 +2547,7 @@ void Challenge::WhackAZombiePlaceGraves(int theGraveCount)
 
 	for (int aCol = 3; aCol < MAX_GRID_SIZE_X; aCol++)
 	{
-		for (int aRow = 0; aRow < MAX_GRID_SIZE_Y; aRow++)
+		for (int aRow = 0; aRow < CLASSIC_GRID_SIZE_Y; aRow++)
 		{
 			if (!mBoard->CanAddGraveStoneAt(aCol, aRow))
 				continue;
@@ -2568,7 +2618,7 @@ void Challenge::WhackAZombieSpawning()
 		const int aTripleChance[6] = { 0, 0, 0, 0, 10, 13 };
 		const int aPailChance[6] = { 0, 0, 0, 10, 15, 15 };
 		const int aConeChance[6] = { 0, 0, 30, 30, 30, 30 };
-		int aZombieCount = 1;
+		int aZombieCount = gPlus95 ? 2 : 1;
 		ZombieType aZombieType = ZOMBIE_NORMAL;
 		int aNumHit = Rand(100);
 		int aTypeHit = Rand(100);
@@ -2614,7 +2664,7 @@ void Challenge::WhackAZombieSpawning()
 				}
 			}
 		}
-		float aMaxSpeed = PvzpAnimateCurve(1, 12, mBoard->mCurrentWave, 1, 3, CURVE_EASE_IN);
+		float aMaxSpeed = gPlus95 ? 3 : PvzpAnimateCurve(1, 12, mBoard->mCurrentWave, 1, 3, CURVE_EASE_IN);
 		aZombieCount = std::min(aZombieCount, aGridPicksCount);
 
 		for (int i = 0; i < aZombieCount; i++)
@@ -2693,11 +2743,11 @@ void Challenge::GraveDangerSpawnGraveAt(int theGridX, int theGridY)
 void Challenge::GraveDangerSpawnRandomGrave()
 {
 	int aPickCount = 0;
-	PvzpWeightedGridArray aPicks[30];
+	PvzpWeightedGridArray aPicks[5 * MAX_GRID_SIZE_Y];
 
 	for (int aCol = 4; aCol < MAX_GRID_SIZE_X; aCol++)
 	{
-		for (int aRow = 0; aRow < MAX_GRID_SIZE_Y; aRow++)
+		for (int aRow = 0; aRow < mBoard->GridRows(); aRow++)
 		{
 			if (mBoard->CanAddGraveStoneAt(aCol, aRow))
 			{
@@ -2737,13 +2787,13 @@ void Challenge::SpawnZombieWave()
 	}
 
 	int aIsFlagWave = mBoard->IsFlagWave(mBoard->mCurrentWave);
-	if (mApp->mGameMode == GAMEMODE_CHALLENGE_GRAVE_DANGER && mBoard->mCurrentWave != mBoard->mNumWaves - 1)
+	if ((gPlus95 ? !mBoard->mDaisyMode : mApp->mGameMode == GAMEMODE_CHALLENGE_GRAVE_DANGER) && mBoard->mCurrentWave != mBoard->mNumWaves - 1)
 	{
 		if (aIsFlagWave)
 		{
 			mBoard->SpawnZombiesFromGraves();
 		}
-		else if (mBoard->mCurrentWave > 5)
+		else if (mBoard->mCurrentWave > (gPlus95 ? 9 : 5))
 		{
 			GraveDangerSpawnRandomGrave();
 		}
@@ -3447,7 +3497,7 @@ void Challenge::ShovelAddWallnuts()
 {
 	for (int aCol = 0; aCol < MAX_GRID_SIZE_X; aCol++)
 	{
-		for (int aRow = 0; aRow < MAX_GRID_SIZE_Y - 1; aRow++)
+		for (int aRow = 0; aRow < CLASSIC_GRID_SIZE_Y - 1; aRow++)
 		{
 			mBoard->AddPlant(aCol, aRow, SEED_WALLNUT, SEED_NONE);
 		}
@@ -3469,7 +3519,7 @@ void Challenge::ScaryPotterFillColumnWithPlant(int theCol, SeedType theSeedType,
 {
 	ScaryPotterDontPlaceInCol(theCol, theGridArray, theGridArrayCount);
 
-	for (int i = 0; i < MAX_GRID_SIZE_Y - 1; i++)
+	for (int i = 0; i < CLASSIC_GRID_SIZE_Y - 1; i++)
 	{
 		Plant* aPlant = mBoard->NewPlant(theCol, i, theSeedType, SeedType::SEED_NONE);
 		if (theSeedType == SeedType::SEED_POTATOMINE)
@@ -3538,7 +3588,7 @@ void Challenge::ScaryPotterPopulate()
 	PvzpWeightedGridArray aGridArray[MAX_SCARY_POTS];
 	for (int aGridX = 0; aGridX < MAX_GRID_SIZE_X; aGridX++)
 	{
-		for (int aGridY = 0; aGridY < MAX_GRID_SIZE_Y - 1; aGridY++)
+		for (int aGridY = 0; aGridY < CLASSIC_GRID_SIZE_Y - 1; aGridY++)
 		{
 			aGridArray[aGridArrayCount].mX = aGridX;
 			aGridArray[aGridArrayCount].mY = aGridY;
@@ -4142,7 +4192,7 @@ void Challenge::IZombiePlacePlants(SeedType theSeedType, int theCount, int theGr
 	}
 
 	int aGridArrayCount = 0;
-	PvzpWeightedGridArray aGridArray[MAX_GRID_SIZE_X * MAX_GRID_SIZE_Y];
+	PvzpWeightedGridArray aGridArray[MAX_GRID_SIZE_X * CLASSIC_GRID_SIZE_Y];
 	// Collect candidate squares from rows aMinGridY to aMaxGridY
 	for (int aRow = aMinGridY; aRow <= aMaxGridY; aRow++)
 	{
@@ -4608,7 +4658,7 @@ void Challenge::IZombiePlantDropRemainingSun(Plant* thePlant)
 		int aSunCount = thePlant->mPlantHealth / 40 + 1;
 		for (int i = 0; i < aSunCount; i++)
 		{
-			mBoard->AddCoin(thePlant->mX + 5 * i, thePlant->mY, COIN_SUN, COIN_MOTION_FROM_PLANT);
+			mBoard->AddCoin(thePlant->mX + 5 * i, thePlant->mY, gPlus95 ? COIN_SMALLSUN : COIN_SUN, COIN_MOTION_FROM_PLANT);
 		}
 	}
 }
@@ -4640,11 +4690,11 @@ int Challenge::SquirrelCountUncaught()
 
 void Challenge::SquirrelStart()
 {
-	PvzpWeightedGridArray aPicks[MAX_GRID_SIZE_X * (MAX_GRID_SIZE_Y - 1)];
+	PvzpWeightedGridArray aPicks[MAX_GRID_SIZE_X * (CLASSIC_GRID_SIZE_Y - 1)];
 	int aPicksCount = 0;
 	for (int aCol = 0; aCol < MAX_GRID_SIZE_X; aCol++)
 	{
-		for (int aRow = 0; aRow < MAX_GRID_SIZE_Y - 1; aRow++)
+		for (int aRow = 0; aRow < CLASSIC_GRID_SIZE_Y - 1; aRow++)
 		{
 			aPicks[aPicksCount] = { aCol, aRow, 1 };
 			aPicksCount++;

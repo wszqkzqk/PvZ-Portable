@@ -90,6 +90,7 @@ public:
 	int                     mToolTipSeed;
 	int                     mLastMouseX;
 	int                     mLastMouseY;
+	bool                    mCoopWaiting = false; // own seeds are sent, others are still choosing
 	SeedChooserState        mChooseState;
 	int                     mViewLawnTime;
 
@@ -130,6 +131,7 @@ public:
 	void                    MouseDown(int x, int y, int theClickCount) override;
 	bool         PickedPlantType(SeedType theSeedType);
 	void                    CloseSeedChooser();
+	void                    SendCoopSeeds();
 	void                    KeyDown(KeyCode theKey) override;
 	void                    KeyChar(char theChar) override;
 	void                    UpdateAfterPurchase();

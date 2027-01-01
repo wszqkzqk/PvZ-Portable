@@ -270,9 +270,9 @@ void Trail::Draw(Graphics* g)
 	g->DrawTrianglesTex(mDefinition->mImage, aVertArray, aTriangleCount);
 }
 
-void TrailHolder::InitializeHolder()
+void TrailHolder::InitializeHolder(unsigned int theCapacity)
 {
-	mTrails.DataArrayInitialize(1024U, "trails");
+	mTrails.DataArrayInitialize(theCapacity, "trails");
 }
 
 void TrailHolder::DisposeHolder()

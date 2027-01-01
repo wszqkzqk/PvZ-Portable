@@ -191,6 +191,9 @@ public:
 	bool					mProcessInTimer;
 	uint32_t				mTimeLoaded;
 	bool					mIsScreenSaver;
+	int						mTestWindowX = -1; // automated tests: plain window at this position, never fullscreen
+	bool					mHiddenWindow; // automated tests render off screen
+	bool					mTouchInput = false; // the pointer was last moved by a finger
 	bool					mAllowMonitorPowersave;
 	bool					mFullScreenPageFlip;
 	bool					mTabletPC;
@@ -327,6 +330,9 @@ protected:
 	void					RehupFocus();
 	void					ClearKeysDown();
 	bool					ProcessDeferredMessages();
+	void					DispatchMouse(const union SDL_Event& theEvent);
+	bool					HandleTouch(const union SDL_Event& theEvent);
+	void					FlushHeldTouch();
 	void					UpdateFTimeAcc();
 	virtual bool			Process(bool allowSleep = true);
 	virtual void			UpdateFrames();
@@ -396,6 +402,8 @@ public:
 	// Common overrides:
 	virtual MusicInterface*	CreateMusicInterface();
 	virtual void			InitHook();
+	virtual bool			WantsPinch() { return false; }	// two fingers zoom instead of clicking
+	virtual void			Pinch(float theScale, float theFromX, float theFromY, float theToX, float theToY) {}
 	virtual void			ShutdownHook();
 	virtual void			PreTerminate();
 	virtual void			LoadingThreadProc();

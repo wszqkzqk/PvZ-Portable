@@ -160,6 +160,9 @@ class AttachmentHolder;
 class EffectSystem
 {
 public:
+	static constexpr unsigned int DEFAULT_CAPACITY = 1024U;	// part of the save format
+	static constexpr unsigned int COOP_CAPACITY = 8192U;	// twice the lawn, more plants and zombies
+
 	std::unique_ptr<PvzpParticleHolder>      mParticleHolder;
 	std::unique_ptr<TrailHolder>            mTrailHolder;
 	std::unique_ptr<ReanimationHolder>      mReanimationHolder;
@@ -169,7 +172,8 @@ public:
 	EffectSystem() = default;
 	~EffectSystem();
 
-	void                        EffectSystemInitialize();
+	void                        EffectSystemInitialize(unsigned int theCapacity = DEFAULT_CAPACITY);
+	void                        SetCapacity(unsigned int theCapacity); // drops all effects
 	void                        EffectSystemDispose();
 	void                        EffectSystemFreeAll();
 	void                        ProcessDeleteQueue();

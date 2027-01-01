@@ -20,6 +20,8 @@
  */
 
 #include "Coin.h"
+#include "Plus95.h"
+#include "../Net/NetSession.h"
 #include "Board.h"
 #include <algorithm>
 #include <iterator>
@@ -40,6 +42,7 @@
 #include "Widget/AchievementsScreen.h"
 #include "../PvzpLib/PvzpCommon.h"
 #include "graphics/Graphics.h"
+#include "../PvzpLib/SimMath.h"
 
 Coin::Coin()
 {
@@ -52,6 +55,8 @@ Coin::~Coin()
 
 void Coin::CoinInitialize(int theX, int theY, CoinType theCoinType, CoinMotion theCoinMotion)
 {
+	mCoopFlying = false;
+	mCoopArrived = false;
 	mPosX = theX;
 	mPosY = theY;
 	mType = theCoinType;
@@ -363,14 +368,14 @@ void Coin::CoinInitialize(int theX, int theY, CoinType theCoinType, CoinMotion t
 	case CoinMotion::COIN_MOTION_LAWNMOWER_COIN:
 		mVelY = 0.0f;
 		mVelX = 0.0f;
-		mGroundY = 600;
+		mGroundY = mBoard ? mBoard->WorldHeight() : 600;
 		Collect();
 		break;
 
 	case CoinMotion::COIN_MOTION_FROM_PRESENT:
 		mVelY = 0.0f;
 		mVelX = 0.0f;
-		mGroundY = 600;
+		mGroundY = mBoard ? mBoard->WorldHeight() : 600;
 		mRenderOrder = Board::MakeRenderOrder(RenderLayer::RENDER_LAYER_ABOVE_UI, 0, 1);
 		break;
 
@@ -445,7 +450,8 @@ void Coin::ScoreCoin()
 	else if (IsMoney())
 	{
 		int aCoinValue = Coin::GetCoinValue(mType);
-		mApp->mPlayerInfo->AddCoins(aCoinValue);
+		if (!mApp->IsCoopReplay())
+			mApp->mPlayerInfo->AddCoins(aCoinValue);
 		if (mBoard)
 		{
 			mBoard->mCoinsCollected += aCoinValue;
@@ -603,6 +609,17 @@ void Coin::UpdateFall()
 			mScale = aFinalScale;
 		}
 	}
+}
+
+// Moves like UpdateCollected, once per app frame
+void Coin::CoopUpdateFlight()
+{
+	const float aDestX = IsSun() ? 15.0f : 39.0f;
+	const float aDestY = IsSun() ? 0.0f : 558.0f;
+	mCoopX += (aDestX - mCoopX) / 21.0f;
+	mCoopY += (aDestY - mCoopY) / 21.0f;
+	if (std::hypot(aDestX - mCoopX, aDestY - mCoopY) < 8.0f)
+		mCoopArrived = true;
 }
 
 void Coin::UpdateCollected()
@@ -1016,8 +1033,8 @@ void Coin::FanOutCoins(CoinType theCoinType, int theNumCoins)
 		float aPosX = mPosX + 20.0f;
 		float aPosY = mPosY;
 		Coin* aCoin = mBoard->AddCoin(static_cast<int>(aPosX), static_cast<int>(aPosY), theCoinType, CoinMotion::COIN_MOTION_FROM_PRESENT);
-		aCoin->mVelX = 5.0f * sin(aAngle);
-		aCoin->mVelY = 5.0f * cos(aAngle);
+		aCoin->mVelX = 5.0f * SimMath::Sin(aAngle);
+		aCoin->mVelY = 5.0f * SimMath::Cos(aAngle);
 	}
 }
 
@@ -1299,6 +1316,10 @@ float Coin::GetSunScale()
 
 int Coin::GetSunValue()
 {
+	if (gPlus95)
+	{
+		return mType == CoinType::COIN_SUN ? 50 : mType == CoinType::COIN_SMALLSUN ? 25 : mType == CoinType::COIN_LARGESUN ? 75 : 0;
+	}
 	return mType == CoinType::COIN_SUN ? 25 : mType == CoinType::COIN_SMALLSUN ? 15 : mType == CoinType::COIN_LARGESUN ? 50 : 0;
 }
 
@@ -1392,6 +1413,21 @@ void Coin::MouseDown([[maybe_unused]] int x, [[maybe_unused]] int y, int theClic
 
 	if (theClickCount >= 0 && !mIsBeingCollected)
 	{
+		if (mApp->IsNetGame())
+		{
+			if (mCoopFlying)
+				return;
+			mApp->mNetSession->SendCommand(Net::Writer().U8(static_cast<int>(Net::Command::Collect)).U32(mBoard->mCoins.DataArrayGetID(this)));
+			if (IsSun() || IsMoney())
+			{
+				mCoopFlying = true;
+				mCoopArrived = false;
+				mCoopX = mPosX;
+				mCoopY = mCoopStartY = mPosY;
+				PlayCollectSound();
+			}
+			return;
+		}
 		PlayCollectSound();
 		Collect();
 
@@ -1431,7 +1467,7 @@ bool Coin::MouseHitTest(int theX, int theY, HitResult* theHitResult)
 	}
 
 	bool aCanHitCoin = true;
-	if (mDead || mIsBeingCollected)
+	if (mDead || mIsBeingCollected || mCoopFlying)
 	{
 		aCanHitCoin = false;
 	}

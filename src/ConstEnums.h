@@ -321,6 +321,7 @@ enum Dialogs : int32_t
 	DIALOG_PURCHASE_PACKET_SLOT,                // 50
 	DIALOG_ZOMBATAR_TOS,                        // 51: terms of service
 	DIALOG_ZOMBATAR_DELETE,                     // 52
+	DIALOG_COOP,                                // 53: co-op lobby
 	NUM_DIALOGS
 };
 enum DebugTextMode : int32_t
@@ -1019,7 +1020,9 @@ enum RenderObjectType : int32_t
 	RENDER_ITEM_SCREEN_FADE,
 	RENDER_ITEM_BOSS_PART,
 	RENDER_ITEM_GRID_ITEM,
-	RENDER_ITEM_GRID_ITEM_OVERLAY
+	RENDER_ITEM_GRID_ITEM_OVERLAY,
+	RENDER_ITEM_PLANTING_GUIDE,
+	RENDER_ITEM_COOP_PENDING_PLANT
 };
 enum ScaryPotType : int32_t
 {

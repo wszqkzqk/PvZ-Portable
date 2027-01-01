@@ -97,6 +97,7 @@ public:
 	static bool      Is2x2Zombie(ZombieType theZombieType);
 	void                        PreloadResources();
 	bool             IsBeforePreloading();
+	bool             IsBackOnLawn() const;
 	bool             IsShowingCrazyDave();
 	bool                        IsNonScrollingCutscene();
 	bool                        IsScrolledLeftAtStart();

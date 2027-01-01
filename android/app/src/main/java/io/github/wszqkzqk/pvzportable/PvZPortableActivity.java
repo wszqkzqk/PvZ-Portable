@@ -38,9 +38,12 @@ import android.window.OnBackInvokedDispatcher;
 import org.libsdl.app.SDLActivity;
 
 import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
 
 public class PvZPortableActivity extends SDLActivity {
     private static final String TAG = "PvZPortable";
+    static final String EXTRA_PLUS95 = "plus95";
     private OnBackInvokedCallback mBackCallback;
 
     @Override
@@ -87,6 +90,7 @@ public class PvZPortableActivity extends SDLActivity {
             mBackCallback = null;
         }
         super.onDestroy();
+        if (isFinishing()) android.os.Process.killProcess(android.os.Process.myPid()); // the native globals must not survive
     }
 
     private void dispatchBackToSdl() {
@@ -135,6 +139,18 @@ public class PvZPortableActivity extends SDLActivity {
         } else {
             getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN);
         }
+    }
+
+    @Override
+    protected String[] getArguments() {
+        List<String> args = new ArrayList<>();
+        if (!BuildConfig.COOP_RELAY.isEmpty()) args.add("-relay=" + BuildConfig.COOP_RELAY);
+        File extDir = getExternalFilesDir(null);
+        if (getIntent().getBooleanExtra(EXTRA_PLUS95, false) && extDir != null) {
+            args.add("-savedir=" + new File(extDir, "savedata95").getAbsolutePath()); // games in progress are not interchangeable
+            args.add("-95");
+        }
+        return args.toArray(new String[0]);
     }
 
     @Override

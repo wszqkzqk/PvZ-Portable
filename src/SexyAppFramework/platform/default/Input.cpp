@@ -23,6 +23,8 @@
 
 #include <algorithm>
 #include <cmath>
+#include <iterator>
+#include <map>
 
 #include "SexyAppBase.h"
 #include "graphics/GLInterface.h"
@@ -531,8 +533,206 @@ void SexyAppBase::SetTextInputRect(const Rect& theRect)
 	SDL_SetTextInputArea(mWindow.get(), &aRect, 0);
 }
 
+// Touch screens: SDL turns the first finger into a mouse. Where two fingers zoom, a new touch is held back for a moment,
+// because it would otherwise plant or dig when it is only the first finger of a pinch.
+static constexpr uint64_t TOUCH_HOLD_MS = 80;
+static constexpr float TOUCH_HOLD_DISTANCE = 0.02f;	// of the window width
+
+struct TouchState
+{
+	std::map<SDL_FingerID, SDL_FPoint> mFingers;	// 0 to 1 across the window
+	SDL_Event mHeld;
+	bool mHolding = false;
+	bool mPressed = false;	// a press has been passed on and not yet released
+	bool mPinching = false;	// until all fingers are up
+	float mDistance = 0.0f;
+	float mCenterX = 0.0f;
+	float mCenterY = 0.0f;
+};
+static TouchState gTouch;
+
+void SexyAppBase::DispatchMouse(const SDL_Event& event)
+{
+	switch (event.type)
+	{
+case SDL_EVENT_MOUSE_MOTION:
+{
+	if (!mMouseIn)
+		mMouseIn = true;
+
+	int x = static_cast<int>(event.motion.x);
+	int y = static_cast<int>(event.motion.y);
+	mWidgetManager->RemapMouse(x, y);
+
+	mLastUserInputTick = mLastTimerTime;
+
+	mWidgetManager->MouseMove(x, y);
+	break;
+}
+
+case SDL_EVENT_MOUSE_BUTTON_DOWN:
+{
+	if (!mMouseIn)
+		mMouseIn = true;
+
+	int x = static_cast<int>(event.button.x);
+	int y = static_cast<int>(event.button.y);
+	mWidgetManager->RemapMouse(x, y);
+
+	mLastUserInputTick = mLastTimerTime;
+
+	mWidgetManager->MouseMove(x, y);
+	int btn =
+		(event.button.button == SDL_BUTTON_LEFT) ? 1 :
+		(event.button.button == SDL_BUTTON_RIGHT) ? -1 :
+		3;
+	if (event.button.clicks == 2)
+		btn = (event.button.button == SDL_BUTTON_LEFT) ? 2 : -2;
+
+	mWidgetManager->MouseDown(x, y, btn);
+	break;
+}
+
+case SDL_EVENT_MOUSE_BUTTON_UP:
+{
+	if (!mMouseIn)
+		mMouseIn = true;
+
+	int x = static_cast<int>(event.button.x);
+	int y = static_cast<int>(event.button.y);
+	mWidgetManager->RemapMouse(x, y);
+
+	mLastUserInputTick = mLastTimerTime;
+
+	mWidgetManager->MouseMove(x, y);
+	int btn =
+		(event.button.button == SDL_BUTTON_LEFT) ? 1 :
+		(event.button.button == SDL_BUTTON_RIGHT) ? -1 :
+		3;
+
+	mWidgetManager->MouseUp(x, y, btn);
+	break;
+}
+	}
+}
+
+void SexyAppBase::FlushHeldTouch()
+{
+	if (!gTouch.mHolding)
+		return;
+	gTouch.mHolding = false;
+	gTouch.mPressed = true;
+	DispatchMouse(gTouch.mHeld);
+}
+
+bool SexyAppBase::HandleTouch(const SDL_Event& theEvent)
+{
+	int aWidth = 1, aHeight = 1;
+	auto aMeasure = [&](float& theDistance, float& theCenterX, float& theCenterY)
+	{
+		SDL_GetWindowSize(mWindow.get(), &aWidth, &aHeight);
+		const SDL_FPoint& a = gTouch.mFingers.begin()->second;
+		const SDL_FPoint& b = std::next(gTouch.mFingers.begin())->second;
+		theDistance = std::max(std::hypot((a.x - b.x) * aWidth, (a.y - b.y) * aHeight), 1.0f);
+		int aX = static_cast<int>((a.x + b.x) * 0.5f * aWidth), aY = static_cast<int>((a.y + b.y) * 0.5f * aHeight);
+		mWidgetManager->RemapMouse(aX, aY);
+		theCenterX = static_cast<float>(aX);
+		theCenterY = static_cast<float>(aY);
+	};
+
+	switch (theEvent.type)
+	{
+	case SDL_EVENT_FINGER_DOWN:
+		gTouch.mFingers[theEvent.tfinger.fingerID] = { theEvent.tfinger.x, theEvent.tfinger.y };
+		if (gTouch.mFingers.size() == 2 && WantsPinch())
+		{
+			gTouch.mHolding = false;
+			if (gTouch.mPressed)	// too late to take the press back; let go of it outside of everything
+			{
+				gTouch.mPressed = false;
+				mWidgetManager->MouseMove(-1, -1);
+				mWidgetManager->MouseUp(-1, -1, 1);
+			}
+			gTouch.mPinching = true;
+		}
+		if (gTouch.mFingers.size() == 2)
+			aMeasure(gTouch.mDistance, gTouch.mCenterX, gTouch.mCenterY);
+		return true;
+
+	case SDL_EVENT_FINGER_MOTION:
+	{
+		const auto anItr = gTouch.mFingers.find(theEvent.tfinger.fingerID);
+		if (anItr == gTouch.mFingers.end())
+			return true;
+		anItr->second = { theEvent.tfinger.x, theEvent.tfinger.y };
+		if (gTouch.mPinching && gTouch.mFingers.size() == 2)
+		{
+			float aDistance, aCenterX, aCenterY;
+			aMeasure(aDistance, aCenterX, aCenterY);
+			if (WantsPinch())
+				Pinch(aDistance / gTouch.mDistance, gTouch.mCenterX, gTouch.mCenterY, aCenterX, aCenterY);
+			gTouch.mDistance = aDistance;
+			gTouch.mCenterX = aCenterX;
+			gTouch.mCenterY = aCenterY;
+		}
+		return true;
+	}
+
+	case SDL_EVENT_FINGER_UP:
+	case SDL_EVENT_FINGER_CANCELED:
+		gTouch.mFingers.erase(theEvent.tfinger.fingerID);
+		if (gTouch.mFingers.size() == 2)
+			aMeasure(gTouch.mDistance, gTouch.mCenterX, gTouch.mCenterY);
+		if (gTouch.mFingers.empty())
+			gTouch.mPinching = false;
+		return true;
+
+	case SDL_EVENT_MOUSE_MOTION:
+		if (theEvent.motion.which != SDL_TOUCH_MOUSEID)
+			return false;
+		mTouchInput = true;
+		if (gTouch.mPinching)
+			return true;
+		if (gTouch.mHolding)
+		{
+			SDL_GetWindowSize(mWindow.get(), &aWidth, &aHeight);
+			if (std::hypot(theEvent.motion.x - gTouch.mHeld.button.x, theEvent.motion.y - gTouch.mHeld.button.y) < TOUCH_HOLD_DISTANCE * aWidth)
+				return true;
+			FlushHeldTouch();
+		}
+		DispatchMouse(theEvent);
+		return true;
+
+	case SDL_EVENT_MOUSE_BUTTON_DOWN:
+		if (theEvent.button.which != SDL_TOUCH_MOUSEID)
+			return false;
+		mTouchInput = true;
+		if (gTouch.mPinching)
+			return true;
+		gTouch.mHeld = theEvent;
+		gTouch.mHolding = true;
+		if (!WantsPinch())
+			FlushHeldTouch();
+		return true;
+
+	case SDL_EVENT_MOUSE_BUTTON_UP:
+		if (theEvent.button.which != SDL_TOUCH_MOUSEID)
+			return false;
+		if (gTouch.mPinching)
+			return true;
+		FlushHeldTouch();	// a short tap
+		gTouch.mPressed = false;
+		DispatchMouse(theEvent);
+		return true;
+	}
+	return false;
+}
+
 bool SexyAppBase::ProcessDeferredMessages()
 {
+	if (gTouch.mHolding && SDL_GetTicks() - gTouch.mHeld.button.timestamp / 1000000 >= TOUCH_HOLD_MS)
+		FlushHeldTouch();
+
 #ifdef __EMSCRIPTEN__
 	if (!mPlayingDemoBuffer)
 	{
@@ -668,6 +868,9 @@ bool SexyAppBase::ProcessDeferredMessages()
 			return SDL_HasEvents(SDL_EVENT_FIRST, SDL_EVENT_LAST);
 		}
 
+		if (HandleTouch(event))
+			return SDL_HasEvents(SDL_EVENT_FIRST, SDL_EVENT_LAST);
+
 		switch(event.type)
 		{
 			case SDL_EVENT_QUIT:
@@ -738,63 +941,11 @@ bool SexyAppBase::ProcessDeferredMessages()
 				break;
 
 			case SDL_EVENT_MOUSE_MOTION:
-			{
-				if (!mMouseIn)
-					mMouseIn = true;
-
-				int x = static_cast<int>(event.motion.x);
-				int y = static_cast<int>(event.motion.y);
-				mWidgetManager->RemapMouse(x, y);
-
-				mLastUserInputTick = mLastTimerTime;
-
-				mWidgetManager->MouseMove(x, y);
-				break;
-			}
-
 			case SDL_EVENT_MOUSE_BUTTON_DOWN:
-			{
-				if (!mMouseIn)
-					mMouseIn = true;
-
-				int x = static_cast<int>(event.button.x);
-				int y = static_cast<int>(event.button.y);
-				mWidgetManager->RemapMouse(x, y);
-
-				mLastUserInputTick = mLastTimerTime;
-
-				mWidgetManager->MouseMove(x, y);
-				int btn =
-					(event.button.button == SDL_BUTTON_LEFT) ? 1 :
-					(event.button.button == SDL_BUTTON_RIGHT) ? -1 :
-					3;
-				if (event.button.clicks == 2)
-					btn = (event.button.button == SDL_BUTTON_LEFT) ? 2 : -2;
-
-				mWidgetManager->MouseDown(x, y, btn);
-				break;
-			}
-
 			case SDL_EVENT_MOUSE_BUTTON_UP:
-			{
-				if (!mMouseIn)
-					mMouseIn = true;
-
-				int x = static_cast<int>(event.button.x);
-				int y = static_cast<int>(event.button.y);
-				mWidgetManager->RemapMouse(x, y);
-
-				mLastUserInputTick = mLastTimerTime;
-
-				mWidgetManager->MouseMove(x, y);
-				int btn =
-					(event.button.button == SDL_BUTTON_LEFT) ? 1 :
-					(event.button.button == SDL_BUTTON_RIGHT) ? -1 :
-					3;
-
-				mWidgetManager->MouseUp(x, y, btn);
+				mTouchInput = false;
+				DispatchMouse(event);
 				break;
-			}
 
 			case SDL_EVENT_KEY_DOWN:
 			{

@@ -53,6 +53,7 @@ public:
 	float					mScaleOrigX;
 	float					mScaleOrigY;
 	Rect					mClipRect;
+	Rect					mFullRect;	// what an unclipped drawing can reach: the image, or the visible part of a zoomed world
 	Color					mColor;
 	_Font*					mFont;
 	int						mDrawMode;
@@ -157,6 +158,7 @@ public:
 	void					DrawImageAnim(Image* theImageAnim, int theX, int theY, int theTime);
 
 	void					ClearClipRect();
+	void					SetFullRect(const Rect& theRect) { mFullRect = mClipRect = theRect; }
 	void					SetClipRect(int theX, int theY, int theWidth, int theHeight);
 	void					SetClipRect(const Rect& theRect);
 	void					ClipRect(int theX, int theY, int theWidth, int theHeight);

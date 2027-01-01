@@ -130,7 +130,7 @@ public:
 	TrailHolder() { ; }
 	~TrailHolder() { DisposeHolder(); }
 
-	void					InitializeHolder();
+	void					InitializeHolder(unsigned int theCapacity);
 	void					DisposeHolder();
 	Trail*					AllocTrail(int theRenderOrder, TrailType theTrailType);
 	Trail*					AllocTrailFromDef(int theRenderOrder, TrailDefinition* theDefinition);

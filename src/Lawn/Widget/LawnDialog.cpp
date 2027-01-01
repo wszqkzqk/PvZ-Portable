@@ -487,6 +487,11 @@ void GameOverDialog::ButtonDepress(int theId)
 	if (theId == 1)
 	{
 		mApp->KillDialog(Dialogs::DIALOG_GAME_OVER);
+		if (mApp->IsNetGame())
+		{
+			mApp->DoBackToMain();
+			return;
+		}
 		mApp->KillBoard();
 		if (mApp->IsSurvivalMode())
 		{

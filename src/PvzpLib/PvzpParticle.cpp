@@ -28,6 +28,7 @@
 #include "graphics/Graphics.h"
 #include "graphics/MemoryImage.h"
 #include "misc/SexyMatrix.h"
+#include "SimMath.h"
 #include <algorithm>
 #include <format>
 #include <memory>
@@ -386,8 +387,8 @@ PvzpParticle* PvzpParticleEmitter::SpawnParticle(int theIndex, int theSpawnCount
 		float aEmitterRadiusInterp = Sexy::Rand(1.0f);
 		float aRadius = FloatTrackEvaluate(mEmitterDef->mEmitterRadius, mSystemTimeValue, aEmitterRadiusInterp);
 		// angle 0 points straight down
-		aPosX = sin(aLaunchAngle) * aRadius;
-		aPosY = cos(aLaunchAngle) * aRadius;
+		aPosX = SimMath::Sin(aLaunchAngle) * aRadius;
+		aPosY = SimMath::Cos(aLaunchAngle) * aRadius;
 		break;
 	}
 	case EmitterType::EMITTER_BOX:
@@ -442,8 +443,8 @@ PvzpParticle* PvzpParticleEmitter::SpawnParticle(int theIndex, int theSpawnCount
 	float aSkewY = FloatTrackEvaluate(mEmitterDef->mEmitterSkewY, mSystemTimeValue, aEmitterSkewYInterp);
 	aParticle->mPosition.x = mSystemCenter.x + aPosX + aPosY * aSkewX;  // X skew scales with the Y coordinate
 	aParticle->mPosition.y = mSystemCenter.y + aPosY + aPosX * aSkewY;  // Y skew scales with the X coordinate
-	aParticle->mVelocity.x = sin(aLaunchAngle) * aLaunchSpeed;
-	aParticle->mVelocity.y = cos(aLaunchAngle) * aLaunchSpeed;
+	aParticle->mVelocity.x = SimMath::Sin(aLaunchAngle) * aLaunchSpeed;
+	aParticle->mVelocity.y = SimMath::Cos(aLaunchAngle) * aLaunchSpeed;
 	aParticle->mPosition.x += FloatTrackEvaluate(mEmitterDef->mEmitterOffsetX, mSystemTimeValue, aEmitterOffsetXInterp);
 	aParticle->mPosition.y += FloatTrackEvaluate(mEmitterDef->mEmitterOffsetY, mSystemTimeValue, aEmitterOffsetYInterp);
 
@@ -1005,7 +1006,7 @@ void RenderParticle(Graphics* g, PvzpParticle* theParticle, const Color& theColo
 		Color anOldColor = g->GetColor();
 		int anOldDrawMode = g->GetDrawMode();
 		g->SetColor(theColor);
-		g->FillRect(-g->mTransX, -g->mTransY, BOARD_WIDTH, BOARD_HEIGHT);
+		g->FillRect(g->mClipRect.mX - g->mTransX, g->mClipRect.mY - g->mTransY, g->mClipRect.mWidth, g->mClipRect.mHeight);
 		g->SetColor(anOldColor);
 		g->SetDrawMode(anOldDrawMode);
 	}
@@ -1237,11 +1238,11 @@ PvzpParticleHolder::~PvzpParticleHolder()
 	DisposeHolder();
 }
 
-void PvzpParticleHolder::InitializeHolder()
+void PvzpParticleHolder::InitializeHolder(unsigned int theCapacity)
 {
-	mParticleSystems.DataArrayInitialize(1024U, "particle systems");
-	mEmitters.DataArrayInitialize(1024U, "emitters");
-	mParticles.DataArrayInitialize(1024U, "particles");
+	mParticleSystems.DataArrayInitialize(theCapacity, "particle systems");
+	mEmitters.DataArrayInitialize(theCapacity, "emitters");
+	mParticles.DataArrayInitialize(theCapacity, "particles");
 	mParticleListNodeAllocator.Initialize(1024, sizeof(PvzpListNode<ParticleID>));
 	mEmitterListNodeAllocator.Initialize(1024, sizeof(PvzpListNode<ParticleEmitterID>));
 }

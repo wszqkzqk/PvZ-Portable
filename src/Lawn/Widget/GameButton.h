@@ -30,6 +30,8 @@
 using namespace Sexy;
 
 class LawnApp;
+void DrawStoneButton(Graphics* g, int x, int y, int theWidth, int theHeight, bool isDown, bool isHighLighted, const std::string& theLabel);
+
 class GameButton
 {
 public:

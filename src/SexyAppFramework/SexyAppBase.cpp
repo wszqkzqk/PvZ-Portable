@@ -191,6 +191,7 @@ SexyAppBase::SexyAppBase()
 	mPreferredX = -1;
 	mPreferredY = -1;
 	mIsScreenSaver = false;
+	mHiddenWindow = false;
 	mAllowMonitorPowersave = true;
 	mFrameTime = 10;
 	mNonDrawCount = 0;
@@ -2614,7 +2615,7 @@ static std::string GetTimestampedDemoFileName(std::string_view theDemoPrefix)
 static bool ParamTakesValue(std::string_view theParamName)
 {
 	static constexpr std::string_view kValueParams[] = {
-		"-play", "-playnum", "-playspeed", "-record", "-recnum", "-resdir", "-savedir",
+		"-coophost", "-coopname", "-coopjoin", "-coopcreate", "-coopstart", "-coopsun", "-coopbot", "-coopdrop", "-coophidden", "-coopx", "-cooptest", "-coopcam", "-coopfast", "-play", "-playnum", "-playspeed", "-record", "-recnum", "-relay", "-resdir", "-savedir",
 	};
 	return std::ranges::find(kValueParams, theParamName) != std::end(kValueParams);
 }

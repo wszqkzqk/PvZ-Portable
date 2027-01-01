@@ -61,6 +61,12 @@ public:
 	bool                    mHasBouncyArrow;
 	bool                    mHitGround;
 	int32_t                 mTimesDropped;
+	// Co-op: a coin clicked here flies off at once, while the simulation waits for the relay. Only drawn, never simulated.
+	bool                    mCoopFlying = false;
+	bool                    mCoopArrived = false;
+	float                   mCoopX = 0.0f;
+	float                   mCoopY = 0.0f;
+	float                   mCoopStartY = 0.0f;
 
 public:
 	Coin();
@@ -80,6 +86,7 @@ public:
 	void                    UpdateFall();
 	void                    ScoreCoin();
 	void                    UpdateCollected();
+	void                    CoopUpdateFlight();
 	Color                   GetColor();
 	bool         IsMoney();
 	bool         IsSun();

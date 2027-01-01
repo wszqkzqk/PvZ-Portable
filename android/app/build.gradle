@@ -91,6 +91,8 @@ android {
         targetSdk 37
         versionCode gitVersionCode
         versionName gitVersionName
+        // -PcoopRelay=host: relay server suggested in the co-op dialog
+        buildConfigField "String", "COOP_RELAY", "\"${project.findProperty('coopRelay') ?: ''}\""
 
         ndk {
             abiFilters 'arm64-v8a'
@@ -157,8 +159,18 @@ android {
         }
     }
 
+    // -PbundledGameDir=path: folder whose "game" subfolder (main.pak, properties/, ...) goes into the package
+    if (project.hasProperty('bundledGameDir')) {
+        sourceSets.main.assets.srcDirs += file(project.bundledGameDir)
+    }
+
+    androidResources {
+        noCompress += 'pak'
+    }
+
     buildFeatures {
         prefab true
+        buildConfig true
     }
 
     lint {

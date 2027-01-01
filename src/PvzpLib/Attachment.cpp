@@ -679,9 +679,9 @@ AttachmentHolder::~AttachmentHolder()
 	DisposeHolder();
 }
 
-void AttachmentHolder::InitializeHolder()
+void AttachmentHolder::InitializeHolder(unsigned int theCapacity)
 {
-	mAttachments.DataArrayInitialize(1024U, "attachments");
+	mAttachments.DataArrayInitialize(theCapacity, "attachments");
 }
 
 void AttachmentHolder::DisposeHolder()

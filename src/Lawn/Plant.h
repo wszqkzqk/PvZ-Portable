@@ -314,6 +314,7 @@ public:
 	void                    UpdateImitater();
 	void                    UpdateReanim();
 	void                    SpikeRockTakeDamage();
+	void                    BecomeSquash();
 	bool                    IsSpiky();
 	static void  PreloadPlantResources(SeedType theSeedType);
 	bool         IsInPlay();

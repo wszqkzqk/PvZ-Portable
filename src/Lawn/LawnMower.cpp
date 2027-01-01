@@ -51,7 +51,7 @@ void LawnMower::LawnMowerInitialize(int theRow)
 		mMowerType = LawnMowerType::LAWNMOWER_ROOF;
 		aReanimType = ReanimationType::REANIM_ROOF_CLEANER;
 	}
-	else if (mBoard->mPlantRow[mRow] == PlantRowType::PLANTROW_POOL && mApp->mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_POOL_CLEANER])
+	else if (mBoard->mPlantRow[mRow] == PlantRowType::PLANTROW_POOL && (mApp->mCoopMode || mApp->mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_POOL_CLEANER]))
 	{
 		mMowerType = LawnMowerType::LAWNMOWER_POOL;
 		aReanimType = ReanimationType::REANIM_POOL_CLEANER;

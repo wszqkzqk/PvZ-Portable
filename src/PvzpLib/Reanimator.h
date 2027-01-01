@@ -133,7 +133,7 @@ public:
 	ReanimationHolder() { ; }
 	~ReanimationHolder();
 
-	void                            InitializeHolder();
+	void                            InitializeHolder(unsigned int theCapacity);
 	void                            DisposeHolder();
 	Reanimation*                    AllocReanimation(float theX, float theY, int theRenderOrder, ReanimationType theReanimationType);
 };

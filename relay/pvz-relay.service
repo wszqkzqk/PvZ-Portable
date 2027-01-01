@@ -1,0 +1,23 @@
+[Unit]
+Description=PvZ-Portable co-op relay
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/opt/pvz-relay/pvz-relay 24680
+Restart=on-failure
+RestartSec=3
+DynamicUser=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_INET AF_INET6
+MemoryMax=256M
+CPUQuota=50%
+TasksMax=16
+LimitNOFILE=1024
+
+[Install]
+WantedBy=multi-user.target

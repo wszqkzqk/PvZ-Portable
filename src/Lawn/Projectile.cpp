@@ -20,6 +20,7 @@
  */
 
 #include "Board.h"
+#include "Plus95.h"
 #include "Plant.h"
 #include "Zombie.h"
 #include "Cutscene.h"
@@ -35,6 +36,7 @@
 #include <algorithm>
 #include "../PvzpLib/PvzpCommon.h"
 #include "graphics/Graphics.h"
+#include "../PvzpLib/SimMath.h"
 
 constinit const ProjectileDefinition gProjectileDefinition[] = {
 	{ .mProjectileType = ProjectileType::PROJECTILE_PEA, .mImageRow = 0, .mDamage = 20 },
@@ -52,6 +54,10 @@ constinit const ProjectileDefinition gProjectileDefinition[] = {
 	{ .mProjectileType = ProjectileType::PROJECTILE_BUTTER, .mImageRow = 0, .mDamage = 40 },
 	{ .mProjectileType = ProjectileType::PROJECTILE_ZOMBIE_PEA, .mImageRow = 0, .mDamage = 20 }
 };
+
+// Version 95: spikes hit every tick for little damage and stay until they were due to vanish this often.
+// They count that in mCobTargetRow, which only cobs use otherwise.
+constexpr const int PLUS95_SPIKE_LIVES = 64;
 
 Projectile::Projectile()
 {
@@ -277,7 +283,16 @@ void Projectile::CheckForCollision()
 		return;
 	}
 
-	if (mMotionType == ProjectileMotion::MOTION_HOMING)
+	if (gPlus95 && mMotionType == ProjectileMotion::MOTION_HOMING)
+	{
+		if (mPosY < -200.0f || mPosY > mBoard->WorldHeight() + 200)	// lost its target
+		{
+			mCobTargetRow = PLUS95_SPIKE_LIVES;
+			Die();
+			return;
+		}
+	}
+	else if (mMotionType == ProjectileMotion::MOTION_HOMING)
 	{
 		Zombie* aZombie = mBoard->ZombieTryToGet(mTargetZombieID);
 		if (aZombie && aZombie->EffectedByDamage(static_cast<unsigned int>(mDamageRangeFlags)))
@@ -292,7 +307,7 @@ void Projectile::CheckForCollision()
 		return;
 	}
 
-	if (mProjectileType == ProjectileType::PROJECTILE_STAR && (mPosY > 600.0f || mPosY < 40.0f))
+	if (mProjectileType == ProjectileType::PROJECTILE_STAR && (mPosY > mBoard->WorldHeight() || mPosY < 40.0f))
 	{
 		Die();
 		return;
@@ -662,7 +677,7 @@ void Projectile::UpdateNormalMotion()
 
 			mVelX = aMotion.x;
 			mVelY = aMotion.y;
-			mRotation = -atan2(mVelY, mVelX);
+			mRotation = -SimMath::Atan2(mVelY, mVelX);
 		}
 
 		mPosY += mVelY;
@@ -672,6 +687,11 @@ void Projectile::UpdateNormalMotion()
 	}
 	else if (mMotionType == ProjectileMotion::MOTION_STAR)
 	{
+		if (gPlus95 && mProjectileAge == (mBoard->StageHasPool() ? 57 : 65))	// all stars turn to the right
+		{
+			mVelX = 3.33f;
+			mVelY = 0.0f;
+		}
 		mPosY += mVelY;
 		mPosX += mVelX;
 		mShadowY += mVelY;
@@ -824,13 +844,21 @@ void Projectile::PlayImpactSound(Zombie* theZombie)
 
 void Projectile::DoImpact(Zombie* theZombie)
 {
-	PlayImpactSound(theZombie);
+	if (!gPlus95 || mProjectileType != ProjectileType::PROJECTILE_SPIKE || mCobTargetRow % 16 == 0)
+	{
+		PlayImpactSound(theZombie);
+	}
 
 	if (IsSplashDamage(theZombie))
 	{
 		if (mProjectileType == ProjectileType::PROJECTILE_FIREBALL && theZombie)
 		{
 			theZombie->RemoveColdEffects();
+			if (gPlus95)
+			{
+				theZombie->mChilledCounter = 1000;
+				theZombie->UpdateAnimSpeed();
+			}
 		}
 
 		DoSplashDamage(theZombie);
@@ -1153,6 +1181,9 @@ void Projectile::DrawShadow(Graphics* g)
 
 void Projectile::Die()
 {
+	if (gPlus95 && mProjectileType == ProjectileType::PROJECTILE_SPIKE && ++mCobTargetRow < PLUS95_SPIKE_LIVES)
+		return;
+
 	mDead = true;
 
 	if (mProjectileType == ProjectileType::PROJECTILE_PUFF || mProjectileType == ProjectileType::PROJECTILE_SNOWPEA)
@@ -1201,6 +1232,7 @@ void Projectile::ConvertToFireball(int theGridX)
 	if (mHitTorchwoodGridX == theGridX)
 		return;
 
+	AttachmentDie(mAttachmentID);	// the trail of a snow pea
 	mProjectileType = ProjectileType::PROJECTILE_FIREBALL;
 	mHitTorchwoodGridX = theGridX;
 	mApp->PlayFoley(FoleyType::FOLEY_FIREPEA);
@@ -1231,10 +1263,32 @@ void Projectile::ConvertToPea(int theGridX)
 	mApp->PlayFoley(FoleyType::FOLEY_THROW);
 }
 
+// Version 95: torchwoods cool peas down first
+void Projectile::ConvertToSnowPea(int theGridX)
+{
+	if (mHitTorchwoodGridX == theGridX)
+		return;
+
+	mProjectileType = ProjectileType::PROJECTILE_SNOWPEA;
+	mHitTorchwoodGridX = theGridX;
+	mApp->PlayFoley(FoleyType::FOLEY_THROW);
+	PvzpParticleSystem* aParticle = mApp->AddPvzpParticle(mPosX + 8.0f, mPosY + 13.0f, 400000, ParticleEffect::PARTICLE_SNOWPEA_TRAIL);
+	AttachParticle(mAttachmentID, aParticle, 8.0f, 13.0f);
+}
+
 const ProjectileDefinition& Projectile::GetProjectileDef()
 {
 	const ProjectileDefinition& aProjectileDef = gProjectileDefinition[mProjectileType];
 	PVZP_ASSERT(aProjectileDef.mProjectileType == mProjectileType);
 
+	if (gPlus95)
+	{
+		static constexpr ProjectileDefinition aStarDef = { .mProjectileType = ProjectileType::PROJECTILE_STAR, .mImageRow = 0, .mDamage = 40 };
+		static constexpr ProjectileDefinition aSpikeDef = { .mProjectileType = ProjectileType::PROJECTILE_SPIKE, .mImageRow = 0, .mDamage = 1 };
+		if (mProjectileType == ProjectileType::PROJECTILE_STAR)
+			return aStarDef;
+		if (mProjectileType == ProjectileType::PROJECTILE_SPIKE)
+			return aSpikeDef;
+	}
 	return aProjectileDef;
 }

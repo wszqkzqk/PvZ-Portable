@@ -32,6 +32,7 @@
 #include "graphics/Image.h"
 #include "PvzpDebug.h"
 #include "misc/ResourceManager.h"
+#include "SimMath.h"
 
 struct PvzpAllocator;
 namespace Sexy
@@ -133,8 +134,8 @@ inline float PvzpCurveEvaluate(float theTime, float thePositionStart, float theP
 	case PvzpCurves::CURVE_BOUNCE:				aWarpedTime = PvzpCurveBounce(theTime);								break;
 	case PvzpCurves::CURVE_BOUNCE_FAST_MIDDLE:	aWarpedTime = PvzpCurveQuad(PvzpCurveBounce(theTime));				break;
 	case PvzpCurves::CURVE_BOUNCE_SLOW_MIDDLE:	aWarpedTime = PvzpCurveInvQuad(PvzpCurveBounce(theTime));				break;
-	case PvzpCurves::CURVE_SIN_WAVE:				aWarpedTime = sinf(2 * PI * theTime);								break;
-	case PvzpCurves::CURVE_EASE_SIN_WAVE:		aWarpedTime = sinf(2 * PI * PvzpCurveS(theTime));					break;
+	case PvzpCurves::CURVE_SIN_WAVE:				aWarpedTime = SimMath::Sin(2 * PI * theTime);								break;
+	case PvzpCurves::CURVE_EASE_SIN_WAVE:		aWarpedTime = SimMath::Sin(2 * PI * PvzpCurveS(theTime));					break;
 	default:									PVZP_ASSERT(false);														break;
 	}
 	return (thePositionEnd - thePositionStart) * aWarpedTime + thePositionStart;

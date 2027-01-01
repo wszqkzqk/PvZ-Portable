@@ -387,6 +387,7 @@ void GLRenderer::EmitQuad(const GLVertex v[4], TextureDataPiece* piece, uint8_t 
 	for (int i = 0; i < 4; ++i)
 	{
 		dst[i] = v[i];
+		ApplyView(dst[i]);
 		SetVertexMeta(dst[i], aSlot, aUseTex, mBatchState.imageFilter, aUseTex ? clampUv : 0, GLVertexBlend_Straight);
 	}
 
@@ -409,6 +410,7 @@ void GLRenderer::EmitFan(const GLVertex* poly, int count, TextureDataPiece& piec
 	for (int i = 0; i < count; ++i)
 	{
 		dst[i] = poly[i];
+		ApplyView(dst[i]);
 		SetVertexMeta(dst[i], aSlot, true, mBatchState.imageFilter, clampUv, blendMode);
 	}
 
@@ -448,6 +450,7 @@ void GLRenderer::EmitTriangles(const TriVertex (*arr)[3], int arrCount, uint32_t
 				GLVertex out = MakeVertex(v[i].x + tx, v[i].y + ty, GetColorFromTriVertex(v[i], color),
 					v[i].u * maxTotalU, v[i].v * maxTotalV, packedUvBounds);
 				SetVertexMeta(out, aSlot, true, mBatchState.imageFilter, clampUv, aBlend);
+				ApplyView(out);
 				*dst++ = out;
 				*idx++ = vIdx++;
 			}
@@ -469,6 +472,7 @@ void GLRenderer::EmitLineStrip(const GLVertex* v, int count)
 	for (int i = 0; i < count; ++i)
 	{
 		dst[i] = v[i];
+		ApplyView(dst[i]);
 		SetVertexMeta(dst[i], aSlot, false, 0, 0, GLVertexBlend_Straight);
 	}
 

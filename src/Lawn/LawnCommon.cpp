@@ -165,12 +165,12 @@ std::unique_ptr<Checkbox> MakeNewCheckbox(int theId, CheckboxListener* theListen
 
 std::string GetSavedGameName(GameMode theGameMode, int theProfileId)
 {
-	return GetAppDataPath(std::format("userdata/game{}_{}.v4", theProfileId, static_cast<int>(theGameMode)));
+	return GetAppDataPath(std::format("userdata/{}{}_{}.v4", gLawnApp->mCoopMode ? "coop" : "game", theProfileId, static_cast<int>(theGameMode)));
 }
 
 std::string GetLegacySavedGameName(GameMode theGameMode, int theProfileId)
 {
-	return GetAppDataPath(std::format("userdata/game{}_{}.dat", theProfileId, static_cast<int>(theGameMode)));
+	return GetAppDataPath(std::format("userdata/{}{}_{}.dat", gLawnApp->mCoopMode ? "coop" : "game", theProfileId, static_cast<int>(theGameMode)));
 }
 
 int GetCurrentDaysSince2000(time_t theTime)

@@ -25,6 +25,10 @@
 #include <format>
 #include <SDL3/SDL.h>
 #include "LawnApp.h"
+#include "Lawn/Plus95.h"
+#include "graphics/GLInterface.h"
+#include "Net/NetSession.h"
+#include "Lawn/Widget/CoopDialog.h"
 #include "FileSystem.h"
 #include "Resources.h"
 #include "Lawn/LawnCommon.h"
@@ -61,6 +65,8 @@
 #include "Lawn/Widget/CreditScreen.h"
 #include "PvzpLib/EffectSystem.h"
 #include "graphics/Graphics.h"
+#include "graphics/ImageFont.h"
+#include "graphics/MemoryImage.h"
 #include "PvzpLib/PvzpStringFile.h"
 #include "Lawn/Widget/AlmanacDialog.h"
 #include "Lawn/Widget/NewUserDialog.h"
@@ -130,6 +136,12 @@ LawnApp::LawnApp()
 	mDanceMode = false;
 	mDaisyMode = false;
 	mSukhbirMode = false;
+	mCoopMode = false;
+#ifdef PVZP_DEBUG
+	mCoopTestStage = 0;
+	mCoopTestCamera = 0;
+	mCoopTestFastTicks = 1;
+#endif
 	mGameScene = GameScenes::SCENE_LOADING;
 	mCloseRequest = false;
 	mWidth = BOARD_WIDTH;
@@ -443,6 +455,10 @@ void LawnApp::NewGame()
 void LawnApp::ShowGameSelector()
 {
 	KillBoard();
+	if (mCoopMode)
+		mEffectSystem->SetCapacity(EffectSystem::DEFAULT_CAPACITY);
+	mCoopMode = false;
+	mNetSession.reset();
 	//UpdateRegisterInfo();
 	if (mGameSelector)
 	{
@@ -571,6 +587,11 @@ void LawnApp::KillSeedChooserScreen()
 
 void LawnApp::EndLevel()
 {
+	if (IsNetGame())
+	{
+		DoBackToMain();
+		return;
+	}
 	KillBoard();
 	if (IsAdventureMode())
 	{
@@ -1292,6 +1313,49 @@ void LawnApp::HandleCmdLineParam(std::string_view theParamName, std::string_view
 		mDebugKeysEnabled = true;
 #endif
 	}
+	else if (theParamName == "-relay")
+	{
+		mCoopDefaultHost = theParamValue;
+	}
+	else if (theParamName == "-95")
+	{
+		gPlus95 = true;
+		mTitle += " 95";
+		if (mCustomSaveDir.empty())	// the games in progress are not interchangeable
+			mCustomSaveDir = GetResourcePath("savedata95");
+	}
+#ifdef PVZP_DEBUG
+	else if (theParamName == "-cooptest")
+	{
+		mCoopTestStage = std::clamp(atoi(std::string(theParamValue).c_str()), 1, 5);
+		mCheatKeys = true;
+		mDebugKeysEnabled = true;
+		mHiddenWindow = true;
+	}
+	else if (theParamName == "-coopfast")
+	{
+		mCoopTestFastTicks = atoi(std::string(theParamValue).c_str());
+	}
+	else if (theParamName == "-coophost") mCoopArgHost = theParamValue;
+	else if (theParamName == "-coopname") mCoopArgName = theParamValue;
+	else if (theParamName == "-coopjoin") mCoopArgJoin = theParamValue;
+	else if (theParamName == "-coopcreate") mCoopArgCreate = atoi(std::string(theParamValue).c_str());
+	else if (theParamName == "-coopstart") mCoopAutoStart = atoi(std::string(theParamValue).c_str());
+	else if (theParamName == "-coopdrop") mCoopTestDrop = atoi(std::string(theParamValue).c_str());
+	else if (theParamName == "-coopsun") mCoopTestSun = atoi(std::string(theParamValue).c_str());
+	else if (theParamName == "-coopbot")
+	{
+		mCoopBot = true;
+		mCoopBotZoom = theParamValue == "2";
+		mCoopBotDialogs = theParamValue == "3";
+	}
+	else if (theParamName == "-coophidden") mHiddenWindow = true;
+	else if (theParamName == "-coopx") mTestWindowX = atoi(std::string(theParamValue).c_str());
+	else if (theParamName == "-coopcam")
+	{
+		mCoopTestCamera = atoi(std::string(theParamValue).c_str());
+	}
+#endif
 	else
 	{
 		SexyApp::HandleCmdLineParam(theParamName, theParamValue);
@@ -1555,6 +1619,194 @@ void LawnApp::UpdatePlayTimeStats()
 	}
 }
 
+bool LawnApp::WantsPinch()
+{
+	return mCoopMode && mBoard && mGameScene == GameScenes::SCENE_PLAYING && mDialogList.empty();
+}
+
+void LawnApp::Pinch(float theScale, float theFromX, float theFromY, float theToX, float theToY)
+{
+	mBoard->Pinch(theScale, theFromX, theFromY, theToX, theToY);
+}
+
+void LawnApp::DoCoopDialog()
+{
+	AddDialog(Dialogs::DIALOG_COOP, new CoopDialog(this));
+	mWidgetManager->SetFocus(GetDialog(Dialogs::DIALOG_COOP));
+}
+
+// Players can only share a simulation when program and game data are the same.
+// Raise COOP_REVISION with every change that affects the simulation.
+static constexpr int COOP_REVISION = 7;
+
+std::string LawnApp::GetCoopBuildId()
+{
+	uint64_t aHash = 14695981039346656037ULL;
+	if (FILE* aFile = Sexy::OpenResourceFile("main.pak", "rb"))
+	{
+		std::vector<unsigned char> aBuffer(1 << 20);
+		for (size_t aSize; (aSize = fread(aBuffer.data(), 1, aBuffer.size(), aFile)) > 0;)
+			for (size_t i = 0; i < aSize; i++)
+				aHash = (aHash ^ aBuffer[i]) * 1099511628211ULL;
+		fclose(aFile);
+	}
+	return std::format("{}/{}/{}{}/{:016x}", mProductVersion, mBuildNum, COOP_REVISION, gPlus95 ? "-95" : "", aHash);
+}
+
+void LawnApp::CoopCreateRoom(const std::string& theHost, uint16_t thePort, const std::string& theName, int theStage, int theMaxPlayers)
+{
+	mNetSession = std::make_unique<Net::NetSession>();
+	mNetSession->Create(theHost, thePort, GetCoopBuildId(), theName, theStage, theMaxPlayers);
+}
+
+void LawnApp::CoopJoinRoom(const std::string& theHost, uint16_t thePort, const std::string& theName, const std::string& theCode)
+{
+	mNetSession = std::make_unique<Net::NetSession>();
+	mNetSession->Join(theHost, thePort, GetCoopBuildId(), theName, theCode);
+}
+
+void LawnApp::UpdateNetSession()
+{
+	if (!mNetSession)
+		return;
+	mNetSession->Update();
+	if (mNetSession->mState != Net::NetSession::State::Playing || mCoopMode)
+		return;
+
+	KillDialog(Dialogs::DIALOG_COOP);
+	KillGameSelector();
+	mMusic->StopAllMusic();
+	mCoopMode = true;
+	mEffectSystem->SetCapacity(EffectSystem::COOP_CAPACITY);
+	mEasyPlantingCheat = false;
+	mMustacheMode = mSuperMowerMode = mFutureMode = mPinataMode = mDanceMode = mDaisyMode = mSukhbirMode = false;
+	mGameMode = static_cast<GameMode>(static_cast<int>(GameMode::GAMEMODE_SURVIVAL_ENDLESS_STAGE_1) + mNetSession->mStage - 1);
+	mAppCounter = 0;
+	Sexy::SeedSimRand(mNetSession->mSeed);
+	const Sexy::RandStreamScope aSimRand(true);
+	NewGame();
+#ifdef PVZP_DEBUG
+	if (mCoopTestSun > 0)
+		mBoard->mSunMoney = mCoopTestSun;
+#endif
+}
+
+bool LawnApp::IsCoopReplay() const
+{
+	return IsNetGame() && mNetSession->mTurn < mNetSession->mReplayTurns;
+}
+
+void LawnApp::UpdateNetGame()
+{
+	const uint64_t aDeadline = SDL_GetTicks() + 25;	// keep drawing while catching up
+	for (int aTicks = mNetSession->TicksToRun(); aTicks > 0 && mBoard && SDL_GetTicks() < aDeadline; aTicks--)
+	{
+		const Sexy::RandStreamScope aSimRand(true);
+		const uint32_t aTurn = mNetSession->mTurn;
+		std::vector<Net::NetSession::TurnCommand> aCommands;
+		mAppCounter++;
+		mBoard->ProcessDeleteQueue();
+		mEffectSystem->ProcessDeleteQueue();
+		if (mNetSession->BeginTick(aCommands))
+		{
+#ifdef PVZP_DEBUG
+			if (mCoopTestSun > 5000 && aTurn % 100 == 0)
+				mBoard->mSunMoney = mCoopTestSun;	// long tests
+#endif
+			for (const auto& aCommand : aCommands)
+				mBoard->CoopExecute(aCommand.mPlayer, aCommand.mData);
+			if (aTurn % 20 == 0 && mGameScene != GameScenes::SCENE_ZOMBIES_WON)
+			{
+				const uint32_t aHash = mBoard->CoopHash();
+				mNetSession->SendHash(aTurn, aHash);
+#ifdef PVZP_DEBUG
+				PvzpLogLn("sync {} {:08x} sun {} plants {} zombies {}", aTurn, aHash, mBoard->mSunMoney, mBoard->mPlants.mSize, mBoard->mZombies.mSize);
+#endif
+			}
+		}
+		mBoard->UpdateSimulation();
+		CheckForGameEnd();
+	}
+}
+
+#ifdef PVZP_DEBUG
+void LawnApp::UpdateCoopTest()
+{
+	const bool aNetTest = mCoopArgCreate > 0 || !mCoopArgJoin.empty();
+	if (aNetTest)
+	{
+		if (mTitleScreen && mTitleScreen->mLoadingThreadComplete && !mBoard && !mGameSelector)
+		{
+			LoadingCompleted();
+			DoCoopDialog();
+			if (mCoopArgCreate > 0)
+				CoopCreateRoom(mCoopArgHost, Net::DEFAULT_PORT, mCoopArgName, mCoopArgCreate, std::max(mCoopAutoStart, 2));
+			else
+				CoopJoinRoom(mCoopArgHost, Net::DEFAULT_PORT, mCoopArgName, mCoopArgJoin);
+		}
+		if (mCoopBotDialogs && GetDialog(Dialogs::DIALOG_GAME_OVER))
+		{
+			KillDialog(Dialogs::DIALOG_GAME_OVER);
+			DoBackToMain();
+			mCoopAutoStart = 1;
+			PvzpLogLn("coop: back in the menu, reanim capacity {}", mEffectSystem->mReanimationHolder->mReanimations.mMaxSize);
+			DoCoopDialog();
+			CoopCreateRoom(mCoopArgHost, Net::DEFAULT_PORT, mCoopArgName, 3, 2);
+		}
+		if (mNetSession)
+		{
+			static bool aLogged = false;
+			if (!aLogged && !mNetSession->mCode.empty())
+			{
+				aLogged = true;
+				PvzpLogLn("coop: room {} player {}", mNetSession->mCode, mNetSession->mPlayerId);
+			}
+			if (mCoopTestDrop > 0 && mNetSession->mTurn >= static_cast<uint32_t>(mCoopTestDrop))
+			{
+				PvzpLogLn("coop: test drops the connection at turn {}", mNetSession->mTurn);
+				mCoopTestDrop = 0;
+				mNetSession->TestDrop();
+			}
+			static int aLobbyFrames = 0;
+			if (mNetSession->mState == Net::NetSession::State::Lobby && mCoopAutoStart > 0 &&
+				static_cast<int>(mNetSession->mPlayers.size()) >= mCoopAutoStart && ++aLobbyFrames % 150 == 0)
+				mNetSession->SendStart();
+			if (mUpdateCount % 200 == 0)
+				PvzpLogLn("coop: pools reanims {} attachments {} particles {} items {}", mEffectSystem->mReanimationHolder->mReanimations.mSize, mEffectSystem->mAttachmentHolder->mAttachments.mSize, mEffectSystem->mParticleHolder->mParticles.mSize, mBoard ? mBoard->mGridItems.mSize : 0),
+				PvzpLogLn("coop: turn {} buffered {} scene {} wave {} sun {} plants {} zombies {} hash {:08x} desync {} state {} {}", mNetSession->mTurn, mNetSession->BufferedTicks(),
+					static_cast<int>(mGameScene), mBoard ? mBoard->mCurrentWave : -1, mBoard ? mBoard->mSunMoney : -1, mBoard ? mBoard->mPlants.mSize : 0, mBoard ? mBoard->mZombies.mSize : 0,
+					mBoard ? mBoard->CoopHash() : 0, mNetSession->mDesyncTurn, static_cast<int>(mNetSession->mState), mNetSession->mError);
+		}
+		if (mBoard && mGameScene == GameScenes::SCENE_LEVEL_INTRO && mUpdateCount % 100 == 50)
+			mGLInterface->mTestShotPath = GetAppDataPath(std::format("intro{:03}.bmp", mUpdateCount / 100));
+		else if (mUpdateCount % 500 == 100)
+			mGLInterface->mTestShotPath = GetAppDataPath(std::format("shot{:03}.bmp", mUpdateCount / 500));
+	}
+	if (mCoopTestStage > 0)
+	{
+		// Automated runs must not depend on a visible window or on clicking through the title screen
+		if (mUpdateCount % 500 == 1)
+		{
+			SDL_GL_SetSwapInterval(0);
+			PvzpLogLn("cooptest: tick {} scene {} at {} ms", mUpdateCount, static_cast<int>(mGameScene), SDL_GetTicks());
+		}
+		// Speed through the intro, then take a few shots of the running board
+		gFastMo = mBoard && mBoard->mMainCounter < mCoopTestFastTicks;
+		static int aLastShot = -1;
+		const int aShot = mBoard && mGameScene == GameScenes::SCENE_PLAYING ? mBoard->mMainCounter / 1000 : -1;
+		if (aShot > aLastShot && !gFastMo)
+		{
+			aLastShot = aShot;
+			mGLInterface->mTestShotPath = GetAppDataPath(std::format("shot{:03}.bmp", aShot));
+		}
+		if (mTitleScreen && mTitleScreen->mLoadingThreadComplete && !mBoard)
+		{
+			LoadingCompleted();
+		}
+	}
+}
+#endif
+
 void LawnApp::UpdateFrames()
 {
 	if ((!mActive || mMinimized) && mBoard)
@@ -1564,10 +1816,17 @@ void LawnApp::UpdateFrames()
 
 #ifdef PVZP_DEBUG
 	UpdatePlayTimeStats();
+	UpdateCoopTest();
 #endif
 
+	UpdateNetSession();
+
 	int aUpdateCount = 1;
-	if (gSlowMo)
+	if (IsNetGame())
+	{
+		// the relay sets the pace
+	}
+	else if (gSlowMo)
 	{
 		++gSlowMoCounter;
 		if (gSlowMoCounter < 4)
@@ -1586,6 +1845,14 @@ void LawnApp::UpdateFrames()
 
 	for (int i = 0; i < aUpdateCount; i++)
 	{
+		if (IsNetGame())
+		{
+			UpdateNetGame();
+			SexyApp::UpdateFrames();
+			mMusic->MusicUpdate();
+			continue;
+		}
+
 		mAppCounter++;
 
 		if (mBoard)
@@ -1639,6 +1906,35 @@ void LawnApp::LoadGroup(const char* theGroupName, int theGroupAveMsToLoad)
 	}
 }
 
+// Some translated versions of the game ship this font with black bars running above and below the letters, which show up
+// as black blocks around them. No letter is black over such a width.
+static void RemoveFontBars(_Font* theFont)
+{
+	constexpr int MIN_BAR_WIDTH = 100;
+	ImageFont* aFont = dynamic_cast<ImageFont*>(theFont);
+	if (!aFont || aFont->mFontData->mFontLayerList.empty())
+		return;
+	MemoryImage* anImage = aFont->mFontData->mFontLayerList.front().mImage;
+	uint32_t* aBits = anImage ? anImage->GetBits() : nullptr;
+	if (!aBits)
+		return;
+	auto aIsBlack = [](uint32_t thePixel) { return (thePixel >> 24) > 200 && (thePixel & 0xE0E0E0) == 0; };
+	for (int y = 0; y < anImage->mHeight; y++)
+	{
+		uint32_t* aRow = aBits + static_cast<size_t>(y) * anImage->mWidth;
+		for (int x = 0; x < anImage->mWidth;)
+		{
+			int anEnd = x;
+			while (anEnd < anImage->mWidth && aIsBlack(aRow[anEnd]))
+				anEnd++;
+			if (anEnd - x >= MIN_BAR_WIDTH)
+				std::fill(aRow + x, aRow + anEnd, 0);
+			x = anEnd + 1;
+		}
+	}
+	anImage->BitsChanged();
+}
+
 void LawnApp::LoadingThreadProc()
 {
 	if (!mResourceManager->AcquireGroup("LoaderBar"))
@@ -1676,6 +1972,7 @@ void LawnApp::LoadingThreadProc()
 	LoadGroup("LoadingFonts", 54);
 	if (mLoadingFailed || mShutdown || mCloseRequest)
 		return;
+	RemoveFontBars(FONT_HOUSEOFTERROR28);
 	mDefaultFont = FONT_PICO129; // framework widgets fall back to this when no font is set
 
 	aHesitationResources.EndBracket();
@@ -1737,6 +2034,15 @@ void LawnApp::LoadingCompleted()
 	SafeDeleteWidget(mTitleScreen.release());
 
 	mResourceManager->DeleteImage("IMAGE_TITLESCREEN");
+
+#ifdef PVZP_DEBUG
+	if (mCoopTestStage > 0 && mPlayerInfo)
+	{
+		mCoopMode = true;
+		PreNewGame(static_cast<GameMode>(static_cast<int>(GameMode::GAMEMODE_SURVIVAL_ENDLESS_STAGE_1) + mCoopTestStage - 1), false);
+		return;
+	}
+#endif
 
 	ShowGameSelector();
 }
@@ -1959,7 +2265,7 @@ void LawnApp::CenterDialog(Dialog* theDialog, int theWidth, int theHeight)
 
 void LawnApp::PlayFoley(FoleyType theFoleyType)
 {
-	if (!mMuteSoundsForCutscene)
+	if (!mMuteSoundsForCutscene && !(mNetSession && mNetSession->IsCatchingUp()))
 	{
 		mSoundSystem->PlayFoley(theFoleyType);
 	}
@@ -1967,7 +2273,7 @@ void LawnApp::PlayFoley(FoleyType theFoleyType)
 
 void LawnApp::PlayFoleyPitch(FoleyType theFoleyType, float thePitch)
 {
-	if (!mMuteSoundsForCutscene)
+	if (!mMuteSoundsForCutscene && !(mNetSession && mNetSession->IsCatchingUp()))
 	{
 		mSoundSystem->PlayFoleyPitch(theFoleyType, thePitch);
 	}
@@ -2262,6 +2568,8 @@ SeedType LawnApp::GetAwardSeedForLevel(int theLevel)
 
 int LawnApp::GetSeedsAvailable()
 {
+	if (mCoopMode)
+		return 49; // co-op unlocks everything, so every player brings the same rules
 	int aLevel = mPlayerInfo->GetLevel();
 	if (HasFinishedAdventure() || aLevel > 50)
 	{
@@ -2274,6 +2582,9 @@ int LawnApp::GetSeedsAvailable()
 
 bool LawnApp::HasSeedType(SeedType theSeedType)
 {
+	if (mCoopMode)
+		return theSeedType >= SeedType::SEED_PEASHOOTER && theSeedType < SeedType::NUM_SEEDS_IN_CHOOSER;
+
 	if (IsTrialStageLocked() && theSeedType >= SeedType::SEED_JALAPENO)
 		return false;
 
@@ -3211,7 +3522,7 @@ bool LawnApp::CanDoDaisyMode()
 
 void LawnApp::PlaySample(intptr_t theSoundNum)
 {
-	if (!mMuteSoundsForCutscene)
+	if (!mMuteSoundsForCutscene && !(mNetSession && mNetSession->IsCatchingUp()))
 	{
 		SexyAppBase::PlaySample(theSoundNum);
 	}

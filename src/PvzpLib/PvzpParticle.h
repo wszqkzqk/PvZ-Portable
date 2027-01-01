@@ -251,7 +251,7 @@ public:
 public:
 	~PvzpParticleHolder();
 
-	void							InitializeHolder();
+	void							InitializeHolder(unsigned int theCapacity);
 	void							DisposeHolder();
 	PvzpParticleSystem*				AllocParticleSystemFromDef(float theX, float theY, int theRenderOrder, PvzpParticleDefinition* theDefinition, ParticleEffect theParticleEffect);
 	PvzpParticleSystem*				AllocParticleSystem(float theX, float theY, int theRenderOrder, ParticleEffect theParticleEffect);

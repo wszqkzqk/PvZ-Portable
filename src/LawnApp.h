@@ -70,6 +70,8 @@ public:
 	inline void						Reset() { mUnusedLawnMowers = 0; }
 };
 
+namespace Net { class NetSession; }
+
 class LawnApp : public SexyApp
 {
 public:
@@ -134,6 +136,24 @@ public:
 	bool							mDanceMode;
 	bool							mDaisyMode;
 	bool							mSukhbirMode;
+	std::unique_ptr<Net::NetSession> mNetSession; // co-op room, from the lobby to the end of the game
+	std::string						mCoopDefaultHost; // -relay=<host>: suggested until the player has entered another one
+	bool							mCoopMode; // enlarged co-op board; mGameMode is one of the endless survival stages
+#ifdef PVZP_DEBUG
+	int								mCoopTestStage; // -cooptest=<1-5>: jump straight into a co-op stage and auto-pick seeds
+	bool							mCoopBot = false; // -coopbot=1: play by itself, 2: and zoom in and out
+	bool							mCoopBotZoom = false;
+	bool							mCoopBotDialogs = false; // 3: and open menus
+	int								mCoopTestSun = 0; // -coopsun=<n>: starting sun, must be the same for all players
+	int								mCoopTestDrop = 0; // -coopdrop=<turn>: cut the connection once
+	int								mCoopAutoStart = 0; // -coopstart=<n>: the host starts once n players are in
+	std::string						mCoopArgHost;
+	std::string						mCoopArgName = "Player";
+	std::string						mCoopArgJoin;
+	int								mCoopArgCreate = 0;
+	int								mCoopTestCamera; // -coopcam=<y>: initial camera position for tests
+	int								mCoopTestFastTicks; // -coopfast=<n>: run the first n board ticks at 20x
+#endif
 	TrialType						mTrialType;
 	bool							mDebugTrialLocked;
 	bool							mMuteSoundsForCutscene;
@@ -145,7 +165,20 @@ public:
 	bool							KillNewOptionsDialog();
 	void							GotFocus() override;
 	void							LostFocus() override;
+	bool							IsNetGame() const { return mCoopMode && mNetSession != nullptr; }
+	bool							IsCoopReplay() const; // re-simulating turns from before this player (re)joined
+	void							DoCoopDialog();
+	void							CoopCreateRoom(const std::string& theHost, uint16_t thePort, const std::string& theName, int theStage, int theMaxPlayers);
+	void							CoopJoinRoom(const std::string& theHost, uint16_t thePort, const std::string& theName, const std::string& theCode);
+	std::string						GetCoopBuildId();
+	void							UpdateNetSession();
+	void							UpdateNetGame();
+#ifdef PVZP_DEBUG
+	void							UpdateCoopTest();
+#endif
 	void							InitHook() override;
+	bool							WantsPinch() override;
+	void							Pinch(float theScale, float theFromX, float theFromY, float theToX, float theToY) override;
 	void							WriteToRegistry() override;
 	void							ReadFromRegistry() override;
 	void							LoadingThreadProc() override;

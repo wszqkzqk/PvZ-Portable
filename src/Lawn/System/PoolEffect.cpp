@@ -146,6 +146,13 @@ void PoolEffect::PoolEffectDraw(Sexy::Graphics* g, bool theIsNight)
 		}
 		return;
 	}
+	// the co-op pool starts two rows lower and is four rows high
+	const bool aIsCoopPool = mApp->mCoopMode && mApp->mBoard;
+	const float aPoolTop = aIsCoopPool ? 449.0f : 279.0f;
+	const float aPoolScaleY = aIsCoopPool ? (162.0f + 170.0f) / 162.0f : 1.0f;
+	const float aClipOffsetX = aIsCoopPool ? g->mTransX : 0.0f;
+	const float aClipOffsetY = aIsCoopPool ? g->mTransY : 0.0f;
+
 	//pool background
 	float aGridSquareX = IMAGE_POOL->GetWidth() / 15.0f;
 	float aGridSquareY = IMAGE_POOL->GetHeight() / 5.0f;
@@ -221,11 +228,11 @@ void PoolEffect::PoolEffectDraw(Sexy::Graphics* g, bool theIsNight)
 					if (aLayer == 2) //caustic effect
 					{
 						pVert->x = (704.0f / 15.0f) * aIndexX + 45.0f; //x-offset
-						pVert->y = 30.0f * aIndexY + 288.0f; //y-offset
+						pVert->y = aPoolTop + 9.0f + 30.0f * aIndexY * aPoolScaleY; //y-offset
 						pVert->u = aOffsetArray[2][aIndexX][aIndexY][0] + aIndexX / 15.0f;
 						pVert->v = aOffsetArray[2][aIndexX][aIndexY][1] + aIndexY / 5.0f;
 						//use correct colors depending on the scene
-						if (!g->mClipRect.Contains(pVert->x, pVert->y))
+						if (!g->mClipRect.Contains(pVert->x + aClipOffsetX, pVert->y + aClipOffsetY))
 						{
 							pVert->color = 0x00FFFFFFUL;
 						}
@@ -247,10 +254,10 @@ void PoolEffect::PoolEffectDraw(Sexy::Graphics* g, bool theIsNight)
 						//update water outlines
 						pVert->color = 0xFFFFFFFFUL;
 						pVert->x = aIndexX * aGridSquareX + 35.0f;
-						pVert->y = aIndexY * aGridSquareY + 279.0f;
+						pVert->y = aIndexY * aGridSquareY * aPoolScaleY + aPoolTop;
 						pVert->u = aOffsetArray[aLayer][aIndexX][aIndexY][0] + aIndexX / 15.0f;
 						pVert->v = aOffsetArray[aLayer][aIndexX][aIndexY][1] + aIndexY / 5.0f;
-						if (!g->mClipRect.Contains(pVert->x, pVert->y))
+						if (!g->mClipRect.Contains(pVert->x + aClipOffsetX, pVert->y + aClipOffsetY))
 						{
 							pVert->color = 0x00FFFFFFUL;
 						}

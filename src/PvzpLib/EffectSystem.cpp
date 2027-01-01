@@ -37,7 +37,16 @@ EffectSystem::~EffectSystem()
 	EffectSystemDispose();
 }
 
-void EffectSystem::EffectSystemInitialize()
+void EffectSystem::SetCapacity(unsigned int theCapacity)
+{
+	if (mReanimationHolder->mReanimations.mMaxSize == theCapacity)
+		return;
+	EffectSystemFreeAll();
+	EffectSystemDispose();
+	EffectSystemInitialize(theCapacity);
+}
+
+void EffectSystem::EffectSystemInitialize(unsigned int theCapacity)
 {
 	PVZP_ASSERT(!gEffectSystem);
 	PVZP_ASSERT(!mParticleHolder && !mTrailHolder && !mReanimationHolder && !mAttachmentHolder);
@@ -48,10 +57,10 @@ void EffectSystem::EffectSystemInitialize()
 	mReanimationHolder = std::make_unique<ReanimationHolder>();
 	mAttachmentHolder = std::make_unique<AttachmentHolder>();
 
-	mParticleHolder->InitializeHolder();
-	mTrailHolder->InitializeHolder();
-	mReanimationHolder->InitializeHolder();
-	mAttachmentHolder->InitializeHolder();
+	mParticleHolder->InitializeHolder(theCapacity);
+	mTrailHolder->InitializeHolder(theCapacity);
+	mReanimationHolder->InitializeHolder(theCapacity);
+	mAttachmentHolder->InitializeHolder(theCapacity);
 }
 
 void EffectSystem::EffectSystemDispose()

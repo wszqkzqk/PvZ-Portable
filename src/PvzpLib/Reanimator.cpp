@@ -38,6 +38,7 @@
 #include <format>
 #include <memory>
 #include "graphics/Graphics.h"
+#include "SimMath.h"
 
 constexpr const int NO_BASE_POSE = -2;
 
@@ -601,11 +602,11 @@ void Reanimation::MatrixFromTransform(const ReanimatorTransform& theTransform, S
 	float aSkewX = -DEG_TO_RAD(theTransform.mSkewX);
 	float aSkewY = -DEG_TO_RAD(theTransform.mSkewY);
 
-	theMatrix.m00 = cos(aSkewX) * theTransform.mScaleX;
-	theMatrix.m10 = -sin(aSkewX) * theTransform.mScaleX;
+	theMatrix.m00 = SimMath::Cos(aSkewX) * theTransform.mScaleX;
+	theMatrix.m10 = -SimMath::Sin(aSkewX) * theTransform.mScaleX;
 	theMatrix.m20 = 0.0f;
-	theMatrix.m01 = sin(aSkewY) * theTransform.mScaleY;
-	theMatrix.m11 = cos(aSkewY) * theTransform.mScaleY;
+	theMatrix.m01 = SimMath::Sin(aSkewY) * theTransform.mScaleY;
+	theMatrix.m11 = SimMath::Cos(aSkewY) * theTransform.mScaleY;
 	theMatrix.m21 = 0.0f;
 	theMatrix.m02 = theTransform.mTransX;
 	theMatrix.m12 = theTransform.mTransY;
@@ -687,7 +688,8 @@ bool Reanimation::DrawTrack(Graphics* g, int theTrackIndex, [[maybe_unused]] int
 	Rect aClipRect = g->mClipRect;
 	if (aTrackInstance->mIgnoreClipRect)
 	{
-		aClipRect = Rect(0, 0, BOARD_WIDTH, BOARD_HEIGHT);
+		// a zoomed board draws in world coordinates, which reach beyond the screen
+		aClipRect = gLawnApp->mCoopMode ? Rect(-2000, -2000, 6000, 6000) : Rect(0, 0, BOARD_WIDTH, BOARD_HEIGHT);
 	}
 
 	Image* aImage = aTransform.mImage;
@@ -812,7 +814,7 @@ bool Reanimation::DrawTrack(Graphics* g, int theTrackIndex, [[maybe_unused]] int
 	{
 		Color aOldColor = g->GetColor();
 		g->SetColor(aColor);
-		g->FillRect(-g->mTransX, -g->mTransY, BOARD_WIDTH, BOARD_HEIGHT);
+		g->FillRect(g->mClipRect.mX - g->mTransX, g->mClipRect.mY - g->mTransY, g->mClipRect.mWidth, g->mClipRect.mHeight);
 		g->SetColor(aOldColor);
 	}
 	return true;
@@ -1151,9 +1153,9 @@ ReanimationHolder::~ReanimationHolder()
 	DisposeHolder();
 }
 
-void ReanimationHolder::InitializeHolder()
+void ReanimationHolder::InitializeHolder(unsigned int theCapacity)
 {
-	mReanimations.DataArrayInitialize(1024U, "reanims");
+	mReanimations.DataArrayInitialize(theCapacity, "reanims");
 }
 
 Reanimation* ReanimationHolder::AllocReanimation(float theX, float theY, int theRenderOrder, ReanimationType theReanimationType)

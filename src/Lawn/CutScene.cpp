@@ -169,7 +169,7 @@ void CutScene::PlaceAZombie(ZombieType theZombieType, int theGridX, int theGridY
 	{
 		aZombie->mPosX += Rand(15) - 20;  //RandRangeInt(-20, -6);
 	}
-	else if (theGridY == 4 && (mApp->CanShowAlmanac() || mApp->CanShowStore()))
+	else if (theGridY == 4 && (mApp->mCoopMode || mApp->CanShowAlmanac() || mApp->CanShowStore()))
 	{
 		aZombie->mPosX += Rand(15);  //RandRangeInt(0, 14);
 	}
@@ -193,6 +193,14 @@ void CutScene::PlaceAZombie(ZombieType theZombieType, int theGridX, int theGridY
 		aZombie->mRow = 0;
 		aZombie->mPosX = 1105.0f;
 		aZombie->mPosY = 480.0f;
+	}
+
+	if (mApp->mCoopMode)
+	{
+		// spread them along the whole street of the taller board
+		constexpr float FEET = 110.0f;
+		const float aStretch = static_cast<float>(mBoard->WorldHeight() - LAWN_YMIN) / (BOARD_HEIGHT - LAWN_YMIN);
+		aZombie->mPosY = (aZombie->mPosY + FEET - LAWN_YMIN) * aStretch + LAWN_YMIN - FEET;
 	}
 }
 
@@ -373,7 +381,7 @@ void CutScene::PreloadResources()
 	{
 		ReanimatorEnsureDefinitionLoaded(ReanimationType::REANIM_CRAZY_DAVE, true);
 	}
-	if (mApp->mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_RAKE])
+	if (!mApp->mCoopMode && mApp->mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_RAKE])
 	{
 		ReanimatorEnsureDefinitionLoaded(ReanimationType::REANIM_RAKE, true);
 	}
@@ -664,6 +672,7 @@ void CutScene::StartLevelIntro()
 {
 	mCutsceneTime = 0;
 	mBoard->mSeedBank->Move(SEED_BANK_OFFSET_X, -IMAGE_SEEDBANK->GetHeight());
+	mBoard->mSeedBank->mScale = 1.0f;
 	mBoard->mMenuButton->mBtnNoDraw = true;
 	mApp->mSeedChooserScreen->mMouseVisible = false;
 	mApp->mSeedChooserScreen->Move(0, SEED_CHOOSER_OFFSET_Y);
@@ -932,6 +941,12 @@ void CutScene::StartLevelIntro()
 	}
 }
 
+// The camera has been to the street and has returned
+bool CutScene::IsBackOnLawn() const
+{
+	return mCutsceneTime >= TimePanLeftEnd + mCrazyDaveTime;
+}
+
 bool CutScene::IsBeforePreloading()
 {
 	return mApp->mGameScene == GameScenes::SCENE_LEVEL_INTRO && !mPreloaded;
@@ -1059,7 +1074,7 @@ void CutScene::AddFlowerPots()
 
 	for (int x = 0; x < aPotColumns; x++)
 	{
-		for (int y = 0; y < MAX_GRID_SIZE_Y; y++)
+		for (int y = 0; y < mBoard->GridRows(); y++)
 		{
 			if (mBoard->CanPlantAt(x, y, SeedType::SEED_FLOWERPOT) == PlantingReason::PLANTING_OK)
 			{
@@ -1171,6 +1186,10 @@ void CutScene::AnimateBoard()
 		int aDarken = PvzpAnimateCurve(aTimeSeedBankRightStart, aTimeSeedBankRightEnd, mCutsceneTime, 255, 128, PvzpCurves::CURVE_EASE_OUT);
 		mBoard->mSeedBank->mCutSceneDarken = aDarken;
 		mBoard->mSeedBank->Move(aSeedBankX, mBoard->mSeedBank->mY);
+		if (mApp->mCoopMode)	// full size was for choosing seeds
+		{
+			mBoard->mSeedBank->mScale = PvzpAnimateCurveFloat(aTimeSeedBankRightStart, aTimeSeedBankRightEnd, mCutsceneTime, 1.0f, Board::COOP_SEED_BANK_SCALE, PvzpCurves::CURVE_EASE_OUT);
+		}
 	}
 
 	// Sod rolling on early adventure levels
@@ -1230,9 +1249,9 @@ void CutScene::AnimateBoard()
 	// Lawn mowers rolling in
 	if (!IsSurvivalRepick())
 	{
-		for (int aGridY = 0; aGridY < MAX_GRID_SIZE_Y; aGridY++)
+		for (int aGridY = 0; aGridY < mBoard->GridRows(); aGridY++)
 		{
-			int aTimeLawnMowerStart = TimeLawnMowerStart[aGridY] + mSodTime + mGraveStoneTime + mCrazyDaveTime;
+			int aTimeLawnMowerStart = TimeLawnMowerStart[aGridY % static_cast<int>(std::size(TimeLawnMowerStart))] + mSodTime + mGraveStoneTime + mCrazyDaveTime;
 			if (mCutsceneTime > aTimeLawnMowerStart)
 			{
 				LawnMower* aLawnMower = mBoard->FindLawnMowerInRow(aGridY);
@@ -1722,7 +1741,7 @@ int CutScene::ParseTalkTimeFromMessage()
 
 void CutScene::ClearUpsellBoard()
 {
-	for (int i = 0; i < MAX_GRID_SIZE_Y; i++)
+	for (int i = 0; i < mBoard->GridRows(); i++)
 	{
 		mBoard->mIceTimer[i] = 0;
 		mBoard->mIceMinX[i] = BOARD_WIDTH;
@@ -1958,7 +1977,7 @@ void CutScene::LoadUpsellBoardRoof()
 	mBoard->mPlantRow[5] = PlantRowType::PLANTROW_DIRT;
 	for (int x = 0; x < MAX_GRID_SIZE_X; x++)
 	{
-		for (int y = 0; y < MAX_GRID_SIZE_Y; y++)
+		for (int y = 0; y < mBoard->GridRows(); y++)
 		{
 			if (mBoard->mPlantRow[y] == PlantRowType::PLANTROW_DIRT)
 			{

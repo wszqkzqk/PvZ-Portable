@@ -48,7 +48,7 @@ void SexyAppBase::MakeWindow()
 {
 	if (mWindow)
 	{
-		SetFullscreen(!mIsWindowed);
+		SetFullscreen(!mIsWindowed && !mHiddenWindow && mTestWindowX < 0);
 	}
 	else
 	{
@@ -66,7 +66,7 @@ void SexyAppBase::MakeWindow()
 		}
 
 		SDL_WindowFlags winFlags = SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE
-			| SDL_WINDOW_HIGH_PIXEL_DENSITY | (!mIsWindowed ? SDL_WINDOW_FULLSCREEN : 0);
+			| SDL_WINDOW_HIGH_PIXEL_DENSITY | (mHiddenWindow ? SDL_WINDOW_HIDDEN : !mIsWindowed && mTestWindowX < 0 ? SDL_WINDOW_FULLSCREEN : 0);
 
 		// Try OpenGL ES 2.0 first (Linux, most Windows drivers, ANGLE, etc.)
 		SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
@@ -119,6 +119,8 @@ void SexyAppBase::MakeWindow()
 
 		SDL_GL_SetSwapInterval(1);
 
+		if (mTestWindowX >= 0)
+			SDL_SetWindowPosition(window.get(), mTestWindowX, 120);
 		mWindow = std::move(window);
 		mContext = std::move(context);
 	}

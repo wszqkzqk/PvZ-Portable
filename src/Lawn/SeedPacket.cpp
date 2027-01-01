@@ -113,6 +113,8 @@ void SeedPacket::FlashIfReady()
 {
 	if (!CanPickUp() || mApp->mEasyPlantingCheat)
 		return;
+	if (mApp->IsNetGame())
+		return; // seed banks differ between players, but effects are part of the shared simulation
 
 	if (!mBoard->HasConveyorBeltSeedBank())
 	{
@@ -962,7 +964,8 @@ void SeedBank::Draw(Graphics* g)
 		g->DrawImage(IMAGE_SEEDBANK, IMAGE_SEEDBANK->mWidth - 12, 0, theSrcRect);
 	}
 
-	for (int i = 0; i < mNumPackets; i++)
+	const bool aShowsOther = mBoard->CoopDrawViewedCards(g);
+	for (int i = 0; i < mNumPackets && !aShowsOther; i++)
 	{
 		SeedPacket* aSeedPacket = &mSeedPackets[i];
 		if (aSeedPacket->mPacketType != SeedType::SEED_NONE && aSeedPacket->BeginDraw(g))
@@ -980,7 +983,7 @@ void SeedBank::Draw(Graphics* g)
 
 	if (!mBoard->HasConveyorBeltSeedBank())
 	{
-		std::string aMoneyLabel = std::to_string(std::max(mBoard->mSunMoney, 0));
+		std::string aMoneyLabel = std::to_string(std::max(mBoard->mSunMoney - mBoard->CoopPendingCost(), 0));
 		Color aMoneyColor(0, 0, 0);
 		if (mBoard->mOutOfMoneyCounter > 0 && mBoard->mOutOfMoneyCounter % 20 < 10)
 		{
@@ -999,6 +1002,8 @@ void SeedBank::Draw(Graphics* g)
 
 bool SeedBank::MouseHitTest(int x, int y, HitResult* theHitResult)
 {
+	x = mX + static_cast<int>((x - mX) / mScale);
+	y = mY + static_cast<int>((y - mY) / mScale);
 	if (x - mX <= mWidth - 5 && mNumPackets > 0)
 	{
 		for (SeedPacket& aSeedPacket : mSeedPackets)
@@ -1017,7 +1022,7 @@ bool SeedBank::MouseHitTest(int x, int y, HitResult* theHitResult)
 
 bool SeedBank::ContainsPoint(int theX, int theY)
 {
-	return theX >= mX && theX < mX + mWidth && theY >= mY && theY < mY + mHeight;
+	return theX >= mX && theX < mX + mWidth * mScale && theY >= mY && theY < mY + mHeight * mScale;
 }
 
 void SeedBank::AddSeed(SeedType theSeedType, bool thePlaceOnLeft)

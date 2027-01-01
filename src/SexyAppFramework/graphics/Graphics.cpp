@@ -42,6 +42,7 @@ void GraphicsState::CopyStateFrom(const GraphicsState* theState)
 	mTransX = theState->mTransX;
 	mTransY = theState->mTransY;
 	mClipRect = theState->mClipRect;
+	mFullRect = theState->mFullRect;
 	mFont = theState->mFont;
 	mColor = theState->mColor;
 	mDrawMode = theState->mDrawMode;
@@ -83,7 +84,7 @@ Graphics::Graphics(Image* theDestImage)
 		mDestImage = &mStaticImage;
 	mIsScreenTarget = mDestImage->IsScreenTarget();
 
-	mClipRect = Rect(0, 0, mDestImage->GetWidth(), mDestImage->GetHeight());
+	SetFullRect(Rect(0, 0, mDestImage->GetWidth(), mDestImage->GetHeight()));
 }
 
 Graphics::~Graphics()
@@ -601,13 +602,13 @@ void Graphics::DrawTrianglesTex(Image *theTexture, const TriVertex theVertices[]
 
 void Graphics::ClearClipRect()
 {
-	mClipRect = Rect(0, 0, mDestImage->GetWidth(), mDestImage->GetHeight());
+	mClipRect = mFullRect;
 }
 
 void Graphics::SetClipRect(int theX, int theY, int theWidth, int theHeight)
 {
 	mClipRect =
-		Rect(0, 0, mDestImage->GetWidth(), mDestImage->GetHeight()).Intersection(
+		mFullRect.Intersection(
 			Rect(theX + mTransX, theY + mTransY, theWidth, theHeight));
 }
 

@@ -19,6 +19,8 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include "../../Net/NetSession.h"
+#include "../Plus95.h"
 #include "../Board.h"
 #include "../Zombie.h"
 #include "GameButton.h"
@@ -324,6 +326,11 @@ unsigned int SeedChooserScreen::SeedNotRecommendedToPick(SeedType theSeedType)
 
 bool SeedChooserScreen::SeedNotAllowedToPick(SeedType theSeedType)
 {
+	if (gPlus95 && (mApp->mGameMode == GAMEMODE_CHALLENGE_LAST_STAND || mApp->mGameMode == GAMEMODE_CHALLENGE_AIR_RAID))
+	{
+		return theSeedType == SEED_SUNFLOWER || theSeedType == SEED_SUNSHROOM || theSeedType == SEED_TWINSUNFLOWER ||
+			theSeedType == SEED_SEASHROOM || theSeedType == SEED_PUFFSHROOM || theSeedType == SEED_MARIGOLD;
+	}
 	return mApp->mGameMode == GAMEMODE_CHALLENGE_LAST_STAND && (theSeedType == SEED_SUNFLOWER || theSeedType == SEED_SUNSHROOM ||
 		theSeedType == SEED_TWINSUNFLOWER || theSeedType == SEED_SEASHROOM || theSeedType == SEED_PUFFSHROOM);
 }
@@ -429,6 +436,8 @@ void SeedChooserScreen::Draw(Graphics* g)
 	aBoardFrameG.mTransY -= mY;
 	mMenuButton->Draw(&aBoardFrameG);
 	mToolTip->Draw(g);
+	if (mApp->IsNetGame())
+		mBoard->CoopDrawMessage(&aBoardFrameG);
 }
 
 void SeedChooserScreen::UpdateViewLawn()
@@ -520,6 +529,14 @@ void SeedChooserScreen::Update()
 
 	mSeedChooserAge++;
 	mToolTip->Update();
+
+#ifdef PVZP_DEBUG
+	if ((mApp->mCoopTestStage > 0 || mApp->mCoopBot) && mBoard->mCutScene->mSeedChoosing && mMouseVisible && mSeedsInBank < mBoard->mSeedBank->mNumPackets)
+	{
+		PickRandomSeeds();
+		return;
+	}
+#endif
 
 	for (SeedType aSeedType = SEED_PEASHOOTER; aSeedType < NUM_SEEDS_IN_CHOOSER; aSeedType = (SeedType)(aSeedType + 1))
 	{
@@ -1086,9 +1103,29 @@ bool SeedChooserScreen::PickedPlantType(SeedType theSeedType)
 	return false;
 }
 
+void SeedChooserScreen::SendCoopSeeds()
+{
+	// the round starts once every player's choice has arrived
+	Net::Writer aWriter;
+	aWriter.U8(static_cast<int>(Net::Command::Ready)).U8(mBoard->mSeedBank->mNumPackets);
+	for (int anIndex = 0; anIndex < mBoard->mSeedBank->mNumPackets; anIndex++)
+	{
+		const SeedType aSeedType = FindSeedInBank(anIndex);
+		aWriter.U8(aSeedType).U8(aSeedType == SEED_IMITATER ? mChosenSeeds[aSeedType].mImitaterType : SEED_NONE);
+	}
+	mApp->mNetSession->SendCommand(aWriter);
+}
+
 void SeedChooserScreen::CloseSeedChooser()
 {
 	DBG_ASSERT(mBoard->mSeedBank->mNumPackets == mBoard->GetNumSeedsInBank());
+	if (mApp->IsNetGame())
+	{
+		SendCoopSeeds();
+		mMouseVisible = false;
+		mCoopWaiting = true;
+		return;
+	}
 	for (int anIndex = 0; anIndex < mBoard->mSeedBank->mNumPackets; anIndex++)
 	{
 		SeedType aSeedType = FindSeedInBank(anIndex);

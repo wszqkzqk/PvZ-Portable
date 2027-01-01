@@ -697,6 +697,11 @@ void GLInterface::Remove3DData(MemoryImage* theImage)
 
 GLImage* GLInterface::GetScreenImage() { return mScreenImage.get(); }
 
+void GLInterface::SetView(float theScaleX, float theScaleY, float theX, float theY)
+{
+	mRenderer->SetView(theScaleX, theScaleY, theX, theY);
+}
+
 void GLInterface::UpdateViewport()
 {
 	mRenderer->Flush();
@@ -791,6 +796,21 @@ bool GLInterface::PreDraw()
 void GLInterface::Flush()
 {
 	mRenderer->Flush();
+#ifdef PVZP_DEBUG
+	if (!mTestShotPath.empty())
+	{
+		GLint aViewport[4];
+		glGetIntegerv(GL_VIEWPORT, aViewport);
+		if (SDL_Surface* aSurface = SDL_CreateSurface(aViewport[2], aViewport[3], SDL_PIXELFORMAT_RGBA32))
+		{
+			glReadPixels(aViewport[0], aViewport[1], aViewport[2], aViewport[3], GL_RGBA, GL_UNSIGNED_BYTE, aSurface->pixels);
+			SDL_FlipSurface(aSurface, SDL_FLIP_VERTICAL);
+			SDL_SaveBMP(aSurface, mTestShotPath.c_str());
+			SDL_DestroySurface(aSurface);
+		}
+		mTestShotPath.clear();
+	}
+#endif
 #ifdef __SWITCH__
 	eglSwapBuffers(mApp->mWindow, mApp->mSurface);
 #else

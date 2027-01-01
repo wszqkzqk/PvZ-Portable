@@ -239,6 +239,7 @@ FoleyInstance* SoundSystemGetFreeInstanceIndex(PvzpFoley* theSoundSystem, FoleyT
 
 void PvzpFoley::PlayFoleyPitch(FoleyType theFoleyType, float thePitch)
 {
+	const Sexy::RandStreamScope aLocalRand(false); // what is audible differs between co-op players
 	const FoleyParams* aFoleyParams = LookupFoley(theFoleyType);
 	SoundSystemReleaseFinishedInstances(this);
 	if (SoundSystemHasFoleyPlayedTooRecently(this, theFoleyType) && !TestBit(aFoleyParams->mFoleyFlags, FoleyFlags::FOLEYFLAGS_LOOP))
@@ -295,6 +296,7 @@ void PvzpFoley::PlayFoley(FoleyType theFoleyType)
 {
 	const FoleyParams* aFoleyParams = LookupFoley(theFoleyType);
 	float aPitch = 0.0f;
+	const Sexy::RandStreamScope aLocalRand(false); // see PlayFoleyPitch
 	if (aFoleyParams->mPitchRange != 0.0f)
 		aPitch = Sexy::Rand(aFoleyParams->mPitchRange);
 	PlayFoleyPitch(theFoleyType, aPitch);

@@ -69,6 +69,7 @@ public:
 	SeedPacket		    mSeedPackets[SEEDBANK_MAX];
 	int32_t			    mCutSceneDarken;
 	int32_t			    mConveyorBeltCounter;
+	float			    mScale = 1.0f; // co-op: smaller while playing, around its position
 
 public:
 	SeedBank();

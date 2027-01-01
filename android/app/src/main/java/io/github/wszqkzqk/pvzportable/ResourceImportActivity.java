@@ -162,7 +162,7 @@ public class ResourceImportActivity extends AppCompatActivity {
     }
 
     private void launchGame() {
-        Intent intent = new Intent(this, PvZPortableActivity.class);
+        Intent intent = new Intent(this, LauncherActivity.class);
         startActivity(intent);
         finish();
     }
