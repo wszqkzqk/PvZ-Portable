@@ -100,13 +100,12 @@ public:
 	int						mDisplayHeight;
 
 	Rect					mPresentationRect;
+	int						mLastPixelWidth = 0;
+	int						mLastPixelHeight = 0;
+	int						mLastWindowWidth = 0;
+	int						mLastWindowHeight = 0;
 
 	std::unique_ptr<GLImage>	mScreenImage;
-
-	int						mNextCursorX;
-	int						mNextCursorY;
-	int						mCursorX;
-	int						mCursorY;
 
 	typedef std::set<MemoryImage*> ImageSet;
 	ImageSet mImageSet;
@@ -131,8 +130,7 @@ public:
 	bool					Init();
 	bool					Redraw(Rect* theClipRect = nullptr);
 	void					SetVideoOnlyDraw(bool videoOnly);
-
-	void					SetCursorPos(int theCursorX, int theCursorY);
+	void					DrawCursor(int theCursorNum, float theX, float theY);
 
 public:
 	bool					PreDraw();

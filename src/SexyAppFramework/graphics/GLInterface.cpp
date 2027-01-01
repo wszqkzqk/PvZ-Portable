@@ -26,6 +26,7 @@
 #include "graphics/Graphics.h"
 #include "graphics/MemoryImage.h"
 #include "graphics/TriVertex.h"
+#include "graphics/VectorCursor.h"
 #include "SexyAppBase.h"
 #include "misc/SexyMatrix.h"
 #include <algorithm>
@@ -661,8 +662,6 @@ GLInterface::GLInterface(SexyAppBase* theApp)
 	mDisplayWidth  = mWidth;
 	mDisplayHeight = mHeight;
 	mPresentationRect = Rect(0, 0, mWidth, mHeight);
-	mNextCursorX = mNextCursorY = 0;
-	mCursorX = mCursorY = 0;
 }
 
 GLInterface::~GLInterface()
@@ -699,7 +698,6 @@ GLImage* GLInterface::GetScreenImage() { return mScreenImage.get(); }
 
 void GLInterface::UpdateViewport()
 {
-	mRenderer->Flush();
 	int vx = 0, vy = 0, vw, vh;
 
 #ifdef __SWITCH__
@@ -718,6 +716,10 @@ void GLInterface::UpdateViewport()
 	if (windowWidth <= 0 || windowHeight <= 0)
 		return;
 
+	if (width == mLastPixelWidth && height == mLastPixelHeight &&
+		windowWidth == mLastWindowWidth && windowHeight == mLastWindowHeight)
+		return;
+
 	vw = width; vh = height;
 
 	// Letterbox to 4:3
@@ -731,11 +733,18 @@ void GLInterface::UpdateViewport()
 		vh = width * 3 / 4;
 		vy = (height - vh) / 2;
 	}
+	if (vw <= 0 || vh <= 0)
+		return;
 
-	glViewport(vx, vy, vw, vh);
+	mLastPixelWidth = width;
+	mLastPixelHeight = height;
+	mLastWindowWidth = windowWidth;
+	mLastWindowHeight = windowHeight;
+
+	mRenderer->SetLetterbox(Rect(0, 0, width, height), Rect(vx, vy, vw, vh), Rect(0, 0, mWidth, mHeight));
 	mPresentationRect = Rect(
 		windowWidth * vx / width,
-		windowHeight * vy / height,
+		windowHeight * (height - vy - vh) / height,
 		windowWidth * vw / width,
 		windowHeight * vh / height);
 }
@@ -743,6 +752,7 @@ void GLInterface::UpdateViewport()
 bool GLInterface::Init()
 {
 	PlatformGLInit();
+	mLastPixelWidth = mLastPixelHeight = mLastWindowWidth = mLastWindowHeight = 0;
 	glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 
 	if (!mRenderer->Init(mWidth, mHeight))
@@ -768,18 +778,17 @@ bool GLInterface::Redraw(Rect*)
 	return true;
 }
 
+void GLInterface::DrawCursor(int theCursorNum, float theX, float theY)
+{
+	DrawVectorCursor(*mRenderer, theCursorNum, theX, theY);
+}
+
 void GLInterface::SetVideoOnlyDraw(bool)
 {
 	mScreenImage = std::unique_ptr<GLImage>(new GLImage(this));
 	mScreenImage->mWidth  = mWidth;
 	mScreenImage->mHeight = mHeight;
 	mScreenImage->SetImageMode(false, false);
-}
-
-void GLInterface::SetCursorPos(int x, int y)
-{
-	mNextCursorX = x;
-	mNextCursorY = y;
 }
 
 bool GLInterface::PreDraw()
@@ -797,9 +806,8 @@ void GLInterface::Flush()
 	SDL_GL_SwapWindow(mApp->mWindow.get());
 #endif
 #ifndef __EMSCRIPTEN__
-	// Clear back buffer after swap (content undefined)
-	glClear(GL_COLOR_BUFFER_BIT);
-#endif // Emscripten: browser composites after rAF, no clear needed
+	mRenderer->ClearBackBuffer(); // swap leaves back buffer contents undefined
+#endif
 }
 
 bool GLInterface::CreateImageTexture(MemoryImage *theImage)
@@ -822,6 +830,7 @@ bool GLInterface::CreateImageTexture(MemoryImage *theImage)
 bool GLInterface::RecoverBits(MemoryImage* theImage)
 {
 	mRenderer->Flush();
+	mRenderer->SetScissorEnabled(false); // glReadPixels is also clipped by GL_SCISSOR_TEST
 	mRenderer->InvalidateTextures();
 	if (!theImage->mRenderData) return false;
 

@@ -131,6 +131,25 @@ Download the unsigned IPA from [Releases](https://github.com/wszqkzqk/PvZ-Portab
 
 To self-host the WebAssembly build, download the WASM archive from [Releases](https://github.com/wszqkzqk/PvZ-Portable/releases) and serve it over HTTP (for example, `python3 -m http.server`). Opening the `.html` file directly via `file://` will not work due to browser security restrictions.
 
+### Gamepad
+
+On SDL-based platforms, gamepads drive a virtual game cursor (Switch keeps its existing button-to-key mapping):
+
+- Left stick / D-Pad: Move the cursor.
+- `A` / `RT`: Left click.
+- `B` / `X`: Right click.
+- Hold `LT`: Slow the cursor for precise placement.
+- `LB` / `RB`: Scroll the focused widget.
+- `Start` / `Back`: Press `Esc`.
+
+### Cursor
+
+By default the game uses the OS cursor on desktop and no cursor on touchscreens, and it always draws its own cursor while a gamepad is in use. To use the game-drawn cursor with a mouse or touchscreen:
+
+- **Desktop**: Press `Alt+C` in-game to toggle it and save the choice. Passing `-gamecursor[=0|1]` overrides the saved choice for that launch without changing it.
+- **Android**: Toggle **Show in-game cursor** on the **Manage Data** screen. The choice is saved automatically, applies the next time the game starts, and also controls cursor display during demo playback.
+- **Demo playback**: Shows the recorded cursor position by default so you can follow the player's actions. Pass `-gamecursor=0` or press `Alt+C` during playback to hide it (`Alt+C` is unavailable in the Android app).
+
 ---
 
 ## Save Data & Conversion Tools
@@ -209,6 +228,7 @@ During replay, the following viewer controls are available:
 - `0`: Toggle uncapped speed (press again to return to `1`×).
 - `→` (or `.`, while paused): Advance one tick.
 - `Alt+Enter`: Toggle fullscreen.
+- `Alt+C`: Toggle the game-drawn cursor.
 
 ---
 

@@ -27,6 +27,7 @@ import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -65,6 +66,7 @@ public class ResourceImportActivity extends AppCompatActivity {
     private Button btnExportSave;
     private Button btnImportSaveZip;
     private Button btnImportSaveDir;
+    private CheckBox checkGameCursor;
     private Button btnLaunchGame;
 
     private final ActivityResultLauncher<String[]> zipPicker =
@@ -113,7 +115,16 @@ public class ResourceImportActivity extends AppCompatActivity {
         btnExportSave = findViewById(R.id.btn_export_save);
         btnImportSaveZip = findViewById(R.id.btn_import_save_zip);
         btnImportSaveDir = findViewById(R.id.btn_import_save_dir);
+        checkGameCursor = findViewById(R.id.check_game_cursor);
         btnLaunchGame = findViewById(R.id.btn_launch_game);
+
+        checkGameCursor.setChecked(PvZPortableActivity.isGameCursorEnabled(this));
+        checkGameCursor.setOnCheckedChangeListener((v, checked) ->
+            getSharedPreferences(PvZPortableActivity.PREFS_NAME, MODE_PRIVATE)
+                .edit()
+                .putBoolean(PvZPortableActivity.PREF_GAME_CURSOR, checked)
+                .apply()
+        );
 
         btnPickZip.setOnClickListener(v ->
             zipPicker.launch(new String[]{"application/zip", "application/x-zip-compressed"})

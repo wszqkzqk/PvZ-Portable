@@ -21,6 +21,7 @@
 
 package io.github.wszqkzqk.pvzportable;
 
+import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
@@ -41,7 +42,19 @@ import java.io.File;
 
 public class PvZPortableActivity extends SDLActivity {
     private static final String TAG = "PvZPortable";
+    static final String PREFS_NAME = "settings";
+    static final String PREF_GAME_CURSOR = "game_cursor";
     private OnBackInvokedCallback mBackCallback;
+
+    static boolean isGameCursorEnabled(Context context) {
+        return context.getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+            .getBoolean(PREF_GAME_CURSOR, false);
+    }
+
+    @Override
+    protected String[] getArguments() {
+        return new String[]{isGameCursorEnabled(this) ? "-gamecursor=1" : "-gamecursor=0"};
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
