@@ -79,17 +79,6 @@ void SexyAppBase::SetFullscreen(bool theFullscreen)
 	}
 }
 
-void SexyAppBase::SetAllowAnyAspect(bool theAllow)
-{
-	mAllowAnyAspect = theAllow;
-	if (mGLInterface && mWindow)
-	{
-		mGLInterface->UpdateViewport();
-		mWidgetManager->Resize(mScreenBounds, mGLInterface->mPresentationRect);
-		mWidgetManager->MarkAllDirty();
-	}
-}
-
 void SexyAppBase::MakeWindow()
 {
 	if (mWindow)

@@ -22,6 +22,7 @@
 package io.github.wszqkzqk.pvzportable;
 
 import android.content.Intent;
+import android.content.pm.ActivityInfo;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Process;
@@ -56,6 +57,18 @@ public class PvZPortableActivity extends SDLActivity {
     protected void onCreate(Bundle savedInstanceState) {
         File extDir = getExternalFilesDir(null);
         if (extDir != null && !extDir.exists()) extDir.mkdirs();
+
+        Intent intent = getIntent();
+        boolean wantsSetup = intent != null && ACTION_SETUP.equals(intent.getAction());
+        if (!wantsSetup && extDir != null) {
+            File resDir = new File(extDir, "resources");
+            wantsSetup = !new File(resDir, "main.pak").exists()
+                && !new File(resDir, "properties/resources.xml").exists();
+        }
+        // Set before window creation; Android 16+ large screens may override portrait with the window's aspect.
+        setRequestedOrientation(wantsSetup
+            ? ActivityInfo.SCREEN_ORIENTATION_USER_PORTRAIT
+            : ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE);
 
         super.onCreate(savedInstanceState);
         hideSystemUI();

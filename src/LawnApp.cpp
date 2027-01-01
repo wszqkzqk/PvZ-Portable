@@ -1240,14 +1240,14 @@ void LawnApp::ShowSetup(const std::string& theMessage)
 
 bool LawnApp::InitGame()
 {
-	if (mAllowAnyAspect)
-		SetAllowAnyAspect(false);
+	SetAllowAnyAspect(false);
 	if (mGamepadCursorActive)
 	{
 		const int aX = std::clamp(static_cast<int>(mGameCursorX), 0, mWidth - 1);
 		const int aY = std::clamp(static_cast<int>(mGameCursorY), 0, mHeight - 1);
 		MoveGameCursor(static_cast<float>(aX), static_cast<float>(aY));
-		mWidgetManager->MouseMove(aX, aY);
+		if (!mRecordingDemoBuffer)
+			mWidgetManager->MouseMove(aX, aY);
 	}
 
 	auto failAssets = [&]() {
@@ -1890,6 +1890,8 @@ void LawnApp::StartPendingDemoSession()
 void LawnApp::PreDisplayHook()
 {
 	SexyApp::PreDisplayHook();
+	if (ShouldShowSetup())
+		SetAllowAnyAspect(true);
 }
 
 

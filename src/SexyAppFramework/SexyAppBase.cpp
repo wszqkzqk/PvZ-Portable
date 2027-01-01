@@ -1956,6 +1956,30 @@ void SexyAppBase::SwitchScreenMode(bool wantWindowed, bool is3d, bool force)
 	mLastTime = static_cast<uint32_t>(SDL_GetTicks());
 }
 
+void SexyAppBase::SetAllowAnyAspect(bool theAllow)
+{
+	if (mAllowAnyAspect == theAllow)
+		return;
+	mAllowAnyAspect = theAllow;
+#if defined(__ANDROID__) && !defined(__TERMUX__)
+	SDL_SetHint(SDL_HINT_ORIENTATIONS, theAllow ? "Portrait PortraitUpsideDown" : "LandscapeLeft LandscapeRight");
+	// SDL re-evaluates SDL_HINT_ORIENTATIONS when the resizable state changes.
+	if (mWindow)
+	{
+		SDL_SetWindowResizable(mWindow.get(), false);
+		SDL_SetWindowResizable(mWindow.get(), true);
+	}
+#endif
+#ifndef __SWITCH__
+	if (mGLInterface && mWindow)
+	{
+		mGLInterface->UpdateViewport();
+		mWidgetManager->Resize(mScreenBounds, mGLInterface->mPresentationRect);
+		mWidgetManager->MarkAllDirty();
+	}
+#endif
+}
+
 void SexyAppBase::SwitchScreenMode(bool wantWindowed)
 {
 	SwitchScreenMode(wantWindowed, Is3DAccelerated());

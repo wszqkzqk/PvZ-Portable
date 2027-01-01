@@ -24,8 +24,7 @@
             android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|uiMode"
             android:exported="true"
             android:hardwareAccelerated="true"
-            android:launchMode="singleInstance"
-            android:screenOrientation="userLandscape">
+            android:launchMode="singleInstance">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -38,11 +37,12 @@
 
         <activity
             android:name=".RelaunchActivity"
-            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:theme="@android:style/Theme.NoTitleBar.Fullscreen"
             android:excludeFromRecents="true"
             android:exported="false"
             android:noHistory="true"
-            android:process=":relaunch" />
+            android:process=":relaunch"
+            android:screenOrientation="userPortrait" />
 
     </application>
 
