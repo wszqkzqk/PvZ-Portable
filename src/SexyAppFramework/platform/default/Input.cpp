@@ -969,6 +969,11 @@ bool SexyAppBase::ProcessDeferredMessages()
 				mWidgetManager->MarkAllDirty();
 				break;
 
+			case SDL_EVENT_WINDOW_EXPOSED:
+				mWidgetManager->MarkAllDirty();
+				mHasPendingDraw = true;
+				break;
+
 			case SDL_EVENT_WINDOW_MINIMIZED:
 				mMinimized = true;
 				RehupFocus();
