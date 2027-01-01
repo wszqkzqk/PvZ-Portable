@@ -7,8 +7,8 @@
         android:shortcutShortLabel="@string/shortcut_manage_data"
         android:shortcutLongLabel="@string/shortcut_manage_data_long">
         <intent
-            android:action="android.intent.action.VIEW"
+            android:action="io.github.wszqkzqk.pvzportable.SETUP"
             android:targetPackage="io.github.wszqkzqk.pvzportable"
-            android:targetClass="io.github.wszqkzqk.pvzportable.ResourceImportActivity" />
+            android:targetClass="io.github.wszqkzqk.pvzportable.PvZPortableActivity" />
     </shortcut>
 </shortcuts>

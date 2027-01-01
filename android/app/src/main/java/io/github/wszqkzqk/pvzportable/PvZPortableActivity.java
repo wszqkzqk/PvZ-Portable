@@ -21,11 +21,10 @@
 
 package io.github.wszqkzqk.pvzportable;
 
-import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
-import android.util.Log;
+import android.os.Process;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.Window;
@@ -41,33 +40,22 @@ import org.libsdl.app.SDLActivity;
 import java.io.File;
 
 public class PvZPortableActivity extends SDLActivity {
-    private static final String TAG = "PvZPortable";
-    static final String PREFS_NAME = "settings";
-    static final String PREF_GAME_CURSOR = "game_cursor";
+    private static final String ACTION_SETUP = "io.github.wszqkzqk.pvzportable.SETUP";
     private OnBackInvokedCallback mBackCallback;
-
-    static boolean isGameCursorEnabled(Context context) {
-        return context.getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
-            .getBoolean(PREF_GAME_CURSOR, false);
-    }
+    private boolean mRelaunching;
 
     @Override
     protected String[] getArguments() {
-        return new String[]{isGameCursorEnabled(this) ? "-gamecursor=1" : "-gamecursor=0"};
+        Intent intent = getIntent();
+        if (intent != null && ACTION_SETUP.equals(intent.getAction()))
+            return new String[]{"-setup"};
+        return new String[0];
     }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         File extDir = getExternalFilesDir(null);
         if (extDir != null && !extDir.exists()) extDir.mkdirs();
-        Log.i(TAG, "Resource dir: " + (extDir != null ? extDir.getAbsolutePath() : "null"));
-
-        if (!hasGameResources(extDir)) {
-            super.onCreate(savedInstanceState);
-            startActivity(new Intent(this, ResourceImportActivity.class));
-            finish();
-            return;
-        }
 
         super.onCreate(savedInstanceState);
         hideSystemUI();
@@ -80,6 +68,34 @@ public class PvZPortableActivity extends SDLActivity {
                 mBackCallback
             );
         }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        if (mRelaunching || intent == null || !ACTION_SETUP.equals(intent.getAction())) return;
+        mRelaunching = true;
+
+        Intent relaunch = new Intent(this, PvZPortableActivity.class)
+            .setAction(ACTION_SETUP)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        Intent trampoline = new Intent(this, RelaunchActivity.class)
+            .putExtra(RelaunchActivity.EXTRA_PID, Process.myPid())
+            .putExtra(RelaunchActivity.EXTRA_INTENT, relaunch);
+        startActivity(trampoline);
+
+        Thread sdlThread = mSDLThread;
+        new Thread(() -> {
+            if (sdlThread != null && sdlThread.isAlive()) {
+                SDLActivity.nativeSendQuit();
+                try {
+                    sdlThread.join(3000);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }
+            Process.killProcess(Process.myPid());
+        }).start();
     }
 
     @Override
@@ -103,6 +119,10 @@ public class PvZPortableActivity extends SDLActivity {
     }
 
     private void dispatchBackToSdl() {
+        if (mSDLThread == null || !mSDLThread.isAlive()) {
+            finishAndRemoveTask();
+            return;
+        }
         SDLActivity.onNativeKeyDown(KeyEvent.KEYCODE_BACK);
         SDLActivity.onNativeKeyUp(KeyEvent.KEYCODE_BACK);
     }
@@ -161,12 +181,5 @@ public class PvZPortableActivity extends SDLActivity {
             requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE;
         }
         super.setRequestedOrientation(requestedOrientation);
-    }
-
-    private static boolean hasGameResources(File dir) {
-        if (dir == null || !dir.isDirectory()) return false;
-        File pak = new File(dir, "main.pak");
-        File props = new File(dir, "properties");
-        return pak.exists() && props.isDirectory();
     }
 }

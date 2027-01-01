@@ -37,9 +37,12 @@
         </activity>
 
         <activity
-            android:name=".ResourceImportActivity"
-            android:exported="true"
-            android:theme="@style/Theme.AppCompat.DayNight.NoActionBar" />
+            android:name=".RelaunchActivity"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:process=":relaunch" />
 
     </application>
 

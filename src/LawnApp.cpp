@@ -26,6 +26,7 @@
 #include <SDL3/SDL.h>
 #include "LawnApp.h"
 #include "FileSystem.h"
+#include <filesystem>
 #include "Resources.h"
 #include "Lawn/LawnCommon.h"
 #include "misc/Log.h"
@@ -55,6 +56,9 @@
 #include "PvzpLib/PvzpParticle.h"
 #include "Lawn/Widget/AwardScreen.h"
 #include "Lawn/Widget/TitleScreen.h"
+#include "Lawn/Widget/SetupDialog.h"
+#include "paklib/PakInterface.h"
+#include "misc/FileDialog.h"
 #include "Lawn/Widget/StoreScreen.h"
 #include "Lawn/Widget/CheatDialog.h"
 #include "Lawn/Widget/GameSelector.h"
@@ -1146,14 +1150,10 @@ bool LawnApp::KillDialog(int theDialogId)
 	return false;
 }
 
-void LawnApp::ShowResourceError(bool doExit)
-{
-	SexyAppBase::ShowResourceError(doExit);
-}
-
 void LawnApp::Init()
 {
 	DoParseCmdLine();
+	mExplicitResDir = !mResourceDir.empty();
 	if (!mCheatKeys)
 	{
 		mOnlyAllowOneCopyToRun = true;
@@ -1180,16 +1180,90 @@ void LawnApp::Init()
 #endif
 	PvzpLogLn("session id: {}", static_cast<long long>(mSessionID));
 
-	if (!mResourceManager->ParseResourcesFile("properties/resources.xml"))
+	if (ShouldShowSetup())
+		ShowSetup();
+	else
+		InitGame();
+}
+
+bool LawnApp::HasValidResources() const
+{
+	return OpenPakFile("properties/resources.xml", "rb") != nullptr;
+}
+
+bool LawnApp::IsValidResourceDir(const std::string& theDir)
+{
+	namespace fs = std::filesystem;
+	std::error_code aEc;
+	const auto aDir = PathFromU8(theDir);
+	if (fs::is_regular_file(aDir / "properties" / "resources.xml", aEc))
+		return true;
+	const auto aPakPath = fs::absolute(aDir / "main.pak", aEc);
+	if (aEc)
+		return false;
+	PakInterface aPak;
+	return aPak.AddPakFile(PathToU8(aPakPath)) && aPak.Contains("properties/resources.xml");
+}
+
+std::string LawnApp::ResolveResourceDir(const std::string& theDefaultDir)
+{
+	if (!IsFileDialogSupported(FileDialogKind::OpenZip))
+		return theDefaultDir;
+	const std::string aManagedDir = GetAppDataPath("resources");
+	return IsValidResourceDir(aManagedDir) ? aManagedDir : theDefaultDir;
+}
+
+void LawnApp::UseResourceDir(const std::string& theDir)
+{
+	mResourceDir = theDir;
+	mResourceManager = std::make_unique<PvzpResourceManager>(this);
+	SetResourceFolder(theDir);
+	gPakInterface->Clear();
+	gPakInterface->AddPakFile(GetResourcePath("main.pak"));
+	InitPropertiesHook();
+}
+
+bool LawnApp::ShouldShowSetup() const
+{
+	return !mPlayingDemoBuffer && !mRecordingDemoBuffer && IsFileDialogSupported(FileDialogKind::OpenZip) &&
+		(mShowSetup || (!HasValidResources() && !mExplicitResDir));
+}
+
+void LawnApp::ShowSetup(const std::string& theMessage)
+{
+	SetAllowAnyAspect(true);
+	auto* aDialog = new SetupDialog(this, theMessage);
+	AddDialog(Dialogs::DIALOG_SETUP, aDialog);
+	mWidgetManager->SetFocus(aDialog);
+	mWidgetManager->MarkAllDirty();
+}
+
+bool LawnApp::InitGame()
+{
+	if (mAllowAnyAspect)
+		SetAllowAnyAspect(false);
+	if (mGamepadCursorActive)
 	{
-		ShowResourceError(true);
-		return;
+		const int aX = std::clamp(static_cast<int>(mGameCursorX), 0, mWidth - 1);
+		const int aY = std::clamp(static_cast<int>(mGameCursorY), 0, mHeight - 1);
+		MoveGameCursor(static_cast<float>(aX), static_cast<float>(aY));
+		mWidgetManager->MouseMove(aX, aY);
 	}
 
+	auto failAssets = [&]() {
+		if (!mExplicitResDir && !mPlayingDemoBuffer && IsFileDialogSupported(FileDialogKind::OpenZip))
+		{
+			mRecordingDemoBuffer = false;
+			ShowSetup("Failed to load game assets. Please re-import a valid main.pak or asset folder.");
+		}
+		else
+			ShowResourceError(true);
+		return false;
+	};
+	if (!mResourceManager->ParseResourcesFile("properties/resources.xml"))
+		return failAssets();
 	if (!mResourceManager->AcquireGroup("Init"))
-	{
-		return;
-	}
+		return failAssets();
 
 	PerfTimer mTimer;
 	mTimer.Start();
@@ -1262,6 +1336,7 @@ void LawnApp::Init()
 	PvzpLogLn("loading: 'loaderbar' {} ms", aDuration);
 #endif
 	mTimer.Start();
+	return true;
 }
 
 bool LawnApp::ChangeDirHook(const char* /*theIntendedPath*/)
@@ -1284,7 +1359,11 @@ bool LawnApp::DebugKeyDown(int theKey)
 
 void LawnApp::HandleCmdLineParam(std::string_view theParamName, std::string_view theParamValue)
 {
-	if (theParamName == "-cheat")
+	if (theParamName == "-setup")
+	{
+		mShowSetup = true;
+	}
+	else if (theParamName == "-cheat")
 	{
 #ifdef PVZP_DEBUG
 		mCheatKeys = true;
@@ -1598,7 +1677,8 @@ void LawnApp::UpdateFrames()
 
 		SexyApp::UpdateFrames();
 
-		mMusic->MusicUpdate();
+		if (mMusic)
+			mMusic->MusicUpdate();
 
 		CheckForGameEnd();
 	}
@@ -1781,6 +1861,30 @@ void LawnApp::ConfirmQuit()
 	LawnDialog* aDialog = (LawnDialog*)DoDialog(Dialogs::DIALOG_QUIT, true, aHeader, aBody, "", Dialog::BUTTONS_OK_CANCEL);
 	aDialog->mLawnYesButton->mLabel = PvzpStringTranslate("[QUIT_BUTTON]");
 	CenterDialog(aDialog, aDialog->mWidth, aDialog->mHeight);
+}
+
+void LawnApp::StartPendingDemoSession()
+{
+	const auto aSession = std::move(*mPendingDemo);
+	mPendingDemo.reset();
+
+	KillDialog(Dialogs::DIALOG_SETUP);
+
+	// Persist Setup cursor changes before BeginDemoSession re-reads the registry.
+	if (aSession.mRecord)
+		RegistryWriteInteger("CustomCursors", mGameCursorPref ? 1 : 0);
+
+	std::string anError;
+	if (!BeginDemoSession(aSession.mRecord, aSession.mPath, anError))
+	{
+		ShowSetup(anError);
+		return;
+	}
+
+	mAppCounter = 0;
+	mAppRandSeed = mRandSeed;
+	if (InitGame() && mPlayingDemoBuffer)
+		StartLoadingThread();
 }
 
 void LawnApp::PreDisplayHook()
@@ -2204,6 +2308,17 @@ bool LawnApp::UpdateAppStep(bool* updated)
 	{
 		Shutdown();
 		return false;
+	}
+	if (mUpdateAppState == UPDATESTATE_PROCESS_DONE || mUpdateAppState == UPDATESTATE_MESSAGES)
+	{
+		if (mStartGameRequested)
+		{
+			mStartGameRequested = false;
+			KillDialog(Dialogs::DIALOG_SETUP);
+			InitGame();
+		}
+		else if (mPendingDemo.has_value())
+			StartPendingDemoSession();
 	}
 	return SexyAppBase::UpdateAppStep(updated);
 }

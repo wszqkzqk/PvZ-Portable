@@ -25,8 +25,10 @@
 #include "ConstEnums.h"
 #include "SexyAppFramework/SexyApp.h"
 #include "PvzpLib/PvzpFoley.h"
-#include <memory>
 #include <cstdint>
+#include <memory>
+#include <optional>
+#include <string>
 
 class Board;
 class GameSelector;
@@ -137,6 +139,16 @@ public:
 	TrialType						mTrialType;
 	bool							mDebugTrialLocked;
 	bool							mMuteSoundsForCutscene;
+	bool							mShowSetup = false;
+	bool							mExplicitResDir = false;
+	bool							mStartGameRequested = false;
+
+	struct PendingDemoSession
+	{
+		bool						mRecord;
+		std::string					mPath;
+	};
+	std::optional<PendingDemoSession> mPendingDemo;
 
 public:
 	LawnApp();
@@ -204,6 +216,14 @@ public:
 	void							Shutdown() override;
 	void							ShutdownHook() override;
 	void							Init() override;
+	bool							InitGame();
+	bool							HasValidResources() const;
+	static bool						IsValidResourceDir(const std::string& theDir);
+	std::string						ResolveResourceDir(const std::string& theDefaultDir) override;
+	void							UseResourceDir(const std::string& theDir);
+	bool							ShouldShowSetup() const;
+	void							ShowSetup(const std::string& theMessage = "");
+	void							StartPendingDemoSession();
 	void							Start() override;
 	Dialog*							NewDialog(int theDialogId, bool isModal, const std::string& theDialogHeader, const std::string& theDialogLines, const std::string& theDialogFooter, int theButtonMode) override;
 	bool							KillDialog(int theDialogId) override;
@@ -227,7 +247,6 @@ public:
 	bool							IsContinuousChallenge();
 	bool					IsArtChallenge();
 	bool							NeedPauseGame();
-	virtual void					ShowResourceError(bool doExit = false);
 	void							ToggleSlowMo();
 	void							ToggleFastMo();
 	void							PlayFoley(FoleyType theFoleyType);
