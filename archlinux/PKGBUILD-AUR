@@ -23,14 +23,8 @@ makedepends=(
     git
     ninja
 )
-source=(
-    "${pkgname}::git+${url}.git#tag=${pkgver}"
-    # IMPORTANT: You must create this file yourself using assets from your legally owned copy.
-    # See archlinux/README.md in the source tree for instructions.
-    "file://Plants_vs._Zombies_1.2.0.1073_EN.zip"
-)
-sha256sums=('SKIP'
-            'SKIP')
+source=("${pkgname}::git+${url}.git#tag=${pkgver}")
+sha256sums=('SKIP')
 
 pkgver() {
     cd "${pkgname}"
@@ -45,15 +39,8 @@ build() {
 }
 
 package() {
-    mkdir -p "${pkgdir}/usr/share/pvz-portable"
-    install -Dm644 "main.pak" "${pkgdir}/usr/share/pvz-portable/main.pak"
-    cp -r "properties" "${pkgdir}/usr/share/pvz-portable"
-
-    install -Dm755 "build/pvz-portable" "${pkgdir}/usr/share/pvz-portable/pvz-portable"
-    install -Dm755 "${pkgname}/archlinux/pvz-portable.sh" "${pkgdir}/usr/bin/pvz-portable"
+    DESTDIR="${pkgdir}" cmake --install build
 
     install -Dm644 "${pkgname}/LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
     install -Dm644 "${pkgname}/COPYING" "${pkgdir}/usr/share/licenses/${pkgname}/COPYING"
-    install -Dm644 "${pkgname}/archlinux/io.github.wszqkzqk.pvz-portable.desktop" "${pkgdir}/usr/share/applications/io.github.wszqkzqk.pvz-portable.desktop"
-    install -Dm644 "${pkgname}/icon.png" "${pkgdir}/usr/share/pixmaps/io.github.wszqkzqk.pvz-portable.png"
 }

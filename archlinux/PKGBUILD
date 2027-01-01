@@ -23,18 +23,8 @@ makedepends=(
     git
     ninja
 )
-source=(
-    "${pkgname}::git+file://${startdir}/.."
-    # IMPORTANT: You must create this file yourself using assets from your legally owned copy.
-    # See archlinux/README.md for instructions.
-    "Plants_vs._Zombies_1.2.0.1073_EN.zip"
-    "pvz-portable.sh"
-    "io.github.wszqkzqk.pvz-portable.desktop"
-)
-sha256sums=('SKIP'
-            'SKIP'
-            '3793a8b4ceac2d7dd1f0a30882d4510274ab5209fb2f736e04544c8793f9118a'
-            'c06a50aedf4698d7ad1368bc69fbcdbf2f00925688353bbf4b3ef4c288d5f36b')
+source=("${pkgname}::git+file://${startdir}/..")
+sha256sums=('SKIP')
 
 pkgver() {
     cd "${pkgname}"
@@ -49,15 +39,8 @@ build() {
 }
 
 package() {
-    mkdir -p "${pkgdir}/usr/share/pvz-portable"
-    install -Dm644 "main.pak" "${pkgdir}/usr/share/pvz-portable/main.pak"
-    cp -r "properties" "${pkgdir}/usr/share/pvz-portable"
-
-    install -Dm755 "build/pvz-portable" "${pkgdir}/usr/share/pvz-portable/pvz-portable"
-    install -Dm755 "pvz-portable.sh" "${pkgdir}/usr/bin/pvz-portable"
+    DESTDIR="${pkgdir}" cmake --install build
 
     install -Dm644 "${pkgname}/LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
     install -Dm644 "${pkgname}/COPYING" "${pkgdir}/usr/share/licenses/${pkgname}/COPYING"
-    install -Dm644 "io.github.wszqkzqk.pvz-portable.desktop" "${pkgdir}/usr/share/applications/io.github.wszqkzqk.pvz-portable.desktop"
-    install -Dm644 "${pkgname}/icon.png" "${pkgdir}/usr/share/pixmaps/io.github.wszqkzqk.pvz-portable.png"
 }

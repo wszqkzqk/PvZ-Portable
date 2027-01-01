@@ -327,3 +327,20 @@ elseif (IOS)
 			PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
 	endif()
 endif()
+
+include(GNUInstallDirs)
+if(NOT ANDROID AND NOT NINTENDO_SWITCH AND NOT EMSCRIPTEN)
+	install(TARGETS pvz-portable
+		RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+		BUNDLE DESTINATION .
+	)
+	if(UNIX AND NOT APPLE)
+		install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/io.github.wszqkzqk.pvz-portable.desktop
+			DESTINATION ${CMAKE_INSTALL_DATADIR}/applications
+		)
+		install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/icon.png
+			DESTINATION ${CMAKE_INSTALL_DATADIR}/pixmaps
+			RENAME io.github.wszqkzqk.pvz-portable.png
+		)
+	endif()
+endif()
