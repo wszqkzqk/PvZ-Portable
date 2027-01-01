@@ -151,7 +151,6 @@ LawnApp::LawnApp()
 	mProductVersion = PVZP_VERSION;
 	mBuildNum = PVZP_BUILD_NUMBER;
 	mCommitDate = PVZP_COMMIT_DATE;
-	mCustomCursorsEnabled = false;
 	mPlayerInfo = nullptr;
 	mLastLevelStats = std::make_unique<LevelStats>();
 	mFirstTimeGameSelector = true;

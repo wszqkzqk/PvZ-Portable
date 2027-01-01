@@ -31,6 +31,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#include <span>
 #include <utility>
 #include <vector>
 
@@ -169,6 +170,7 @@ public:
 		GLenum blendDst = GL_ONE_MINUS_SRC_ALPHA;
 		GLint filter = GL_NEAREST;
 		uint8_t imageFilter = 0; // per-vertex, does not split batches
+		bool unclipped = false;  // bypasses the 4:3 scene scissor
 	};
 
 	struct DrawCommand
@@ -181,6 +183,7 @@ public:
 		int indexCount;
 		std::array<TextureDataPiece*, MAX_TEXTURE_SLOTS> pieces;
 		int numPieces;
+		bool unclipped;
 	};
 
 	UniqueGLProgram mProgram;
@@ -198,6 +201,8 @@ public:
 	GLenum mAppliedBlendSrc = GL_SRC_ALPHA;
 	GLenum mAppliedBlendDst = GL_ONE_MINUS_SRC_ALPHA;
 	bool mAppliedBlendValid = false;
+	bool mScissorDisabled = false;
+	bool mScissorCacheValid = false;
 	std::array<TextureDataPiece*, MAX_TEXTURE_SLOTS> mBoundPieces = {};
 	int mActiveTexUnit = 0;
 
@@ -215,6 +220,10 @@ public:
 	void SetImageFilter(ImageFilter theFilter) { mBatchState.imageFilter = static_cast<uint8_t>(theFilter); }
 	void InvalidateTextures() { mBoundPieces.fill(nullptr); }
 	void Flush() { Submit(); }
+	void SetLetterbox(const Rect& theWindow, const Rect& theView, const Rect& theLogical);
+	void SetScissorEnabled(bool theEnabled);
+	void ClearBackBuffer();
+	void EmitOverlayTris(std::span<const GLVertex> theTris, float theOffsetX, float theOffsetY);
 
 	void SelectUnit(int unit);
 	void ApplyCommand(const DrawCommand& cmd);

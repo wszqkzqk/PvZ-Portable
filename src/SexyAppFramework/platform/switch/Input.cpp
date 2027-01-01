@@ -51,6 +51,10 @@ void SexyAppBase::InitInput()
 		mMouseIn = true;
 }
 
+void SexyAppBase::CloseInput()
+{
+}
+
 bool SexyAppBase::StartTextInput(std::string& theInput)
 {
 	char buf[512] = {0};
@@ -132,6 +136,7 @@ bool SexyAppBase::ProcessDeferredMessages()
 		x = (int)state.touches[0].x;
 		y = (int)state.touches[0].y;
 		mWidgetManager->RemapMouse(x, y);
+		MoveGameCursor(static_cast<float>(x), static_cast<float>(y));
 		mWidgetManager->MouseMove(x, y);
 	}
 

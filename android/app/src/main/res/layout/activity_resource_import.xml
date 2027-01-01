@@ -101,6 +101,24 @@
             android:text="@string/btn_import_save_dir"
             android:layout_marginBottom="32dp" />
 
+        <!-- Options section -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/section_options"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:textColor="#FFFFFFFF"
+            android:layout_marginBottom="4dp" />
+
+        <CheckBox
+            android:id="@+id/check_game_cursor"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/check_game_cursor"
+            android:textColor="#FFFFFFFF"
+            android:layout_marginBottom="24dp" />
+
         <!-- Launch -->
         <Button
             android:id="@+id/btn_launch_game"

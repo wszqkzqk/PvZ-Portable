@@ -16,6 +16,9 @@
     <string name="btn_import_save_zip">Import Save ZIP</string>
     <string name="btn_import_save_dir">Import Save Folder</string>
 
+    <string name="section_options">Options</string>
+    <string name="check_game_cursor">Show in-game cursor</string>
+
     <string name="btn_launch_game">Start Game</string>
 
     <string name="import_success">Import completed successfully!</string>

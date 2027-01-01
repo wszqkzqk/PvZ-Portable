@@ -25,6 +25,7 @@
 #include "SexyAppBase.h"
 #include "graphics/Graphics.h"
 #include "graphics/TriVertex.h"
+#include "misc/Debug.h"
 #include "misc/Log.h"
 #include <algorithm>
 #include <cstddef>
@@ -208,6 +209,70 @@ GLRenderer::GLRenderer()
 {
 }
 
+void GLRenderer::EmitOverlayTris(std::span<const GLVertex> theTris, float theOffsetX, float theOffsetY)
+{
+	DBG_ASSERTE(theTris.size() % 3 == 0);
+	const int aCount = static_cast<int>(theTris.size());
+	if (aCount == 0)
+		return;
+
+	BatchState aOverlay;
+	aOverlay.unclipped = true;
+	const BatchState aSaved = std::exchange(mBatchState, aOverlay);
+	uint8_t aSlot;
+	GLVertex* dst = BeginEmit(GL_TRIANGLES, aCount, aCount, nullptr, aSlot);
+	mBatchState = aSaved;
+
+	const int aBase = static_cast<int>(dst - mVertices.data());
+	for (int i = 0; i < aCount; ++i)
+	{
+		dst[i] = theTris[i];
+		dst[i].sx += theOffsetX;
+		dst[i].sy += theOffsetY;
+		SetVertexMeta(dst[i], 0, false, 0, 0, GLVertexBlend_Straight);
+	}
+
+	uint16_t* idx = mIndices.data() + mNumIndices - aCount;
+	for (int i = 0; i < aCount; ++i)
+		idx[i] = static_cast<uint16_t>(aBase + i);
+}
+
+void GLRenderer::SetLetterbox(const Rect& theWindow, const Rect& theView, const Rect& theLogical)
+{
+	Submit();
+	glViewport(0, 0, theWindow.mWidth, theWindow.mHeight);
+	glScissor(theView.mX, theView.mY, theView.mWidth, theView.mHeight);
+	mScissorCacheValid = false;
+
+	const float aLeft = -static_cast<float>(theView.mX) * theLogical.mWidth / theView.mWidth;
+	const float aTop = -static_cast<float>(theWindow.mHeight - theView.mY - theView.mHeight) * theLogical.mHeight / theView.mHeight;
+	float ortho[16];
+	MakeOrthoMatrix(
+		aLeft,
+		aLeft + static_cast<float>(theWindow.mWidth) * theLogical.mWidth / theView.mWidth,
+		aTop + static_cast<float>(theWindow.mHeight) * theLogical.mHeight / theView.mHeight,
+		aTop,
+		-10, 10, ortho);
+	glUseProgram(mProgram.Get());
+	glUniformMatrix4fv(mUfViewProjMtx, 1, GL_FALSE, ortho);
+}
+
+void GLRenderer::SetScissorEnabled(bool theEnabled)
+{
+	mScissorDisabled = !theEnabled;
+	mScissorCacheValid = true;
+	if (theEnabled)
+		glEnable(GL_SCISSOR_TEST);
+	else
+		glDisable(GL_SCISSOR_TEST);
+}
+
+void GLRenderer::ClearBackBuffer()
+{
+	SetScissorEnabled(false);
+	glClear(GL_COLOR_BUFFER_BIT);
+}
+
 bool GLRenderer::Init(int theWidth, int theHeight)
 {
 	Submit();
@@ -236,7 +301,7 @@ bool GLRenderer::Init(int theWidth, int theHeight)
 	glEnableVertexAttribArray(4);
 
 	glClearColor(0, 0, 0, 1);
-	glClear(GL_COLOR_BUFFER_BIT);
+	ClearBackBuffer();
 
 	glUseProgram(mProgram.Get());
 	float ortho[16];
@@ -258,6 +323,7 @@ bool GLRenderer::Init(int theWidth, int theHeight)
 
 	mBatchState = {};
 	mAppliedBlendValid = false;
+	mScissorCacheValid = false;
 	mActiveTexUnit = 0;
 	InvalidateTextures();
 	return true;
@@ -274,6 +340,9 @@ void GLRenderer::SelectUnit(int unit)
 
 void GLRenderer::ApplyCommand(const DrawCommand& cmd)
 {
+	if (!mScissorCacheValid || mScissorDisabled != cmd.unclipped)
+		SetScissorEnabled(!cmd.unclipped);
+
 	if (!mAppliedBlendValid || mAppliedBlendSrc != cmd.blendSrc || mAppliedBlendDst != cmd.blendDst)
 	{
 		glBlendFunc(cmd.blendSrc, cmd.blendDst);
@@ -336,7 +405,8 @@ uint8_t GLRenderer::AcquireSlot(GLenum mode, TextureDataPiece* piece)
 	if (!mCommands.empty())
 	{
 		DrawCommand& last = mCommands.back();
-		if (last.mode == mode && last.blendSrc == mBatchState.blendSrc && last.blendDst == mBatchState.blendDst)
+		if (last.mode == mode && last.blendSrc == mBatchState.blendSrc && last.blendDst == mBatchState.blendDst &&
+			last.unclipped == mBatchState.unclipped)
 		{
 			if (piece == nullptr)
 				return 0;
@@ -356,7 +426,17 @@ uint8_t GLRenderer::AcquireSlot(GLenum mode, TextureDataPiece* piece)
 		}
 	}
 
-	DrawCommand cmd{ mode, mBatchState.blendSrc, mBatchState.blendDst, mBatchState.filter, mNumIndices, 0, {}, 0 };
+	DrawCommand cmd{
+		.mode = mode,
+		.blendSrc = mBatchState.blendSrc,
+		.blendDst = mBatchState.blendDst,
+		.filter = mBatchState.filter,
+		.firstIndex = mNumIndices,
+		.indexCount = 0,
+		.pieces = {},
+		.numPieces = 0,
+		.unclipped = mBatchState.unclipped,
+	};
 	if (piece != nullptr)
 	{
 		cmd.pieces[0] = piece;
