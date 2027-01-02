@@ -71,14 +71,13 @@ void PlayerInfo::SyncSummary(DataSync& theSync)
 
 void PlayerInfo::SyncDetails(DataSync& theSync)
 {
-	if (theSync.GetReader())
+	if (theSync.mReader)
 	{
 		Reset();
 	}
 
 	int aVersion = gUserVersion;
 	theSync.SyncUInt32(aVersion);
-	theSync.SetVersion(aVersion);
 	if (aVersion != gUserVersion)
 	{
 		return;
@@ -128,14 +127,14 @@ void PlayerInfo::SyncDetails(DataSync& theSync)
 	{
 		uint16_t aAchievementValue = mEarnedAchievements[i] ? 1 : 0;
 		theSync.SyncUInt16(aAchievementValue);
-		if (theSync.GetReader())
+		if (theSync.mReader)
 		{
 			mEarnedAchievements[i] = (aAchievementValue != 0);
 			mShownAchievements[i] = mEarnedAchievements[i];
 		}
 	}
 
-	if (theSync.GetReader())
+	if (theSync.mReader)
 	{
 		try
 		{

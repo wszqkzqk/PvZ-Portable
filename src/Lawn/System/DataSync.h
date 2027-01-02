@@ -82,20 +82,14 @@ public:
 
 class DataSync
 {
-protected:
+public:
 	DataReader*				mReader = nullptr;
 	DataWriter*				mWriter = nullptr;
-	int						mVersion = 0;
 
-public:
 	DataSync(DataReader& theReader);
 	DataSync(DataWriter& theWriter);
 	~DataSync() = default;
 
-	inline void				SetReader(DataReader* theReader) { mReader = theReader; }
-	inline void				SetWriter(DataWriter* theWriter) { mWriter = theWriter; }
-	inline DataReader*		GetReader() { return mReader; }
-	inline DataWriter*		GetWriter() { return mWriter; }
 	void					SyncBytes(void* theData, uint32_t theDataLen);
 	void					SyncUInt64(uint64_t& theNum);
 	template <typename T, std::enable_if_t<std::is_integral_v<T> && !std::is_same_v<T, bool>, int> = 0>
@@ -145,8 +139,6 @@ public:
 	void					SyncFloat(float& theFloat);
 	void					SyncDouble(double& theDouble);
 	void					SyncString(std::string& theStr);
-	inline void				SetVersion(int theVersion) { mVersion = theVersion; }
-	inline int				GetVersion() const { return mVersion; }
 };
 
 #endif
