@@ -1,10 +1,15 @@
 [Desktop Entry]
 Name=PvZ Portable
 Comment=Community reimplementation of Plants vs. Zombies GOTY — 100% authentic PvZ experience
-Exec=/usr/bin/pvz-portable
+Exec=pvz-portable
 Icon=io.github.wszqkzqk.pvz-portable
 Terminal=false
 Type=Application
 Categories=Game;
 StartupWMClass=io.github.wszqkzqk.pvz-portable
-TryExec=/usr/bin/pvz-portable
+TryExec=pvz-portable
+Actions=ManageData;
+
+[Desktop Action ManageData]
+Name=Manage Data
+Exec=pvz-portable -setup

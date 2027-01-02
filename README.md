@@ -45,12 +45,12 @@
 
 | Platform | Resource & Data Location | Status |
 | :--- | :--- | :--- |
-| **Linux** | Executable dir (resources); per-user app-data (saves/caches) | Fully supported |
-| **Windows** | Executable dir (resources); per-user app-data (saves/caches) | Fully supported |
-| **macOS** | Executable dir (resources); per-user app-data (saves/caches) | Fully supported |
-| **BSD Family** | Executable dir (resources); per-user app-data (saves/caches) | Supported (verified on FreeBSD) |
-| **Haiku** | Executable dir (resources); per-user app-data (saves/caches) | Partially works (no music) |
-| **Android** | `Android/data/io.github.wszqkzqk.pvzportable/files/` | Fully supported |
+| **Linux** | Per-user app-data (imported resources, saves/caches); executable dir fallback (portable resources) | Fully supported |
+| **Windows** | Per-user app-data (imported resources, saves/caches); executable dir fallback (portable resources) | Fully supported |
+| **macOS** | Per-user app-data (imported resources, saves/caches); executable dir fallback (portable resources) | Fully supported |
+| **BSD Family** | Per-user app-data (imported resources, saves/caches); executable dir fallback (portable resources) | Supported (verified on FreeBSD) |
+| **Haiku** | Per-user app-data (imported resources, saves/caches); executable dir fallback (portable resources) | Partially works (no music) |
+| **Android** | `Android/data/io.github.wszqkzqk.pvzportable/files/resources/` (resources), `files/userdata/` (saves) | Fully supported |
 | **iOS / iPadOS** | App Documents directory (via iOS Files app / Finder) | Supported (sideload via unsigned IPA) |
 | **Web (WASM)** | Browser IndexedDB (saves), OPFS (cached resources); resources loaded locally at runtime | Fully supported (requires HTTP server) |
 | **Nintendo Switch** | `sdmc:/switch/PvZPortable` | Works on real hardware (Kenji-NX crashes on boot) |
@@ -86,7 +86,7 @@ This script generates `pvz-portable.xml` inside the `properties/` directory next
 
 ### Desktop (Linux, Windows, macOS, BSD, etc.)
 
-Place `main.pak` and the `properties/` folder in the same directory as the `pvz-portable` executable. By default, the game resolves read-only resources relative to the executable directory, so you can launch it from any working directory.
+Import `main.pak` and `properties/` once via the built-in **Setup** screen (opens automatically when no assets are found, via the **Manage Data** launcher action on Linux, or via `-setup`); imported assets are stored under `resources/` in the application data directory below and used on subsequent launches. Alternatively, place `main.pak` and `properties/` next to the `pvz-portable` executable for portable use when no assets have been imported, or pass `-resdir <path>` to run with a specific asset directory.
 
 Per-user writable files are stored separately in your operating system's standard application data directory under `io.github.wszqkzqk/PvZPortable`:
 - **Linux:** `~/.local/share/io.github.wszqkzqk/PvZPortable/`
@@ -94,6 +94,7 @@ Per-user writable files are stored separately in your operating system's standar
 - **macOS:** `~/Library/Application Support/io.github.wszqkzqk/PvZPortable/`
 
 Inside this directory, the game maintains:
+- `resources/`: Game assets (`main.pak` and `properties/`) imported via the **Setup** screen.
 - `userdata/`: Player profiles and mid-level save files.
 - `cache64/` (64-bit builds) or `cache32/` (32-bit builds): Local startup caches for compiled reanimation and definition data. These use native memory layout and are not meant to be shared across machines; if a cache or schema check fails, the game automatically recompiles them from source assets.
 - `registry.regemu`: Persisted game settings.
@@ -102,15 +103,12 @@ Inside this directory, the game maintains:
 
 Download the prebuilt `arm64-v8a` APK from [Releases](https://github.com/wszqkzqk/PvZ-Portable/releases) (or build from source for other ABIs). Requires Android 7.0+.
 
-1. **First Launch:** Install and open the APK. When no assets are detected, the resource import screen opens automatically.
-2. **Import Assets:** Select either:
-   - A ZIP archive containing `main.pak` and `properties/` (at the archive root or inside a single top-level folder such as `PvZ/main.pak`), or
-   - A directory containing `main.pak` and `properties/`.
-3. Tap **Start Game** once import completes.
-4. **Managing Data Later:** Long-press the app icon in your launcher and select **Manage Data** to re-import resources or import/export save files.
+1. **First Launch:** Install and open the APK. When no assets are detected, the in-game **Setup** screen opens automatically.
+2. **Import Assets:** Select a ZIP archive containing `main.pak` and `properties/`, then tap **Start Game** once import completes.
+3. **Managing Data Later:** Long-press the app icon in your launcher and select **Manage Data** to reopen the **Setup** screen for assets and cursor settings; save import/export and demo recording/playback are under **> Advanced**.
 
 *Notes:*
-- All files are stored under `Android/data/io.github.wszqkzqk.pvzportable/files/`. Imports and exports use the Android Storage Access Framework (SAF), so no broad storage permissions are required.
+- Imported assets are stored under `Android/data/io.github.wszqkzqk.pvzportable/files/resources/`. Imports and exports use the Android Storage Access Framework (SAF), so no broad storage permissions are required.
 - The Android build preserves the desktop game's 4:3 aspect ratio and mouse-driven interaction model via SDL3 touch-to-mouse mapping, without mobile-specific UI redesigns.
 
 ### iOS / iPadOS
@@ -146,9 +144,8 @@ On SDL-based platforms, gamepads drive a virtual game cursor (Switch keeps its e
 
 By default the game uses the OS cursor on desktop and no cursor on touchscreens, and it always draws its own cursor while a gamepad is in use. To use the game-drawn cursor with a mouse or touchscreen:
 
-- **Desktop**: Press `Alt+C` in-game to toggle it and save the choice. Passing `-gamecursor[=0|1]` overrides the saved choice for that launch without changing it.
-- **Android**: Toggle **Show in-game cursor** on the **Manage Data** screen. The choice is saved automatically, applies the next time the game starts, and also controls cursor display during demo playback.
-- **Demo playback**: Shows the recorded cursor position by default so you can follow the player's actions. Pass `-gamecursor=0` or press `Alt+C` during playback to hide it (`Alt+C` is unavailable in the Android app).
+- **In-game or Setup screen**: Press `Alt+C` in-game or toggle **Show in-game cursor** on the **Setup** screen (`-setup` on desktop, or long-press → **Manage Data** on Android). The choice is saved across launches. Passing `-gamecursor[=0|1]` overrides the saved choice for that launch without changing it.
+- **Demo playback**: Shows the recorded cursor position by default so you can follow the player's actions. Pass `-gamecursor=0` or press `Alt+C` during playback to hide it.
 
 ---
 
@@ -208,12 +205,15 @@ Both `-flag <value>` and `-flag=<value>` syntaxes are supported:
 
 ### Path Overrides
 
-- `-resdir <path>`: Set the directory where read-only game assets (`main.pak` and `properties/`) are located.
+- `-resdir <path>`: Load game assets (`main.pak` and `properties/`) from `<path>` for this launch (overrides imported and portable assets).
 - `-savedir <path>`: Override the directory used for writable data (saves, caches, settings, and screenshots).
+- `-setup`: Open the **Setup** screen to manage game assets, saves, demos, and cursor settings.
 
 ### Recording and Playing Back Gameplay
 
-Demo files (`.dmo`) record deterministic input and RNG state for debugging and regression testing. Automatically named recordings are written to the current working directory:
+Demo files (`.dmo`) record deterministic input and RNG state for debugging and regression testing. On the **Setup** screen (`-setup` on desktop, or long-press → **Manage Data** on Android), **Record...** asks where to save the recording and **Play...** replays any chosen `.dmo` file directly.
+
+On the command line, automatically named recordings are written to the current working directory:
 
 - `-record [<path>]`: Record the session to `pvzp-YYYYMMDD-HHMMSS[-N].dmo`, or to `<path>` if specified.
 - `-recnum <N>`: Record a new session and retain only the `N` most recent auto-named `pvzp-*.dmo` files (custom-named files are untouched).

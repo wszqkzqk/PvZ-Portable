@@ -43,6 +43,12 @@ PakInterface::~PakInterface()
 {
 }
 
+void PakInterface::Clear()
+{
+	mPakRecordMap.clear();
+	mPakCollectionList.clear();
+}
+
 // Normalize path for pak lookup: forward slashes, lexically resolved, relative to resource folder.
 std::string PakInterface::NormalizePakPath(std::string_view theFileName)
 {

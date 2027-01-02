@@ -659,6 +659,8 @@ GLInterface::GLInterface(SexyAppBase* theApp)
 	mApp = theApp;
 	mWidth  = mApp->mWidth;
 	mHeight = mApp->mHeight;
+	mFixedWidth = mWidth;
+	mFixedHeight = mHeight;
 	mDisplayWidth  = mWidth;
 	mDisplayHeight = mHeight;
 	mPresentationRect = Rect(0, 0, mWidth, mHeight);
@@ -716,15 +718,32 @@ void GLInterface::UpdateViewport()
 	if (windowWidth <= 0 || windowHeight <= 0)
 		return;
 
+	const bool aAnyAspect = mApp->mAllowAnyAspect;
 	if (width == mLastPixelWidth && height == mLastPixelHeight &&
-		windowWidth == mLastWindowWidth && windowHeight == mLastWindowHeight)
+		windowWidth == mLastWindowWidth && windowHeight == mLastWindowHeight &&
+		aAnyAspect == mLastAnyAspect)
 		return;
 
+	int aLogicalW = mFixedWidth;
+	int aLogicalH = mFixedHeight;
 	vw = width; vh = height;
 
-	// Letterbox to 4:3
-	if (width * 3 > height * 4)
+	if (aAnyAspect)
 	{
+		if (width >= height)
+		{
+			aLogicalH = 600;
+			aLogicalW = width * 600 / height;
+		}
+		else
+		{
+			aLogicalW = 480;
+			aLogicalH = height * 480 / width;
+		}
+	}
+	else if (width * 3 > height * 4)
+	{
+		// Letterbox to 4:3
 		vw = height * 4 / 3;
 		vx = (width - vw) / 2;
 	}
@@ -736,12 +755,22 @@ void GLInterface::UpdateViewport()
 	if (vw <= 0 || vh <= 0)
 		return;
 
+	if (aLogicalW != mApp->mWidth || aLogicalH != mApp->mHeight)
+	{
+		mApp->mWidth = mWidth = mDisplayWidth = aLogicalW;
+		mApp->mHeight = mHeight = mDisplayHeight = aLogicalH;
+		mScreenImage->mWidth = aLogicalW;
+		mScreenImage->mHeight = aLogicalH;
+		mApp->mScreenBounds = Rect(0, 0, aLogicalW, aLogicalH);
+	}
+
 	mLastPixelWidth = width;
 	mLastPixelHeight = height;
 	mLastWindowWidth = windowWidth;
 	mLastWindowHeight = windowHeight;
+	mLastAnyAspect = aAnyAspect;
 
-	mRenderer->SetLetterbox(Rect(0, 0, width, height), Rect(vx, vy, vw, vh), Rect(0, 0, mWidth, mHeight));
+	mRenderer->SetLetterbox(Rect(0, 0, width, height), Rect(vx, vy, vw, vh), Rect(0, 0, aLogicalW, aLogicalH));
 	mPresentationRect = Rect(
 		windowWidth * vx / width,
 		windowHeight * (height - vy - vh) / height,

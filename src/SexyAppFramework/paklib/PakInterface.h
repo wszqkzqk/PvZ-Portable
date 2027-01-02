@@ -128,6 +128,8 @@ public:
 	~PakInterface();
 
 	bool					AddPakFile(const std::string& theFileName);
+	// All open PFILE handles must be closed before calling Clear().
+	void					Clear();
 	const PakRecord*		FindRecord(std::string_view theFileName) const;
 	bool					Contains(std::string_view theFileName) const { return FindRecord(theFileName) != nullptr; }
 	PFILE*					FOpen(const char* theFileName, const char* theAccess) override;

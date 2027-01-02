@@ -44,6 +44,7 @@
 #include <tuple>
 #include <format>
 #include "FileSystem.h"
+#include "misc/FileDialog.h"
 
 #include <SDL3/SDL.h>
 
@@ -370,80 +371,146 @@ bool SexyAppBase::ReadDemoBuffer(std::string &theError)
 {
 	theError = "Invalid demo file.";
 
-	std::ifstream aFile(PathFromU8(mDemoFileName), std::ios::in | std::ios::binary);
-	if (!aFile)
+	size_t aSize = 0;
+	std::unique_ptr<uint8_t, decltype(&SDL_free)> aData(static_cast<uint8_t*>(SDL_LoadFile(mDemoFileName.c_str(), &aSize)), &SDL_free);
+	if (!aData)
 	{
 		theError = "Demo file not found: " + mDemoFileName;
 		return false;
 	}
 
-	uint32_t aFileID;
-	if (!aFile.read(reinterpret_cast<char*>(&aFileID), sizeof(aFileID))) return false;
-	aFileID = FromLE32(aFileID);
+	size_t aPos = 0;
+	auto readBytes = [&](void* theDst, size_t theLen) {
+		if (theLen > aSize - aPos)
+			return false;
+		std::memcpy(theDst, aData.get() + aPos, theLen);
+		aPos += theLen;
+		return true;
+	};
+	auto readU16 = [&](uint16_t& theVal) {
+		if (!readBytes(&theVal, sizeof(theVal)))
+			return false;
+		theVal = FromLE16(theVal);
+		return true;
+	};
+	auto readU32 = [&](uint32_t& theVal) {
+		if (!readBytes(&theVal, sizeof(theVal)))
+			return false;
+		theVal = FromLE32(theVal);
+		return true;
+	};
+	auto readU64 = [&](uint64_t& theVal) {
+		if (!readBytes(&theVal, sizeof(theVal)))
+			return false;
+		theVal = FromLE64(theVal);
+		return true;
+	};
 
+	uint32_t aFileID = 0;
+	if (!readU32(aFileID))
+		return false;
 	DBG_ASSERTE(aFileID == DEMO_FILE_ID);
 	if (aFileID != DEMO_FILE_ID)
-	{
-		theError = "Invalid demo file.";
 		return false;
-	}
 
-
-	uint32_t aVersion;
-	if (!aFile.read(reinterpret_cast<char*>(&aVersion), sizeof(aVersion))) return false;
-	aVersion = FromLE32(aVersion);
-
+	uint32_t aVersion = 0;
+	if (!readU32(aVersion))
+		return false;
 	if (aVersion != DEMO_VERSION)
 	{
 		theError = "Incompatible demo file version.";
 		return false;
 	}
 
-	if (!aFile.read(reinterpret_cast<char*>(&mRandSeed), sizeof(mRandSeed))) return false;
-	mRandSeed = FromLE32(mRandSeed);
+	uint32_t aTimeZoneOffsetLE = 0;
+	if (!readU32(mRandSeed) || !readU64(mDemoStartTime) || !readU32(aTimeZoneOffsetLE))
+		return false;
 	SRand(mRandSeed);
-
-	if (!aFile.read(reinterpret_cast<char*>(&mDemoStartTime), sizeof(mDemoStartTime))) return false;
-	mDemoStartTime = FromLE64(mDemoStartTime);
-
-	uint32_t aTimeZoneOffsetLE;
-	if (!aFile.read(reinterpret_cast<char*>(&aTimeZoneOffsetLE), sizeof(aTimeZoneOffsetLE))) return false;
-	mDemoTimeZoneOffset = static_cast<int32_t>(FromLE32(aTimeZoneOffsetLE));
+	mDemoTimeZoneOffset = static_cast<int32_t>(aTimeZoneOffsetLE);
 
 	// Recorded program version (empty in older files); unknown or mismatched versions only warn.
-	uint16_t aStrLenLE;
-	if (!aFile.read(reinterpret_cast<char*>(&aStrLenLE), sizeof(aStrLenLE))) return false;
-	const uint16_t aStrLen = FromLE16(aStrLenLE);
-	std::string aRecordedVersion(aStrLen, '\0');
-	if (!aFile.read(aRecordedVersion.data(), aStrLen)) return false;
+	uint16_t aStrLen = 0;
+	if (!readU16(aStrLen) || aStrLen > aSize - aPos)
+		return false;
+	const std::string aRecordedVersion(reinterpret_cast<const char*>(aData.get() + aPos), aStrLen);
+	aPos += aStrLen;
 	if (aRecordedVersion.empty())
 		Sexy::LogInfoLn("Demo has no program version tag; replay may diverge.");
 	else if (mProductVersion != aRecordedVersion)
 		Sexy::LogInfoLn("Demo was recorded with a different program version (recorded: {}, current: {}); replay may diverge.", aRecordedVersion, mProductVersion);
 
-	std::streampos aFilePos = aFile.tellg();
-	aFile.seekg(0, std::ios::end);
-	std::streampos aFileEnd = aFile.tellg();
-	aFile.seekg(aFilePos, std::ios::beg);
-	int aBytesLeft = static_cast<int>(aFileEnd - aFilePos);
+	uint32_t aDemoLengthLE = 0; // unused by playback; consumed only to keep the stream aligned
+	if (!readU32(aDemoLengthLE) || aPos >= aSize)
+		return false;
 
-	// Read demo commands
-	uint32_t aDemoLengthLE; // unused by playback; consumed only to keep the stream aligned
-	if (!aFile.read(reinterpret_cast<char*>(&aDemoLengthLE), sizeof(aDemoLengthLE))) return false;
-	aBytesLeft -= 4;
+	mDemoBuffer.WriteBytes(aData.get() + aPos, static_cast<int>(aSize - aPos));
+	mDemoBuffer.SeekFront();
+	return true;
+}
 
-	if (aBytesLeft <= 0)
+// Seconds since 1970-01-01 00:00 for broken-down fields, timezone-agnostic
+static inline int64_t DemoWallSeconds(const tm& theTM)
+{
+	auto aDays = std::chrono::sys_days{std::chrono::year{theTM.tm_year + 1900} / (theTM.tm_mon + 1) / theTM.tm_mday};
+	return aDays.time_since_epoch().count() * 86400LL + theTM.tm_hour * 3600 + theTM.tm_min * 60 + theTM.tm_sec;
+}
+
+bool SexyAppBase::BeginDemoSession(bool theRecord, const std::string& theFileName, std::string& theError)
+{
+	mDemoBuffer.Clear();
+	mDemoFileName = theFileName;
+	mHasCustomDemoFile = true;
+	mRecordingDemoBuffer = theRecord;
+	mPlayingDemoBuffer = !theRecord;
+	mDemoNeedsCommand = true;
+	mLastDemoUpdateCnt = 0;
+	mLastDemoMouseX = 0;
+	mLastDemoMouseY = 0;
+	mMouseIn = false;
+	mUpdateCount = 0;
+	mUpdateFTimeAcc = 0.0;
+	mLastTimeCheck = static_cast<uint32_t>(SDL_GetTicks());
+
+	if (mPlayingDemoBuffer && !ReadDemoBuffer(theError))
 	{
-		theError = "Invalid demo file.";
+		mPlayingDemoBuffer = false;
 		return false;
 	}
 
+	// System pickers may leave the app backgrounded/unfocused; playback ignores real focus events.
+	mHasFocus = false;
+	mMinimized = false;
+	mActive = true;
+	RehupFocus();
+	ClearKeysDown();
+	// Match a fresh process so RehupMouse() cannot fire unrecorded hover RNG from Setup's cursor position.
+	mWidgetManager->MouseExit(mWidgetManager->mLastMouseX, mWidgetManager->mLastMouseY);
+	mWidgetManager->mLastMouseX = 0;
+	mWidgetManager->mLastMouseY = 0;
+	if (mPlayingDemoBuffer)
+		SetGamepadCursorActive(false);
 
-	ByteVector aBuffer(aBytesLeft);
-	if (!aFile.read(reinterpret_cast<char*>(aBuffer.data()), aBytesLeft)) { return false; }
+	ReadFromRegistry();
 
-	mDemoBuffer.WriteBytes(aBuffer.data(), aBytesLeft);
-	mDemoBuffer.SeekFront();
+	if (mRecordingDemoBuffer)
+	{
+		mRandSeed = static_cast<uint32_t>(SDL_GetTicks());
+		SRand(mRandSeed);
+		time_t aNow = time(nullptr);
+		mDemoStartTime = static_cast<uint64_t>(aNow);
+		tm aLocalTM = *localtime(&aNow);
+		mDemoTimeZoneOffset = static_cast<int32_t>(DemoWallSeconds(aLocalTM) - aNow);
+	}
+
+	if (mPlayingDemoBuffer)
+	{
+		if (mWindow)
+			SetFullscreen(!mIsWindowed);
+		UpdateDemoWindowTitle();
+	}
+	SetSfxVolume(mSfxVolume);
+	SetMusicVolume(mMusicVolume);
+	ApplyGameCursor();
 	return true;
 }
 
@@ -546,46 +613,49 @@ static std::vector<std::string> FindDemoFiles(std::string_view theDemoPrefix, bo
 
 void SexyAppBase::WriteDemoBuffer()
 {
-	if (mRecordingDemoBuffer)
+	if (!mRecordingDemoBuffer)
+		return;
+
+	SDL_IOStream* aIo = SDL_IOFromFile(mDemoFileName.c_str(), "wb");
+	if (!aIo)
 	{
-		std::ofstream aFile(PathFromU8(mDemoFileName), std::ios::out | std::ios::binary | std::ios::trunc);
-		if (aFile)
-		{
-			InvalidateFileCache();
-			// Demo file format is little-endian; ToLE*/FromLE* are no-ops on little-endian machines
-			uint32_t aFileID = ToLE32(DEMO_FILE_ID);
-			aFile.write(reinterpret_cast<const char*>(&aFileID), sizeof(aFileID));
+		Sexy::LogErrorLn("Failed to write demo file {}: {}", mDemoFileName, SDL_GetError());
+		return;
+	}
 
-			uint32_t aVersion = ToLE32(DEMO_VERSION);
-			aFile.write(reinterpret_cast<const char*>(&aVersion), sizeof(aVersion));
+	InvalidateFileCache();
+	// Demo file format is little-endian; ToLE*/FromLE* are no-ops on little-endian machines
+	const uint32_t aFileID = ToLE32(DEMO_FILE_ID);
+	const uint32_t aVersion = ToLE32(DEMO_VERSION);
+	const uint32_t aRandSeed = ToLE32(mRandSeed);
+	const uint64_t aDemoStartTime = ToLE64(mDemoStartTime);
+	const uint32_t aTimeZoneOffsetLE = ToLE32(static_cast<uint32_t>(mDemoTimeZoneOffset));
+	const uint16_t aStrLen = ToLE16(static_cast<uint16_t>(mProductVersion.size()));
+	const uint32_t aDemoLength = ToLE32(static_cast<uint32_t>(mUpdateCount));
+	const size_t aPayloadSize = static_cast<size_t>(mDemoBuffer.GetDataLen());
 
-			uint32_t aRandSeed = ToLE32(mRandSeed);
-			aFile.write(reinterpret_cast<const char*>(&aRandSeed), sizeof(aRandSeed));
+	bool aOk = SDL_WriteIO(aIo, &aFileID, sizeof(aFileID)) == sizeof(aFileID)
+		&& SDL_WriteIO(aIo, &aVersion, sizeof(aVersion)) == sizeof(aVersion)
+		&& SDL_WriteIO(aIo, &aRandSeed, sizeof(aRandSeed)) == sizeof(aRandSeed)
+		&& SDL_WriteIO(aIo, &aDemoStartTime, sizeof(aDemoStartTime)) == sizeof(aDemoStartTime)
+		&& SDL_WriteIO(aIo, &aTimeZoneOffsetLE, sizeof(aTimeZoneOffsetLE)) == sizeof(aTimeZoneOffsetLE)
+		&& SDL_WriteIO(aIo, &aStrLen, sizeof(aStrLen)) == sizeof(aStrLen)
+		&& SDL_WriteIO(aIo, mProductVersion.data(), mProductVersion.size()) == mProductVersion.size()
+		&& SDL_WriteIO(aIo, &aDemoLength, sizeof(aDemoLength)) == sizeof(aDemoLength)
+		&& SDL_WriteIO(aIo, mDemoBuffer.GetDataPtr(), aPayloadSize) == aPayloadSize;
+	aOk = SDL_CloseIO(aIo) && aOk;
+	if (!aOk)
+	{
+		Sexy::LogErrorLn("Failed to write demo file {}: {}", mDemoFileName, SDL_GetError());
+		return;
+	}
 
-			uint64_t aDemoStartTime = ToLE64(mDemoStartTime);
-			aFile.write(reinterpret_cast<const char*>(&aDemoStartTime), sizeof(aDemoStartTime));
-
-			uint32_t aTimeZoneOffsetLE = ToLE32(static_cast<uint32_t>(mDemoTimeZoneOffset));
-			aFile.write(reinterpret_cast<const char*>(&aTimeZoneOffsetLE), sizeof(aTimeZoneOffsetLE));
-
-			// Program version tag; playback only warns on mismatch.
-			uint16_t aStrLen = ToLE16(static_cast<uint16_t>(mProductVersion.size()));
-			aFile.write(reinterpret_cast<const char*>(&aStrLen), sizeof(aStrLen));
-			aFile.write(mProductVersion.data(), mProductVersion.size());
-
-			uint32_t aDemoLength = ToLE32(static_cast<uint32_t>(mUpdateCount));
-			aFile.write(reinterpret_cast<const char*>(&aDemoLength), sizeof(aDemoLength));
-
-			aFile.write(reinterpret_cast<const char*>(mDemoBuffer.GetDataPtr()), mDemoBuffer.GetDataLen());
-			aFile.close();
-			// Prune only files matching the automatic naming pattern; explicit targets never trigger retention
-			if (aFile && mDemoRecordFileLimit != 0 && !mHasCustomDemoFile && IsStampedDemoFileName(mDemoPrefix, mDemoFileName))
-			{
-				auto aDemoFiles = FindDemoFiles(mDemoPrefix, true);
-				for (size_t i = mDemoRecordFileLimit; i < aDemoFiles.size(); ++i)
-					EraseDiskFile(PathFromU8(aDemoFiles[i]));
-			}
-		}
+	// Prune only files matching the automatic naming pattern; explicit targets never trigger retention
+	if (mDemoRecordFileLimit != 0 && !mHasCustomDemoFile && IsStampedDemoFileName(mDemoPrefix, mDemoFileName))
+	{
+		auto aDemoFiles = FindDemoFiles(mDemoPrefix, true);
+		for (size_t i = mDemoRecordFileLimit; i < aDemoFiles.size(); ++i)
+			EraseDiskFile(PathFromU8(aDemoFiles[i]));
 	}
 }
 
@@ -1886,6 +1956,30 @@ void SexyAppBase::SwitchScreenMode(bool wantWindowed, bool is3d, bool force)
 	mLastTime = static_cast<uint32_t>(SDL_GetTicks());
 }
 
+void SexyAppBase::SetAllowAnyAspect(bool theAllow)
+{
+	if (mAllowAnyAspect == theAllow)
+		return;
+	mAllowAnyAspect = theAllow;
+#if defined(__ANDROID__) && !defined(__TERMUX__)
+	SDL_SetHint(SDL_HINT_ORIENTATIONS, theAllow ? "Portrait PortraitUpsideDown" : "LandscapeLeft LandscapeRight");
+	// SDL re-evaluates SDL_HINT_ORIENTATIONS when the resizable state changes.
+	if (mWindow)
+	{
+		SDL_SetWindowResizable(mWindow.get(), false);
+		SDL_SetWindowResizable(mWindow.get(), true);
+	}
+#endif
+#ifndef __SWITCH__
+	if (mGLInterface && mWindow)
+	{
+		mGLInterface->UpdateViewport();
+		mWidgetManager->Resize(mScreenBounds, mGLInterface->mPresentationRect);
+		mWidgetManager->MarkAllDirty();
+	}
+#endif
+}
+
 void SexyAppBase::SwitchScreenMode(bool wantWindowed)
 {
 	SwitchScreenMode(wantWindowed, Is3DAccelerated());
@@ -2212,6 +2306,7 @@ bool SexyAppBase::UpdateAppStep(bool* updated)
 	//  condition has already been met by processing windows messages
 	if (mUpdateAppState == UPDATESTATE_MESSAGES)
 	{
+		RunPendingFileDialogCallbacks();
 		ProcessDemo();
 		if (!ProcessDeferredMessages())
 		{
@@ -2228,6 +2323,7 @@ bool SexyAppBase::UpdateAppStep(bool* updated)
 	}
 
 	mUpdateAppDepth--;
+	ProcessSafeDeleteList();
 
 	return true;
 }
@@ -2709,11 +2805,9 @@ void SexyAppBase::InitHook()
 {
 }
 
-// Seconds since 1970-01-01 00:00 for broken-down fields, timezone-agnostic
-static inline int64_t DemoWallSeconds(const tm& theTM)
+std::string SexyAppBase::ResolveResourceDir(const std::string& theDefaultDir)
 {
-	auto aDays = std::chrono::sys_days{std::chrono::year{theTM.tm_year + 1900} / (theTM.tm_mon + 1) / theTM.tm_mday};
-	return aDays.time_since_epoch().count() * 86400LL + theTM.tm_hour * 3600 + theTM.tm_min * 60 + theTM.tm_sec;
+	return theDefaultDir;
 }
 
 void SexyAppBase::Init()
@@ -2723,6 +2817,7 @@ void SexyAppBase::Init()
 	if (mShutdown)
 		return;
 
+	const bool aExplicitResDir = !mResourceDir.empty();
 	if (mResourceDir.empty())
 	{
 #ifdef __SWITCH__
@@ -2730,7 +2825,7 @@ void SexyAppBase::Init()
 #elif defined(__ANDROID__) && !defined(__TERMUX__)
 		const char* aExtPath = SDL_GetAndroidExternalStoragePath();
 		if (aExtPath)
-			mResourceDir = std::string(aExtPath) + "/";
+			mResourceDir = std::string(aExtPath) + "/resources/";
 #elif defined(SDL_PLATFORM_IOS)
 		// iOS: use Documents directory (visible in Files app via UIFileSharingEnabled)
 		const char* aDocuments = SDL_GetUserFolder(SDL_FOLDER_DOCUMENTS);
@@ -2742,29 +2837,6 @@ void SexyAppBase::Init()
 		mResourceDir = aBasePath != nullptr ? aBasePath : "";
 #endif
 	}
-
-	// Set resource directory (for main.pak, properties/, etc.)
-	if (!ChangeDirHook(mResourceDir.c_str()))
-	{
-		SetResourceFolder(mResourceDir);
-	}
-
-	gPakInterface->AddPakFile(GetResourcePath("main.pak"));
-
-	// Set up demo recording stuff
-	if (mPlayingDemoBuffer) // must load before any demo-synced ops
-	{
-		std::string anError;
-		if (!ReadDemoBuffer(anError))
-		{
-			mPlayingDemoBuffer = false;
-			Popup(anError);
-			DoExit(1);
-			return;
-		}
-	}
-
-	InitPropertiesHook();
 
 #if defined(__ANDROID__) && !defined(__TERMUX__)
 	{
@@ -2808,8 +2880,30 @@ void SexyAppBase::Init()
 	}
 	else if (GetAppDataFolder().empty())
 	{
-		SetAppDataFolder(GetResourcePath("savedata"));
+		SetAppDataFolder(PathToU8(PathFromU8(mResourceDir) / "savedata"));
 	}
+
+	if (!aExplicitResDir)
+		mResourceDir = ResolveResourceDir(mResourceDir);
+	if (!ChangeDirHook(mResourceDir.c_str()))
+		SetResourceFolder(mResourceDir);
+
+	gPakInterface->AddPakFile(GetResourcePath("main.pak"));
+
+	// Set up demo recording stuff
+	if (mPlayingDemoBuffer) // must load before any demo-synced ops
+	{
+		std::string anError;
+		if (!ReadDemoBuffer(anError))
+		{
+			mPlayingDemoBuffer = false;
+			Popup(anError);
+			DoExit(1);
+			return;
+		}
+	}
+
+	InitPropertiesHook();
 
 	ReadFromRegistry();
 

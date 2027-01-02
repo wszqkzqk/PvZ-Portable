@@ -157,6 +157,7 @@ public:
 	int						mPreferredY;
 	int						mWidth;
 	int						mHeight;
+	bool					mAllowAnyAspect = false;
 	int						mFullscreenBits;
 	double					mMusicVolume;
 	double					mSfxVolume;
@@ -516,6 +517,8 @@ public:
 	bool					StartTextInput(std::string& theInput); // set theInput and return true if using soft keyboard capability and user pressed OK (e.g. Switch libnx swkbd)
 	void					StopTextInput();
 	void					SetTextInputRect(const Rect& theRect); // caret rect in logical coords; anchors the IME UI (candidate window, keyboard pan)
+	bool					BeginDemoSession(bool theRecord, const std::string& theFileName, std::string& theError);
+	void					SetAllowAnyAspect(bool theAllow);
 	bool					Is3DAccelerated() { return true; }
 	bool					Is3DAccelerationSupported();
 	bool					Is3DAccelerationRecommended();
@@ -530,6 +533,7 @@ public:
 	bool					LoadProperties(const std::string& theFileName, bool required, bool checkSig);
 	bool					LoadProperties();
 	virtual void			InitPropertiesHook();
+	virtual std::string		ResolveResourceDir(const std::string& theDefaultDir);
 
 	// Resource access methods
 	void					LoadResourceManifest();
