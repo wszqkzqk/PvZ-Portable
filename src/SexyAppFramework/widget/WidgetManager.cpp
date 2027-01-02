@@ -29,7 +29,6 @@
 #include "graphics/Image.h"
 #include "misc/KeyCodes.h"
 #include "SexyAppBase.h"
-#include "misc/PerfTimer.h"
 #include "misc/Debug.h"
 
 using namespace Sexy;
@@ -418,8 +417,6 @@ void WidgetManager::DrawWidgetsTo(Graphics* g)
 
 bool WidgetManager::DrawScreen()
 {
-	SEXY_AUTO_PERF("WidgetManager::DrawScreen");
-
 	ModalFlags aModalFlags;
 	InitModalFlags(&aModalFlags);
 
@@ -483,8 +480,6 @@ bool WidgetManager::DrawScreen()
 
 bool WidgetManager::UpdateFrame()
 {
-	SEXY_AUTO_PERF("WidgetManager::UpdateFrame");
-
 	ModalFlags aModalFlags;
 	InitModalFlags(&aModalFlags);
 

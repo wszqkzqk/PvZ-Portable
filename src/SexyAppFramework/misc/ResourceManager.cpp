@@ -36,8 +36,6 @@
 #include "graphics/MemoryImage.h"
 #include "graphics/ImageFont.h"
 #include "imagelib/ImageLib.h"
-//#define SEXY_PERF_ENABLED
-#include "PerfTimer.h"
 
 using namespace Sexy;
 
@@ -700,9 +698,7 @@ bool ResourceManager::LoadAlphaGridImage(ImageRes *theRes, MemoryImage *theImage
 
 bool ResourceManager::LoadAlphaImage(ImageRes *theRes, MemoryImage *theImage)
 {
-	SEXY_PERF_BEGIN("ResourceManager::GetImage");
 	ImageLib::Image* anAlphaImage = ImageLib::GetImage(theRes->mAlphaImage,true);
-	SEXY_PERF_END("ResourceManager::GetImage");
 
 	if (anAlphaImage==nullptr)
 		return Fail(std::format("Failed to load image: {}", theRes->mAlphaImage));
@@ -729,13 +725,6 @@ bool ResourceManager::LoadAlphaImage(ImageRes *theRes, MemoryImage *theImage)
 
 bool ResourceManager::DoLoadImage(ImageRes *theRes)
 {
-	//bool lookForAlpha = theRes->mAlphaImage.empty() && theRes->mAlphaGridImage.empty() && theRes->mAutoFindAlpha; // unused
-
-	SEXY_PERF_BEGIN("ResourceManager:GetImage");
-
-	//ImageLib::Image *anImage = ImageLib::GetImage(theRes->mPath, lookForAlpha);
-	//SEXY_PERF_END("ResourceManager:GetImage");
-
 	bool isNew;
 	SharedImageRef aSharedImageRef = gSexyAppBase->GetSharedImage(theRes->mPath, theRes->mVariant, &isNew, theRes->mAlphaColor);
 
@@ -767,16 +756,12 @@ bool ResourceManager::DoLoadImage(ImageRes *theRes)
 
 	if (theRes->mDDSurface)
 	{
-		SEXY_PERF_BEGIN("ResourceManager:DDSurface");
-
 		aMemoryImage->CommitBits();
 
 		if (!aMemoryImage->mHasAlpha)
 		{
 			aMemoryImage->mPurgeBits = true;
 		}
-
-		SEXY_PERF_END("ResourceManager:DDSurface");
 	}
 
 	if (theRes->mA4R4G4B4)
@@ -829,14 +814,12 @@ bool ResourceManager::DoLoadSound(SoundRes* theRes)
 {
 	SoundRes *aRes = theRes;
 
-	SEXY_PERF_BEGIN("ResourceManager:LoadSound");
 	intptr_t aSoundId = mApp->mSoundManager->GetFreeSoundId();
 	if (aSoundId<0)
 		return Fail("Out of free sound ids");
 
 	if(!mApp->mSoundManager->LoadSound(aSoundId, aRes->mPath))
 		return Fail(std::format("Failed to load sound: {}", aRes->mPath));
-	SEXY_PERF_END("ResourceManager:LoadSound");
 
 	if (aRes->mVolume >= 0)
 		mApp->mSoundManager->SetBaseVolume(aSoundId, aRes->mVolume);
@@ -853,8 +836,6 @@ bool ResourceManager::DoLoadSound(SoundRes* theRes)
 bool ResourceManager::DoLoadFont(FontRes* theRes)
 {
 	std::unique_ptr<_Font> aFont;
-
-	SEXY_PERF_BEGIN("ResourceManager:DoLoadFont");
 
 	if (theRes->mSysFont)
 	{
@@ -905,8 +886,6 @@ bool ResourceManager::DoLoadFont(FontRes* theRes)
 	}
 
 	theRes->mFont = std::move(aFont);
-
-	SEXY_PERF_END("ResourceManager:DoLoadFont");
 
 	ResourceLoadedHook(theRes);
 	return true;
