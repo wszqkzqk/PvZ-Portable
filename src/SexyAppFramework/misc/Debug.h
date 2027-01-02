@@ -27,7 +27,7 @@
 
 #include <cassert>
 
-extern bool gInAssert;
+inline bool gInAssert = false;
 
 #ifdef NDEBUG
 

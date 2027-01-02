@@ -22,10 +22,6 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-//#define SEXY_TRACING_ENABLED
-//#define SEXY_PERF_ENABLED
-//#define SEXY_MEMTRACE
-
 #include <string>
 #include <string_view>
 #include <fstream>
@@ -72,7 +68,6 @@
 #include "sound/SDLSoundInstance.h"
 #include "misc/Rect.h"
 #include "misc/PropertiesParser.h"
-#include "misc/PerfTimer.h"
 #include "misc/MTRand.h"
 #include "misc/ResourceManager.h"
 #include "sound/SDLMusicInterface.h"
@@ -1313,8 +1308,6 @@ void SexyAppBase::UpdateFrames()
 
 bool SexyAppBase::DoUpdateFrames()
 {
-	SEXY_AUTO_PERF("SexyAppBase::DoUpdateFrames");
-
 	if (gScreenSaverActive)
 		return false;
 
@@ -1361,8 +1354,6 @@ bool gIsFailing = false;
 
 void SexyAppBase::Redraw(Rect* theClipRect)
 {
-	SEXY_AUTO_PERF("SexyAppBase::Redraw");
-
 	// Do mIsDrawing check because we could enter here at a bad time if any windows messages
 	//  are processed during WidgetManager->Draw
 	if ((mIsDrawing) || (mShutdown))
@@ -1379,7 +1370,6 @@ void SexyAppBase::Redraw(Rect* theClipRect)
 
 bool SexyAppBase::DrawDirtyStuff()
 {
-	SEXY_AUTO_PERF("SexyAppBase::DrawDirtyStuff");
 	MTAutoDisallowRand aDisallowRand;
 
 	if (gIsFailing) // just try to reinit

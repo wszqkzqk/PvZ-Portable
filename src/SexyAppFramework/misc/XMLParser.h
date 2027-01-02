@@ -29,7 +29,6 @@
 
 #include <list>
 
-#include "PerfTimer.h"
 
 struct PFILE;
 
