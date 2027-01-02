@@ -34,7 +34,7 @@ typedef std::map<std::string, PlayerInfo, Sexy::StringLessNoCase> ProfileMap;
 
 class ProfileMgr
 {
-protected:
+public:
 	ProfileMap			mProfileMap;
 	uint32_t			mNextProfileId;
 	uint32_t			mNextProfileUseSeq;
@@ -57,12 +57,10 @@ public:
 	void		Clear();
 	void				Load();
 	void				Save();
-	inline size_t		GetNumProfiles() const { return mProfileMap.size(); }
 	PlayerInfo*			GetProfile(const std::string& theName);
 	PlayerInfo*			AddProfile(const std::string& theName);
 	PlayerInfo*			GetAnyProfile();
 	bool				RenameProfile(const std::string& theOldName, const std::string& theNewName);
-	inline ProfileMap&	GetProfileMap() { return mProfileMap; }
 };
 
 #endif
