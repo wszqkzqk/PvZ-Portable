@@ -34,6 +34,7 @@
 #include <vector>
 #include <algorithm>
 #include <cstdlib>
+#include <cstdio>
 #include <cstring>
 #include <chrono>
 #include <charconv>
@@ -43,6 +44,7 @@
 #include <system_error>
 #include <tuple>
 #include <format>
+#include <iterator>
 #include "FileSystem.h"
 #include "misc/FileDialog.h"
 
@@ -90,12 +92,6 @@ constexpr int DEMO_VERSION = 8; // v8: drop unused VSync/video-data, sync/assert
 constexpr uint32_t DEMO_DRAW_INTERVAL_MS = 100; // 10 Hz wall-clock redraw cadence during demo playback
 
 SexyAppBase* Sexy::gSexyAppBase = nullptr;
-
-static bool gScreenSaverActive = false;
-
-#ifndef SPI_GETSCREENSAVERRUNNING
-#define SPI_GETSCREENSAVERRUNNING 114
-#endif
 
 static SDL_SystemCursor CursorNumToSystemCursor(int theCursorNum)
 {
@@ -166,7 +162,6 @@ SexyAppBase::SexyAppBase()
 	mFullScreenWindow = false;
 	mPreferredX = -1;
 	mPreferredY = -1;
-	mIsScreenSaver = false;
 	mAllowMonitorPowersave = true;
 	mFrameTime = 10;
 	mNonDrawCount = 0;
@@ -355,11 +350,6 @@ void SexyAppBase::ClearUpdateBacklog(bool relaxForASecond)
 
 	if (relaxForASecond)
 		mRelaxUpdateBacklogCount = 1000;
-}
-
-bool SexyAppBase::IsScreenSaver()
-{
-	return mIsScreenSaver;
 }
 
 bool SexyAppBase::AppCanRestore()
@@ -1081,8 +1071,7 @@ void SexyAppBase::ReadFromRegistry()
 	if (RegistryReadInteger("InProgress", &anInt))
 		mLastShutdownWasGraceful = anInt == 0;
 
-	if (!IsScreenSaver())
-		RegistryWriteInteger("InProgress", 1);
+	RegistryWriteInteger("InProgress", 1);
 }
 
 bool SexyAppBase::WriteBytesToFile(const std::string& theFileName, const void *theData, size_t theDataLen)
@@ -1315,9 +1304,6 @@ bool SexyAppBase::DoUpdateFrames()
 {
 	SEXY_AUTO_PERF("SexyAppBase::DoUpdateFrames");
 
-	if (gScreenSaverActive)
-		return false;
-
 	if (mPlayingDemoBuffer)
 	{
 		if ((mLoadingThreadCompleted) && (!mLoaded) && (mDemoLoadingComplete))
@@ -1368,9 +1354,6 @@ void SexyAppBase::Redraw(Rect* theClipRect)
 	if ((mIsDrawing) || (mShutdown))
 		return;
 
-	if (gScreenSaverActive)
-		return;
-
 	if (IsGameCursorVisible())
 		mGLInterface->DrawCursor(mCursorNum, mGameCursorX, mGameCursorY);
 
@@ -1390,12 +1373,6 @@ bool SexyAppBase::DrawDirtyStuff()
 	}
 
 	uint32_t aStartTime = static_cast<uint32_t>(SDL_GetTicks());
-
-	if (gScreenSaverActive)
-	{
-		mHasPendingDraw = false;
-		return false;
-	}
 
 	mIsDrawing = true;
 	bool drewScreen = mWidgetManager->DrawScreen();
@@ -1445,11 +1422,6 @@ bool SexyAppBase::DrawDirtyStuff()
 	}
 }
 
-void SexyAppBase::LogScreenSaverError([[maybe_unused]] const std::string &theError)
-{
-	// Screen saver error logging not implemented
-}
-
 void SexyAppBase::BeginPopup()
 {
 	// Begin popup not needed
@@ -1484,12 +1456,6 @@ int SexyAppBase::MsgBox(const std::string& theText, const std::string& theTitle,
 
 void SexyAppBase::Popup(const std::string& theString)
 {
-	if (IsScreenSaver())
-	{
-		LogScreenSaverError(theString);
-		return;
-	}
-
 	BeginPopup();
 	if (!mShutdown)
 	{
@@ -2630,16 +2596,35 @@ static std::string GetTimestampedDemoFileName(std::string_view theDemoPrefix)
 	return aName;
 }
 
-static bool ParamTakesValue(std::string_view theParamName)
+CmdLineOptions SexyAppBase::GetCmdLineOptions() const
 {
-	static constexpr std::string_view kValueParams[] = {
-		"-gamecursor", "-play", "-playnum", "-playspeed", "-record", "-recnum", "-resdir", "-savedir",
-	};
-	return std::ranges::find(kValueParams, theParamName) != std::end(kValueParams);
+	return {};
+}
+
+void SexyAppBase::PrintCmdLineHelp(std::string_view theHeader) const
+{
+	const auto aOptions = GetCmdLineOptions();
+	size_t aWidth = 0;
+	for (const auto& aOpt : aOptions)
+		if (!aOpt.mDescription.empty())
+			aWidth = std::max(aWidth, aOpt.mName.size() + aOpt.mValueHint.size());
+
+	std::string aOut;
+	std::format_to(std::back_inserter(aOut), "{}\n\nUsage: pvz-portable [options]\n\nOptions:\n", theHeader);
+	for (const auto& aOpt : aOptions)
+	{
+		if (aOpt.mDescription.empty())
+			continue;
+		const std::string aUsage = std::format("{}{}", aOpt.mName, aOpt.mValueHint);
+		std::format_to(std::back_inserter(aOut), "  {:<{}} {}\n", aUsage, aWidth, aOpt.mDescription);
+	}
+	std::format_to(std::back_inserter(aOut), "\nBoth -flag <value> and -flag=<value> syntaxes are supported.");
+	std::puts(aOut.c_str());
 }
 
 void SexyAppBase::DoParseCmdLine()
 {
+	const auto aOptions = GetCmdLineOptions();
 	if (mArgv != nullptr)
 	{
 		for (int i = 1; i < mArgc; i++)
@@ -2647,15 +2632,36 @@ void SexyAppBase::DoParseCmdLine()
 			std::string_view aParam = mArgv[i];
 			std::string_view aValue;
 
-			size_t anEqualsPos = aParam.find('=');
+			const size_t anEqualsPos = aParam.find('=');
 			if (anEqualsPos != std::string_view::npos)
 			{
 				aValue = aParam.substr(anEqualsPos + 1);
 				aParam = aParam.substr(0, anEqualsPos);
 			}
-			else if (i + 1 < mArgc && mArgv[i + 1][0] != '-' && ParamTakesValue(aParam))
+
+			const auto anItr = std::ranges::find(aOptions, aParam, &CmdLineOption::mName);
+			if (anItr == aOptions.end())
+			{
+				Popup(GetString("INVALID_COMMANDLINE_PARAM", "Invalid command line parameter: ").append(aParam));
+				DoExit(1);
+				return;
+			}
+
+			const auto aMode = anItr->mValueMode;
+			if (anEqualsPos == std::string_view::npos && aMode != CmdLineValueMode::None &&
+				i + 1 < mArgc && mArgv[i + 1][0] != '-')
 			{
 				aValue = mArgv[++i];
+			}
+
+			if ((aMode == CmdLineValueMode::Required && aValue.empty()) ||
+				(aMode == CmdLineValueMode::None && anEqualsPos != std::string_view::npos))
+			{
+				Popup(aMode == CmdLineValueMode::Required
+					? std::format("Missing value for command line parameter: {}", aParam)
+					: std::format("Command line parameter {} does not take a value", aParam));
+				DoExit(1);
+				return;
 			}
 
 			HandleCmdLineParam(aParam, aValue);
@@ -2688,88 +2694,8 @@ void SexyAppBase::SetArgs(int argc, char** argv)
 	mArgv = argv;
 }
 
-void SexyAppBase::HandleCmdLineParam(std::string_view theParamName, std::string_view theParamValue)
+void SexyAppBase::HandleCmdLineParam(std::string_view, std::string_view)
 {
-	if (theParamName == "-play" || theParamName == "-playnum")
-	{
-		mHasCustomDemoFile = false; // each occurrence fully redefines the request: last one wins
-		mDemoPlayIndex = 0;
-		if (theParamName == "-play" && !theParamValue.empty())
-		{
-			mDemoFileName = std::string(theParamValue);
-			mHasCustomDemoFile = true;
-		}
-		else if (theParamName == "-playnum")
-		{
-			int aNum = 0;
-			std::from_chars(theParamValue.data(), theParamValue.data() + theParamValue.size(), aNum);
-			mDemoPlayIndex = static_cast<size_t>(std::max(aNum, 1) - 1);
-		}
-		mPlayingDemoBuffer = true;
-		mRecordingDemoBuffer = false;
-	}
-	else if (theParamName == "-playspeed")
-	{
-		const std::string aValue(theParamValue);
-		char* aEnd = nullptr;
-		const double aSpeed = std::strtod(aValue.c_str(), &aEnd);
-		if (aValue.empty() || aEnd != aValue.c_str() + aValue.size() || !std::isfinite(aSpeed) || aSpeed < 0.0)
-		{
-			Popup(std::format("Invalid -playspeed value '{}': expected a non-negative number", aValue));
-			DoExit(1);
-			return;
-		}
-		mDemoPlaySpeed = aSpeed;
-	}
-	else if (theParamName == "-record" || theParamName == "-recnum")
-	{
-		if (theParamName == "-recnum") // keep only the first N recordings in timestamp/name order
-		{
-			int aNum = 0;
-			std::from_chars(theParamValue.data(), theParamValue.data() + theParamValue.size(), aNum);
-			if (aNum <= 0)
-				aNum = 5;
-			mDemoRecordFileLimit = static_cast<uint32_t>(aNum);
-		}
-		else
-		{
-			mHasCustomDemoFile = false;
-			if (!theParamValue.empty())
-			{
-				mDemoFileName = std::string(theParamValue);
-				mHasCustomDemoFile = true;
-			}
-		}
-		mRecordingDemoBuffer = true;
-		mPlayingDemoBuffer = false;
-	}
-	else if (theParamName == "-crash")
-	{
-		// Try to access nullptr
-		char* a = 0;
-		*a = '!';
-	}
-	else if (theParamName == "-screensaver")
-	{
-		mIsScreenSaver = true;
-	}
-	else if (theParamName == "-gamecursor")
-	{
-		mGameCursorOverride = theParamValue.empty() || theParamValue == "1" || theParamValue == "true" || theParamValue == "on";
-	}
-	else if (theParamName == "-resdir")
-	{
-		mResourceDir = std::string(theParamValue);
-	}
-	else if (theParamName == "-savedir")
-	{
-		mCustomSaveDir = std::string(theParamValue);
-	}
-	else
-	{
-		Popup(GetString("INVALID_COMMANDLINE_PARAM", "Invalid command line parameter: ").append(theParamName));
-		DoExit(1);
-	}
 }
 
 void SexyAppBase::PreDisplayHook()
@@ -2870,9 +2796,6 @@ void SexyAppBase::Init()
 	if (!mCmdLineParsed)
 		mCmdLineParsed = true;
 
-	if (IsScreenSaver())
-		mOnlyAllowOneCopyToRun = false;
-
 	// Handle custom save directory from -savedir parameter
 	if (!mCustomSaveDir.empty())
 	{
@@ -2953,11 +2876,6 @@ void SexyAppBase::Init()
 	mMusicInterface.reset(CreateMusicInterface());
 
 	SetMusicVolume(mMusicVolume);
-
-	if (IsScreenSaver())
-	{
-		SetCursor(CURSOR_NONE);
-	}
 
 	InitHook();
 

@@ -52,8 +52,6 @@ public:
 	void					InitPropertiesHook() override;
 	void					Init() override;
 	void					PreTerminate() override;
-
-	void					HandleCmdLineParam(std::string_view theParamName, std::string_view theParamValue) override;
 };
 
 extern SexyApp* gSexyApp;

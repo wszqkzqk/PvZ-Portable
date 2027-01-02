@@ -26,30 +26,9 @@
 
 #include <SDL3/SDL.h>
 #include <time.h>
-#include <cstdio>
-#include <format>
-#include <string_view>
 #include "misc/Log.h"
 
 using namespace Sexy;
-
-static constexpr const char CLI_LICENSE_SUMMARY[] = "License: LGPL-3.0-or-later";
-
-static constexpr const char CLI_LICENSE_NOTICE[] = R"DELIMITER(PvZ-Portable
-
-Copyright (C) 2026 Zhou Qiankang <wszqkzqk@qq.com>
-
-SPDX-License-Identifier: LGPL-3.0-or-later
-Some source files also include:
-SPDX-License-Identifier: LGPL-3.0-or-later AND LicenseRef-PopCap
-
-PvZ-Portable is distributed under the GNU Lesser General Public
-License v3.0 or later. It is distributed in the hope that it will
-be useful, but WITHOUT ANY WARRANTY; without even the implied
-warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-
-See LICENSE and COPYING for full terms.
-)DELIMITER";
 
 SexyApp* Sexy::gSexyApp = nullptr;
 
@@ -77,31 +56,6 @@ void SexyApp::WriteToRegistry()
 	SexyAppBase::WriteToRegistry();
 }
 
-void SexyApp::HandleCmdLineParam(std::string_view theParamName, std::string_view theParamValue)
-{
-	if (theParamName == "-version")
-	{
-		// Just print version info and then quit
-
-		const std::string aVersionString = std::format(
-			"Product: {}\n"
-			"Version: {}\n"
-			"Build Num: {}\n"
-			"Commit Date: {}\n"
-			"{}",
-			mProdName, mProductVersion, mBuildNum, mCommitDate, CLI_LICENSE_SUMMARY);
-		std::printf("%s\n", aVersionString.c_str());
-		DoExit(0);
-	}
-	else if (theParamName == "-license" || theParamName == "-copyright")
-	{
-		std::printf("%s", CLI_LICENSE_NOTICE);
-		DoExit(0);
-	}
-	else
-		SexyAppBase::HandleCmdLineParam(theParamName, theParamValue);
-}
-
 void SexyApp::PreDisplayHook()
 {
 }
@@ -109,8 +63,7 @@ void SexyApp::PreDisplayHook()
 void SexyApp::InitPropertiesHook()
 {
 	// Load properties if we need to
-	bool checkSig = !IsScreenSaver();
-	LoadProperties("properties/partner.xml", false, checkSig);
+	LoadProperties("properties/partner.xml", false, true);
 
 #if !defined(SDL_PLATFORM_IOS) && (!defined(__ANDROID__) || defined(__TERMUX__)) && !defined(__SWITCH__) && !defined(__EMSCRIPTEN__)
 	mIsWindowed = GetBoolean("DefaultWindowed", mIsWindowed);
