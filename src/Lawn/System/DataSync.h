@@ -98,6 +98,16 @@ public:
 	inline DataWriter*		GetWriter() { return mWriter; }
 	void					SyncBytes(void* theData, uint32_t theDataLen);
 	void					SyncUInt64(uint64_t& theNum);
+	template <typename T, std::enable_if_t<std::is_integral_v<T> && !std::is_same_v<T, bool>, int> = 0>
+	void					SyncUInt64(T& theNum)
+	{
+		uint64_t aNum = static_cast<uint64_t>(static_cast<std::make_unsigned_t<T>>(theNum));
+		SyncUInt64(aNum);
+		if (mReader)
+			theNum = static_cast<T>(aNum);
+	}
+	template<typename E, std::enable_if_t<std::is_enum_v<E>, int> = 0>
+	void					SyncUInt64(E& theEnum) { SyncUInt64(reinterpret_cast<std::underlying_type_t<E>&>(theEnum)); }
 	void					SyncUInt32(uint32_t& theNum);
 	template <typename T, std::enable_if_t<std::is_integral_v<T> && !std::is_same_v<T, bool>, int> = 0>
 	void					SyncUInt32(T& theNum)

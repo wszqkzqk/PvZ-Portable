@@ -19,7 +19,6 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#include <bit>
 #include <format>
 
 #include "DataSync.h"
@@ -36,32 +35,27 @@
 
 static int gUserVersion = 12;
 
-// Convert PottedPlant between little-endian file format and native byte order.
-// No-op on little-endian machines (entire function optimized away at compile time).
-static inline void PottedPlantFromLE(PottedPlant& p)
+// Serializes the original game's 0x58-byte record, member by member in little-endian order.
+static void SyncPottedPlant(DataSync& theSync, PottedPlant& thePlant)
 {
-	if constexpr (std::endian::native == std::endian::little)
-		return;
-
-	p.mSeedType = static_cast<SeedType>(FromLE32(static_cast<uint32_t>(p.mSeedType)));
-	p.mWhichZenGarden = static_cast<GardenType>(FromLE32(static_cast<uint32_t>(p.mWhichZenGarden)));
-	p.mX = static_cast<int32_t>(FromLE32(static_cast<uint32_t>(p.mX)));
-	p.mY = static_cast<int32_t>(FromLE32(static_cast<uint32_t>(p.mY)));
-	p.mFacing = static_cast<PottedPlant::FacingDirection>(FromLE32(static_cast<uint32_t>(p.mFacing)));
-	p.mLastWateredTime = static_cast<int64_t>(FromLE64(static_cast<uint64_t>(p.mLastWateredTime)));
-	p.mDrawVariation = static_cast<DrawVariation>(FromLE32(static_cast<uint32_t>(p.mDrawVariation)));
-	p.mPlantAge = static_cast<PottedPlantAge>(FromLE32(static_cast<uint32_t>(p.mPlantAge)));
-	p.mTimesFed = static_cast<int32_t>(FromLE32(static_cast<uint32_t>(p.mTimesFed)));
-	p.mFeedingsPerGrow = static_cast<int32_t>(FromLE32(static_cast<uint32_t>(p.mFeedingsPerGrow)));
-	p.mPlantNeed = static_cast<PottedPlantNeed>(FromLE32(static_cast<uint32_t>(p.mPlantNeed)));
-	p.mLastNeedFulfilledTime = static_cast<int64_t>(FromLE64(static_cast<uint64_t>(p.mLastNeedFulfilledTime)));
-	p.mLastFertilizedTime = static_cast<int64_t>(FromLE64(static_cast<uint64_t>(p.mLastFertilizedTime)));
-	p.mLastChocolateTime = static_cast<int64_t>(FromLE64(static_cast<uint64_t>(p.mLastChocolateTime)));
-	p.mFutureAttribute[0] = static_cast<int64_t>(FromLE64(static_cast<uint64_t>(p.mFutureAttribute[0])));
+	theSync.SyncUInt32(thePlant.mSeedType);
+	theSync.SyncUInt32(thePlant.mWhichZenGarden);
+	theSync.SyncUInt32(thePlant.mX);
+	theSync.SyncUInt32(thePlant.mY);
+	theSync.SyncUInt32(thePlant.mFacing);
+	theSync.SyncUInt32(thePlant.mPadding1);
+	theSync.SyncUInt64(thePlant.mLastWateredTime);
+	theSync.SyncUInt32(thePlant.mDrawVariation);
+	theSync.SyncUInt32(thePlant.mPlantAge);
+	theSync.SyncUInt32(thePlant.mTimesFed);
+	theSync.SyncUInt32(thePlant.mFeedingsPerGrow);
+	theSync.SyncUInt32(thePlant.mPlantNeed);
+	theSync.SyncUInt32(thePlant.mPadding2);
+	theSync.SyncUInt64(thePlant.mLastNeedFulfilledTime);
+	theSync.SyncUInt64(thePlant.mLastFertilizedTime);
+	theSync.SyncUInt64(thePlant.mLastChocolateTime);
+	theSync.SyncUInt64(thePlant.mFutureAttribute[0]);
 }
-
-// ToLE is identical to FromLE for byte swapping (both swap on big-endian, no-op on little-endian)
-static inline void PottedPlantToLE(PottedPlant& p) { PottedPlantFromLE(p); }
 
 PlayerInfo::PlayerInfo()
 {
@@ -126,10 +120,7 @@ void PlayerInfo::SyncDetails(DataSync& theSync)
 	PVZP_ASSERT(mNumPottedPlants <= MAX_POTTED_PLANTS);
 	for (int i = 0; i < mNumPottedPlants; i++)
 	{
-		if (theSync.GetWriter())
-			PottedPlantToLE(mPottedPlant[i]);
-		theSync.SyncBytes(&mPottedPlant[i], sizeof(PottedPlant));
-		PottedPlantFromLE(mPottedPlant[i]);
+		SyncPottedPlant(theSync, mPottedPlant[i]);
 	}
 
 	// achievements are stored as 20 x 16-bit values (0/1): https://plantsvszombies.fandom.com/wiki/User_file_format
