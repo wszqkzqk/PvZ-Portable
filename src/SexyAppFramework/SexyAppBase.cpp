@@ -1512,10 +1512,7 @@ void SexyAppBase::Popup(const std::string& theString)
 
 void SexyAppBase::SafeDeleteWidget(Widget* theWidget)
 {
-	WidgetSafeDeleteInfo aWidgetSafeDeleteInfo;
-	aWidgetSafeDeleteInfo.mUpdateAppDepth = mUpdateAppDepth;
-	aWidgetSafeDeleteInfo.mWidget = theWidget;
-	mSafeDeleteList.push_back(aWidgetSafeDeleteInfo);
+	mSafeDeleteList.push_back(theWidget);
 }
 
 
@@ -2034,14 +2031,12 @@ void SexyAppBase::ProcessSafeDeleteList()
 {
 	MTAutoDisallowRand aDisallowRand;
 
-	std::erase_if(mSafeDeleteList, [&](const WidgetSafeDeleteInfo& theInfo) {
-		if (mUpdateAppDepth <= theInfo.mUpdateAppDepth)
-		{
-			delete theInfo.mWidget;
-			return true;
-		}
-		return false;
-	});
+	if (mUpdateAppDepth != 0)
+		return;
+
+	for (Widget* aWidget : mSafeDeleteList)
+		delete aWidget;
+	mSafeDeleteList.clear();
 }
 
 void SexyAppBase::UpdateFTimeAcc()
@@ -2135,7 +2130,6 @@ bool SexyAppBase::Process(bool allowSleep)
 		{
 			mUpdateAppState = UPDATESTATE_PROCESS_DONE;
 
-			ProcessSafeDeleteList();
 			if (aSteppingDemo)
 				mDemoStepCountdown--;
 

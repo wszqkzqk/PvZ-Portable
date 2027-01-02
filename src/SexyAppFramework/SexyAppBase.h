@@ -32,6 +32,7 @@
 #include "widget/ButtonListener.h"
 #include "widget/DialogListener.h"
 #include "misc/Buffer.h"
+#include <list>
 #include <mutex>
 #include <optional>
 #include <thread>
@@ -64,15 +65,6 @@ class Dialog;
 
 class ResourceManager;
 
-class WidgetSafeDeleteInfo
-{
-public:
-	int						mUpdateAppDepth;
-	Widget*					mWidget;
-};
-
-
-typedef std::list<WidgetSafeDeleteInfo> WidgetSafeDeleteList;
 typedef std::set<MemoryImage*> MemoryImageSet;
 typedef std::map<int, Dialog*> DialogMap;
 typedef std::list<Dialog*> DialogList;
@@ -245,7 +237,7 @@ public:
 	float					mGameCursorX; // float logical position; integer Dispatch* paths must not overwrite gamepad accumulation
 	float					mGameCursorY;
 	std::atomic<_Font*>		mDefaultFont = nullptr; // app-injected fallback for widgets without an explicit font
-	WidgetSafeDeleteList	mSafeDeleteList;
+	std::list<Widget*>		mSafeDeleteList;
 	bool					mMouseIn;
 	bool					mRunning;
 	bool					mActive;
