@@ -37,6 +37,8 @@
 #include <thread>
 #include <time.h>
 #include <set>
+#include <span>
+#include <vector>
 #include <string_view>
 #include "graphics/SharedImage.h"
 #include "misc/Ratio.h"
@@ -70,6 +72,23 @@ public:
 	int						mUpdateAppDepth;
 	Widget*					mWidget;
 };
+
+enum class CmdLineValueMode
+{
+	None,
+	Optional,
+	Required,
+};
+
+struct CmdLineOption
+{
+	std::string_view			mName;
+	CmdLineValueMode			mValueMode;
+	std::string_view			mValueHint;
+	std::string_view			mDescription; // empty to omit from -help
+};
+
+using CmdLineOptions = std::span<const CmdLineOption>;
 
 
 typedef std::list<WidgetSafeDeleteInfo> WidgetSafeDeleteList;
@@ -191,7 +210,6 @@ public:
 	bool					mInitialized;
 	bool					mProcessInTimer;
 	uint32_t				mTimeLoaded;
-	bool					mIsScreenSaver;
 	bool					mAllowMonitorPowersave;
 	bool					mFullScreenPageFlip;
 	bool					mTabletPC;
@@ -409,7 +427,6 @@ public:
 	virtual void			EndPopup();
 	virtual int				MsgBox(const std::string &theText, const std::string &theTitle = "Message", int theFlags = 0);
 	virtual void			Popup(const std::string& theString);
-	virtual void			LogScreenSaverError(const std::string &theError);
 	virtual void			SafeDeleteWidget(Widget* theWidget);
 
 	virtual void			URLOpenFailed(const std::string& theURL);
@@ -423,6 +440,8 @@ public:
 
 	virtual void			DoParseCmdLine();
 	void					SetArgs(int argc, char** argv);
+	virtual CmdLineOptions	GetCmdLineOptions() const;
+	void					PrintCmdLineHelp(std::string_view theHeader) const;
 	virtual void			HandleCmdLineParam(std::string_view theParamName, std::string_view theParamValue);
 	virtual void			HandleNotifyGameMessage(int theType); // for HWND_BROADCAST of mNotifyGameMessage (0-1000 are reserved for SexyAppBase for theType)
 	virtual void			HandleGameAlreadyRunning();
@@ -587,7 +606,6 @@ public:
 	virtual bool			UpdateApp();
 	bool					InitGLInterface();
 	void					ClearUpdateBacklog(bool relaxForASecond = false);
-	bool					IsScreenSaver();
 	virtual bool			AppCanRestore();
 };
 

@@ -203,6 +203,12 @@ Both scripts require PyYAML.
 
 Both `-flag <value>` and `-flag=<value>` syntaxes are supported:
 
+### General
+
+- `-help` / `-h`: Print the command-line usage and option list.
+- `-version`: Print version and build information.
+- `-license`: Print the license notice.
+
 ### Path Overrides
 
 - `-resdir <path>`: Load game assets (`main.pak` and `properties/`) from `<path>` for this launch (overrides imported and portable assets).

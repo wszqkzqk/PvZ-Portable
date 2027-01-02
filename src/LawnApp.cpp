@@ -20,6 +20,8 @@
  */
 
 #include <time.h>
+#include <charconv>
+#include <cmath>
 #include <cstdarg>
 #include <cstdio>
 #include <format>
@@ -89,6 +91,44 @@ bool gSlowMo = false;
 bool gFastMo = false;
 LawnApp* gLawnApp = nullptr;
 int gSlowMoCounter = 0;
+
+static constexpr const char CLI_LICENSE_SUMMARY[] = "License: LGPL-3.0-or-later";
+
+static constexpr const char CLI_LICENSE_NOTICE[] = R"DELIMITER(PvZ-Portable
+
+Copyright (C) 2026 Zhou Qiankang <wszqkzqk@qq.com>
+
+SPDX-License-Identifier: LGPL-3.0-or-later
+Some source files also include:
+SPDX-License-Identifier: LGPL-3.0-or-later AND LicenseRef-PopCap
+
+PvZ-Portable is distributed under the GNU Lesser General Public
+License v3.0 or later. It is distributed in the hope that it will
+be useful, but WITHOUT ANY WARRANTY; without even the implied
+warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+See LICENSE and COPYING for full terms.
+)DELIMITER";
+
+static constexpr CmdLineOption kCmdLineOptions[] = {
+	{ "-help", CmdLineValueMode::None, "", "Show this help message and exit (-h)" },
+	{ "-h", CmdLineValueMode::None, "", "" },
+	{ "-version", CmdLineValueMode::None, "", "Print version information and exit" },
+	{ "-license", CmdLineValueMode::None, "", "Print license notice and exit (-copyright)" },
+	{ "-copyright", CmdLineValueMode::None, "", "" },
+	{ "-setup", CmdLineValueMode::None, "", "Open the Setup screen to manage assets, saves, demos, and cursor" },
+	{ "-resdir", CmdLineValueMode::Required, " <path>", "Load game assets (main.pak and properties/) from <path>" },
+	{ "-savedir", CmdLineValueMode::Required, " <path>", "Override the directory for writable data (saves, caches, settings)" },
+	{ "-gamecursor", CmdLineValueMode::Optional, "[=0|1]", "Use the game-drawn cursor for this launch without saving (default: 1)" },
+	{ "-play", CmdLineValueMode::Optional, " [<path>]", "Replay the latest pvzp-*.dmo, or <path> if specified" },
+	{ "-playnum", CmdLineValueMode::Required, " <N>", "Replay the N-th most recent pvzp-*.dmo (1 is the latest)" },
+	{ "-playspeed", CmdLineValueMode::Required, " <N>", "Set demo playback speed (1 is real time; 0 is uncapped)" },
+	{ "-record", CmdLineValueMode::Optional, " [<path>]", "Record to pvzp-YYYYMMDD-HHMMSS[-N].dmo, or <path> if specified" },
+	{ "-recnum", CmdLineValueMode::Required, " <N>", "Record and retain only the N most recent auto-named pvzp-*.dmo files" },
+#ifdef PVZP_DEBUG
+	{ "-cheat", CmdLineValueMode::None, "", "Enable cheat and debug keys" },
+#endif
+};
 
 static bool HasUnshownAchievements(PlayerInfo* thePlayerInfo)
 {
@@ -1357,23 +1397,119 @@ bool LawnApp::DebugKeyDown(int theKey)
 	return SexyAppBase::DebugKeyDown(theKey);
 }
 
+static bool ParsePositiveInt(std::string_view theValue, int& theOut)
+{
+	const auto [aEnd, aEc] = std::from_chars(theValue.data(), theValue.data() + theValue.size(), theOut);
+	return aEc == std::errc{} && aEnd == theValue.data() + theValue.size() && theOut > 0;
+}
+
+CmdLineOptions LawnApp::GetCmdLineOptions() const
+{
+	return kCmdLineOptions;
+}
+
 void LawnApp::HandleCmdLineParam(std::string_view theParamName, std::string_view theParamValue)
 {
-	if (theParamName == "-setup")
+	if (theParamName == "-help" || theParamName == "-h" || theParamName == "-version")
+	{
+		const std::string aVersionInfo = std::format(
+			"Product: {}\nVersion: {}\nBuild Num: {}\nCommit Date: {}\n{}",
+			mProdName, mProductVersion, mBuildNum, mCommitDate, CLI_LICENSE_SUMMARY);
+		if (theParamName == "-version")
+			std::puts(aVersionInfo.c_str());
+		else
+			PrintCmdLineHelp(aVersionInfo);
+		DoExit(0);
+	}
+	else if (theParamName == "-license" || theParamName == "-copyright")
+	{
+		std::fputs(CLI_LICENSE_NOTICE, stdout);
+		DoExit(0);
+	}
+	else if (theParamName == "-setup")
 	{
 		mShowSetup = true;
 	}
+	else if (theParamName == "-resdir")
+	{
+		mResourceDir = std::string(theParamValue);
+	}
+	else if (theParamName == "-savedir")
+	{
+		mCustomSaveDir = std::string(theParamValue);
+	}
+	else if (theParamName == "-gamecursor")
+	{
+		mGameCursorOverride = theParamValue.empty() || theParamValue == "1" || theParamValue == "true" || theParamValue == "on";
+	}
+	else if (theParamName == "-play" || theParamName == "-playnum")
+	{
+		mHasCustomDemoFile = false; // each occurrence fully redefines the request: last one wins
+		mDemoPlayIndex = 0;
+		if (theParamName == "-play" && !theParamValue.empty())
+		{
+			mDemoFileName = std::string(theParamValue);
+			mHasCustomDemoFile = true;
+		}
+		else if (theParamName == "-playnum")
+		{
+			int aNum = 0;
+			if (!ParsePositiveInt(theParamValue, aNum))
+			{
+				Popup(std::format("Invalid -playnum value '{}': expected a positive integer", theParamValue));
+				DoExit(1);
+				return;
+			}
+			mDemoPlayIndex = static_cast<size_t>(aNum - 1);
+		}
+		mPlayingDemoBuffer = true;
+		mRecordingDemoBuffer = false;
+	}
+	else if (theParamName == "-playspeed")
+	{
+		const std::string aValue(theParamValue);
+		char* aEnd = nullptr;
+		const double aSpeed = std::strtod(aValue.c_str(), &aEnd);
+		if (aEnd != aValue.c_str() + aValue.size() || !std::isfinite(aSpeed) || aSpeed < 0.0)
+		{
+			Popup(std::format("Invalid -playspeed value '{}': expected a non-negative number", aValue));
+			DoExit(1);
+			return;
+		}
+		mDemoPlaySpeed = aSpeed;
+	}
+	else if (theParamName == "-record" || theParamName == "-recnum")
+	{
+		if (theParamName == "-recnum") // keep only the first N recordings in timestamp/name order
+		{
+			int aNum = 0;
+			if (!ParsePositiveInt(theParamValue, aNum))
+			{
+				Popup(std::format("Invalid -recnum value '{}': expected a positive integer", theParamValue));
+				DoExit(1);
+				return;
+			}
+			mDemoRecordFileLimit = static_cast<uint32_t>(aNum);
+		}
+		else
+		{
+			mHasCustomDemoFile = false;
+			if (!theParamValue.empty())
+			{
+				mDemoFileName = std::string(theParamValue);
+				mHasCustomDemoFile = true;
+			}
+		}
+		mRecordingDemoBuffer = true;
+		mPlayingDemoBuffer = false;
+	}
+#ifdef PVZP_DEBUG
 	else if (theParamName == "-cheat")
 	{
-#ifdef PVZP_DEBUG
 		mCheatKeys = true;
 		mDebugKeysEnabled = true;
+	}
 #endif
-	}
-	else
-	{
-		SexyApp::HandleCmdLineParam(theParamName, theParamValue);
-	}
 }
 
 bool LawnApp::UpdatePlayerProfileForFinishingLevel()
