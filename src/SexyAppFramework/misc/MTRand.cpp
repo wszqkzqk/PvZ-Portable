@@ -142,22 +142,20 @@ uint32_t MTRand::Next()
 uint32_t MTRand::NextNoAssert()
 {
 	uint32_t y;
-	static uint32_t mag01[2]={0x0, MATRIX_A};
-	/* mag01[x] = x * MATRIX_A  for x=0,1 */
 
-	if (mti >= MTRAND_N) { /* generate MTRAND_N words at one time */
+	if (mti >= MTRAND_N) {
 		int kk;
 
 		for (kk=0;kk<MTRAND_N-MTRAND_M;kk++) {
 			y = (mt[kk]&UPPER_MASK)|(mt[kk+1]&LOWER_MASK);
-			mt[kk] = mt[kk+MTRAND_M] ^ (y >> 1) ^ mag01[y & 0x1U];
+			mt[kk] = mt[kk+MTRAND_M] ^ (y >> 1) ^ ((0U - (y & 0x1U)) & MATRIX_A); // (y & 1) ? MATRIX_A : 0 via all-ones mask, branch- and table-free for auto-vectorization
 		}
 		for (;kk<MTRAND_N-1;kk++) {
 			y = (mt[kk]&UPPER_MASK)|(mt[kk+1]&LOWER_MASK);
-			mt[kk] = mt[kk+(MTRAND_M-MTRAND_N)] ^ (y >> 1) ^ mag01[y & 0x1U];
+			mt[kk] = mt[kk+(MTRAND_M-MTRAND_N)] ^ (y >> 1) ^ ((0U - (y & 0x1U)) & MATRIX_A);
 		}
 		y = (mt[MTRAND_N-1]&UPPER_MASK)|(mt[0]&LOWER_MASK);
-		mt[MTRAND_N-1] = mt[MTRAND_M-1] ^ (y >> 1) ^ mag01[y & 0x1U];
+		mt[MTRAND_N-1] = mt[MTRAND_M-1] ^ (y >> 1) ^ ((0U - (y & 0x1U)) & MATRIX_A);
 
 		mti = 0;
 	}
