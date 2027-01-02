@@ -12,4 +12,5 @@ Actions=ManageData;
 
 [Desktop Action ManageData]
 Name=Manage Data
+Icon=preferences-other
 Exec=pvz-portable -setup
