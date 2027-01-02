@@ -27,22 +27,10 @@ jobs:
     runs-on: ubuntu-latest
     container: archlinux:base-devel
     steps:
-    - uses: actions/checkout@v6
-      with:
-        fetch-depth: 0
-
     - name: Install Base Dependencies
       run: |
         pacman -Syu --noconfirm
-        pacman -S --noconfirm \
-          cmake \
-          libjpeg-turbo \
-          libopenmpt \
-          libpng \
-          ninja \
-          sdl3 \
-          sdl3_mixer \
-          sudo
+        pacman -S --noconfirm git sudo
 
     - name: Create Builder User
       run: |
@@ -50,27 +38,31 @@ jobs:
         echo "builder ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/builder
         chmod 0440 /etc/sudoers.d/builder
 
+    - uses: actions/checkout@v6
+      with:
+        fetch-depth: 0
+
     - name: Fix Directory Permissions
       run: |
         chown -R builder:builder .
+        git config --global --add safe.directory "$PWD"
 
-    - name: Build PvZ-Portable
+    - name: Validate Desktop File
       run: |
-        sudo -u builder --preserve-env=CFLAGS,CXXFLAGS,LDFLAGS bash -lc '
-          mkdir build
-          cmake -G Ninja -B build -DCMAKE_BUILD_TYPE=Release
-          cmake --build build
+        pacman -S --noconfirm desktop-file-utils
+        desktop-file-validate io.github.wszqkzqk.pvz-portable.desktop
 
-          mkdir -p dist
-          cp build/pvz-portable dist/
-          strip dist/pvz-portable
-        '
+    - name: Build and Verify Package
+      run: |
+        su builder -c "cd $PWD/archlinux && makepkg --noconfirm -s --clean"
+        pacman -U --noconfirm "$PWD"/archlinux/*.pkg.tar.zst
+        /usr/bin/pvz-portable -version
 
     - name: Upload Artifact
       uses: actions/upload-artifact@v7
       with:
         name: pvz-portable-archlinux
-        path: dist/
+        path: archlinux/*.pkg.tar.zst
 
   build-linux-static:
     name: Build for Linux (x86_64, static)
@@ -866,9 +858,9 @@ jobs:
       run: |
         mkdir release_files
 
-        echo "Preparing Arch Linux file..."
-        chmod +x artifacts/pvz-portable-archlinux/pvz-portable
-        mv artifacts/pvz-portable-archlinux/pvz-portable release_files/pvz-portable-archlinux-x86_64
+        echo "Preparing Arch Linux package..."
+        cp artifacts/pvz-portable-archlinux/*.pkg.tar.zst release_files/
+        rm -f release_files/*-debug-*.pkg.tar.zst
 
         echo "Preparing Linux static file..."
         chmod +x artifacts/pvz-portable-linux-static/pvz-portable
