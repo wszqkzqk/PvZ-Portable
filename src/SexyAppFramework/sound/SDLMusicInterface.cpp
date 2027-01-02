@@ -50,7 +50,7 @@ static bool InsertMusic(MIX_Mixer* theMixer, int theSongId, SDLMusicInfo&& theMu
 		return false;
 
 	const bool aHasInput = theMusic.mOpenMpt != nullptr
-		? MIX_SetTrackAudioStream(theMusic.mTrack.get(), theMusic.mOpenMpt->GetStream())
+		? MIX_SetTrackAudioStream(theMusic.mTrack.get(), theMusic.mOpenMpt->mStream)
 		: MIX_SetTrackAudio(theMusic.mTrack.get(), theMusic.mAudio.get());
 	if (!aHasInput || !MIX_TagTrack(theMusic.mTrack.get(), "music"))
 		return false;
@@ -75,7 +75,7 @@ static bool ReadMusicFile(const std::string& theFileName, std::vector<uint8_t>& 
 
 SDLMusicInterface::SDLMusicInterface(SDLSoundManager* theSoundManager)
 {
-	mMixer = theSoundManager->GetMixer();
+	mMixer = theSoundManager->mMixer;
 	mGlobalVolume = 1.0f;
 }
 

@@ -82,22 +82,26 @@ public:
 
 class DataSync
 {
-protected:
+public:
 	DataReader*				mReader = nullptr;
 	DataWriter*				mWriter = nullptr;
-	int						mVersion = 0;
 
-public:
 	DataSync(DataReader& theReader);
 	DataSync(DataWriter& theWriter);
 	~DataSync() = default;
 
-	inline void				SetReader(DataReader* theReader) { mReader = theReader; }
-	inline void				SetWriter(DataWriter* theWriter) { mWriter = theWriter; }
-	inline DataReader*		GetReader() { return mReader; }
-	inline DataWriter*		GetWriter() { return mWriter; }
 	void					SyncBytes(void* theData, uint32_t theDataLen);
 	void					SyncUInt64(uint64_t& theNum);
+	template <typename T, std::enable_if_t<std::is_integral_v<T> && !std::is_same_v<T, bool>, int> = 0>
+	void					SyncUInt64(T& theNum)
+	{
+		uint64_t aNum = static_cast<uint64_t>(static_cast<std::make_unsigned_t<T>>(theNum));
+		SyncUInt64(aNum);
+		if (mReader)
+			theNum = static_cast<T>(aNum);
+	}
+	template<typename E, std::enable_if_t<std::is_enum_v<E>, int> = 0>
+	void					SyncUInt64(E& theEnum) { SyncUInt64(reinterpret_cast<std::underlying_type_t<E>&>(theEnum)); }
 	void					SyncUInt32(uint32_t& theNum);
 	template <typename T, std::enable_if_t<std::is_integral_v<T> && !std::is_same_v<T, bool>, int> = 0>
 	void					SyncUInt32(T& theNum)
@@ -135,8 +139,6 @@ public:
 	void					SyncFloat(float& theFloat);
 	void					SyncDouble(double& theDouble);
 	void					SyncString(std::string& theStr);
-	inline void				SetVersion(int theVersion) { mVersion = theVersion; }
-	inline int				GetVersion() const { return mVersion; }
 };
 
 #endif

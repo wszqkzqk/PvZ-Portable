@@ -495,7 +495,7 @@ void GameSelector::SyncProfile(bool theShowLoading)
 
 	mLevel = 1;
 	if (mApp->mPlayerInfo)
-		mLevel = mApp->mPlayerInfo->GetLevel();
+		mLevel = mApp->mPlayerInfo->mLevel;
 	mShowStartButton = true;
 	mMinigamesLocked = true;
 	mPuzzleLocked = true;
@@ -1169,7 +1169,7 @@ void GameSelector::ClickedAdventure()
 
 bool GameSelector::ShouldDoZenTuturialBeforeAdventure()
 {
-	return !mApp->HasFinishedAdventure() && mApp->mPlayerInfo->GetLevel() == 45 && mApp->mPlayerInfo->mNumPottedPlants == 0;
+	return !mApp->HasFinishedAdventure() && mApp->mPlayerInfo->mLevel == 45 && mApp->mPlayerInfo->mNumPottedPlants == 0;
 }
 
 void GameSelector::ButtonDepress(int theId)

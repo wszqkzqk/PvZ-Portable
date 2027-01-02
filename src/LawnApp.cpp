@@ -1384,7 +1384,7 @@ bool LawnApp::UpdatePlayerProfileForFinishingLevel()
 	{
 		if (mBoard->mLevel == FINAL_LEVEL)
 		{
-			mPlayerInfo->SetLevel(1);
+			mPlayerInfo->mLevel = 1;
 			mPlayerInfo->mFinishedAdventure++;
 			if (mPlayerInfo->mFinishedAdventure == 1)
 			{
@@ -1394,7 +1394,7 @@ bool LawnApp::UpdatePlayerProfileForFinishingLevel()
 		}
 		else
 		{
-			mPlayerInfo->SetLevel(mBoard->mLevel + 1);
+			mPlayerInfo->mLevel = mBoard->mLevel + 1;
 		}
 
 		if (!HasFinishedAdventure() && mBoard->mLevel == 34)
@@ -2378,7 +2378,7 @@ SeedType LawnApp::GetAwardSeedForLevel(int theLevel)
 
 int LawnApp::GetSeedsAvailable()
 {
-	int aLevel = mPlayerInfo->GetLevel();
+	int aLevel = mPlayerInfo->mLevel;
 	if (HasFinishedAdventure() || aLevel > 50)
 	{
 		return 49;

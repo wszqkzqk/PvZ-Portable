@@ -48,12 +48,11 @@ void ProfileMgr::Clear()
 
 void ProfileMgr::SyncState(DataSync& theSync)
 {
-	DataReader* aReader = theSync.GetReader();
-	DataWriter* aWriter = theSync.GetWriter();
+	DataReader* aReader = theSync.mReader;
+	DataWriter* aWriter = theSync.mWriter;
 
 	int aVersion = gProfileVersion;
 	theSync.SyncUInt32(aVersion);
-	theSync.SetVersion(aVersion);
 	if (aVersion == gProfileVersion)
 	{
 		if (aReader)

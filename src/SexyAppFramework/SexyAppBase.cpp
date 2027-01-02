@@ -550,7 +550,7 @@ void SexyAppBase::SetDemoPlayPaused(bool thePaused)
 	mUpdateFTimeAcc = 0.0;
 	mLastTimeCheck = static_cast<uint32_t>(SDL_GetTicks());
 	mHasPendingDraw = true;
-	if (MIX_Mixer* aMixer = mSoundManager ? static_cast<SDLSoundManager*>(mSoundManager.get())->GetMixer() : nullptr)
+	if (MIX_Mixer* aMixer = mSoundManager ? static_cast<SDLSoundManager*>(mSoundManager.get())->mMixer : nullptr)
 	{
 		const auto aDevice = static_cast<SDL_AudioDeviceID>(
 			SDL_GetNumberProperty(MIX_GetMixerProperties(aMixer), MIX_PROP_MIXER_DEVICE_NUMBER, 0));
