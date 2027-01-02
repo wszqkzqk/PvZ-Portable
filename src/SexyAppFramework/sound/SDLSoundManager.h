@@ -39,8 +39,10 @@ class SDLSoundManager : public SoundManager
 {
 	friend class SDLSoundInstance;
 
-protected:
+public:
 	MIX_Mixer* mMixer;
+
+protected:
 	bool mInitializedMixer;
 	std::atomic<MIX_Audio*> mSourceSounds[MAX_SOURCE_SOUNDS];
 	std::atomic<int> mSourceDurationMs[MAX_SOURCE_SOUNDS];
@@ -73,7 +75,6 @@ public:
 	SDLSoundManager();
 	~SDLSoundManager() override;
 
-	MIX_Mixer* GetMixer() const { return mMixer; }
 	bool Initialized() override;
 
 	bool LoadSound(intptr_t theSfxID, const std::string& theFilename) override;

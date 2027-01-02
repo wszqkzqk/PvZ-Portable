@@ -66,10 +66,6 @@ public:
 	constexpr Color(const int32_t* theElements) :
 		mRed(theElements[0]), mGreen(theElements[1]), mBlue(theElements[2]), mAlpha(0xFF) {}
 
-	constexpr int32_t			GetRed() const { return mRed; }
-	constexpr int32_t			GetGreen() const { return mGreen; }
-	constexpr int32_t			GetBlue() const { return mBlue; }
-	constexpr int32_t			GetAlpha() const { return mAlpha; }
 	constexpr uint32_t			ToInt() const
 	{
 		return

@@ -229,8 +229,6 @@ public:
 	virtual void			DeleteResources(const std::string &theGroup);
 	void					DeleteExtraImageBuffers(const std::string &theGroup);
 
-	const ResList*			GetCurResGroupList()	{return mCurResGroupList;}
-	std::string				GetCurResGroup()		{return mCurResGroup;}
 	void					DumpCurResGroup(std::string& theDestStr);
 };
 

@@ -39,7 +39,6 @@ public:
 	OpenMptMusic& operator=(const OpenMptMusic&) = delete;
 
 	bool Load(const void* theData, size_t theSize, int theSampleRate);
-	SDL_AudioStream* GetStream() const { return mStream; }
 
 	void Rewind(int thePackedOrder);
 	void SetLooping(bool theLooping);
