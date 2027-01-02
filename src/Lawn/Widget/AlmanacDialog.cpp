@@ -553,7 +553,7 @@ bool AlmanacDialog::ZombieHasSilhouette(ZombieType theZombieType)
 		return false;
 
 	// the silhouette shows once adventure is finished or the Yeti's debut level is passed
-	return mApp->HasFinishedAdventure() || mApp->mPlayerInfo->GetLevel() > GetZombieDefinition(ZombieType::ZOMBIE_YETI).mStartingLevel;
+	return mApp->HasFinishedAdventure() || mApp->mPlayerInfo->mLevel > GetZombieDefinition(ZombieType::ZOMBIE_YETI).mStartingLevel;
 }
 
 bool AlmanacDialog::ZombieIsShown(ZombieType theZombieType)
@@ -573,7 +573,7 @@ bool AlmanacDialog::ZombieIsShown(ZombieType theZombieType)
 		if (mApp->HasFinishedAdventure())
 			return true;
 
-		int aLevel = mApp->mPlayerInfo->GetLevel();
+		int aLevel = mApp->mPlayerInfo->mLevel;
 		int aStart = GetZombieDefinition(theZombieType).mStartingLevel;
 		// must have reached the zombie's debut level; spawn-only zombies also require passing it or defeating the zombie once
 		return aStart <= aLevel && (aStart != aLevel || !Board::IsZombieTypeSpawnedOnly(theZombieType) || gZombieDefeated[theZombieType]);
@@ -584,7 +584,7 @@ bool AlmanacDialog::ZombieIsShown(ZombieType theZombieType)
 
 bool AlmanacDialog::ZombieHasDescription(ZombieType theZombieType)
 {
-	int aLevel = mApp->mPlayerInfo->GetLevel();
+	int aLevel = mApp->mPlayerInfo->mLevel;
 	int aStart = GetZombieDefinition(theZombieType).mStartingLevel;
 
 	if (theZombieType == ZombieType::ZOMBIE_YETI)

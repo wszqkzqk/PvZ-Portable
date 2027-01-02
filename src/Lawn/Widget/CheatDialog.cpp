@@ -45,11 +45,11 @@ CheatDialog::CheatDialog(LawnApp* theApp) : LawnDialog(theApp, Dialogs::DIALOG_C
 	}
 	else if (mApp->HasFinishedAdventure())
 	{
-		aCheatStr = std::format("F{}", mApp->GetStageString(mApp->mPlayerInfo->GetLevel()));
+		aCheatStr = std::format("F{}", mApp->GetStageString(mApp->mPlayerInfo->mLevel));
 	}
 	else
 	{
-		aCheatStr = mApp->GetStageString(mApp->mPlayerInfo->GetLevel());
+		aCheatStr = mApp->GetStageString(mApp->mPlayerInfo->mLevel);
 	}
 	mLevelEditWidget->SetText(aCheatStr, true);
 
@@ -144,7 +144,7 @@ bool CheatDialog::ApplyCheat()
 	}
 
 	mApp->mGameMode = GameMode::GAMEMODE_ADVENTURE;
-	mApp->mPlayerInfo->SetLevel(aLevel);
+	mApp->mPlayerInfo->mLevel = aLevel;
 	mApp->mPlayerInfo->mFinishedAdventure = aFinishedAdventure;
 	mApp->WriteCurrentUserConfig();
 	return true;

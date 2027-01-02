@@ -85,7 +85,7 @@ AwardScreen::AwardScreen(LawnApp* theApp, AwardType theAwardType, bool theShowin
 		mApp->WriteCurrentUserConfig();
 	}
 
-	int aLevel = mApp->mPlayerInfo->GetLevel();
+	int aLevel = mApp->mPlayerInfo->mLevel;
 	if (mAwardType == AWARD_CREDITS_ZOMBIENOTE)
 	{
 		mResourceGroups.Acquire("DelayLoad_Background6");
@@ -257,7 +257,7 @@ bool AwardScreen::IsPaperNote()
 	if (mAwardType == AWARD_CREDITS_ZOMBIENOTE || mAwardType == AWARD_HELP_ZOMBIENOTE)
 		return true;
 
-	int aLevel = mApp->mPlayerInfo->GetLevel();
+	int aLevel = mApp->mPlayerInfo->mLevel;
 	return mApp->IsAdventureMode() && (aLevel == 10 || aLevel == 20 || aLevel == 30 || aLevel == 40 || aLevel == 50);
 }
 
@@ -271,7 +271,7 @@ void AwardScreen::DrawBottom(Graphics* g, std::string_view theTitle, std::string
 
 void AwardScreen::DrawAwardSeed(Graphics* g)
 {
-	SeedType aSeedType = mApp->GetAwardSeedForLevel(mApp->mPlayerInfo->GetLevel() - 1);
+	SeedType aSeedType = mApp->GetAwardSeedForLevel(mApp->mPlayerInfo->mLevel - 1);
 	std::string aAward = Plant::GetNameString(aSeedType, SEED_NONE);
 	std::string aMessage;
 	if (mApp->IsTrialStageLocked() && aSeedType >= SEED_SQUASH && aSeedType != SEED_TANGLEKELP)
@@ -289,7 +289,7 @@ void AwardScreen::Draw(Graphics* g)
 {
 	g->SetLinearBlend(true);
 
-	int aLevel = mApp->mPlayerInfo->GetLevel();
+	int aLevel = mApp->mPlayerInfo->mLevel;
 	if (mShowingAchievements)
 		DrawAchievements(g);
 	else if (mAwardType == AWARD_CREDITS_ZOMBIENOTE)
@@ -501,7 +501,7 @@ void AwardScreen::StartButtonPressed()
 	}
 	else
 	{
-		int aLevel = mApp->mPlayerInfo->GetLevel();
+		int aLevel = mApp->mPlayerInfo->mLevel;
 		if (aLevel == 1)
 		{
 			mApp->KillAwardScreen();
@@ -645,7 +645,7 @@ void AwardScreen::AchievementsContinuePressed() {
 		mContinueButton->mDisabled = true;
 		mContinueButton->mBtnNoDraw = true;
 		mShowingAchievements = false;
-		int level = mApp->mPlayerInfo->GetLevel();
+		int level = mApp->mPlayerInfo->mLevel;
 		if (mApp->IsAdventureMode() && level == 1 && mApp->HasFinishedAdventure()) {
 			mApp->KillAwardScreen();
 			mApp->ShowAwardScreen(AWARD_CREDITS_ZOMBIENOTE, false);
